@@ -1,0 +1,95 @@
+{% extends "base_nav_footer.html"  %}
+{% block title %} Índice de entradas usuarios RadiologySigns {% endblock %}
+
+{% block content  %}
+        {% if portal_no_disponible %}
+        <p class="container" role="status">Los casos del portal no están disponibles en este momento.</p>
+        {% endif %}
+
+        <div class="container">
+            <div class="row align-items-center justify-content-center">
+                <div class="col-md-7">
+                    <hr class="featurette-divider">
+                    <h2 class="featurette-heading fw-normal lh-1"><span class="text-success">Regístrate en PORTAL.</span><span class="text-body-secondary"> Sube tus casos radiológicos y compártelo con el resto de la comunidad</span></h2>
+                    <p class="lead">Los casos pueden ser subidos en formato DICOM, JPG, PNG....</p>
+                    <hr>
+                    <hr>
+                    <hr>
+                    <div class="col-md-12 order-md-1 text-center">
+                        <a class="btn btn-success btn-lg " href="https://portal.radiologymodels.com/" role="button" style="font-size: 18px; letter-spacing: 1px;">ACCEDE A PORTAL.RADIOLOGYMODELS</a>
+                    </div>
+                    <hr>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="container">
+            <div class="row align-items-start">
+                <div class="col">
+                    <button type="button" class="btn btn-success" style="margin: 5%;">Abdomen</button>
+                    <ul>
+                        {% for post in abdomen_posts %}
+                            <li><a href={{post.url}}><span class="text-primary">{{post.titulo}}</span>, <span class="text-success">{{post.autor.username}}</span></a>
+                                <hr style="margin-top: 5px; ">   
+                        {% endfor %}
+                    </ul>
+            </div>
+            <div class="col">
+                <button type="button" class="btn btn-success" style="margin: 5%;">Torax</button>
+                <ul>
+                    {% for post in torax_posts %}
+                            <li><a href={{post.url}}><span class="text-primary">{{post.titulo}}</span>, <span class="text-success">{{post.autor.username}}</span></a>
+                                <hr style="margin-top: 5px; ">
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col">
+                <button type="button" class="btn btn-success" style="margin: 5%;">Ginecología</button>
+                <ul>
+                    {% for post in ginecologia_posts %}
+                            <li><a href={{post.url}}><span class="text-primary">{{post.titulo}}</span>, <span class="text-success">{{post.autor.username}}</span></a>
+                                <hr style="margin-top: 5px; ">
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col">
+                <button type="button" class="btn btn-success" style="margin: 5%;">Pediatría</button>
+                <ul>
+                    {% for post in pediatria_posts %}
+                            <li><a href={{post.url}}><span class="text-primary">{{post.titulo}}</span>, <span class="text-success">{{post.autor.username}}</span></a>
+                                <hr style="margin-top: 5px; ">
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col">
+                <button type="button" class="btn btn-success" style="margin: 5%;">Neurología</button>
+                <ul>
+                    {% for post in neuro_posts %}
+                            <li><a href={{post.url}}><span class="text-primary">{{post.titulo}}</span>, <span class="text-success">{{post.autor.username}}</span></a>
+                                <hr style="margin-top: 5px; ">
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col">
+                <button type="button" class="btn btn-success" style="margin: 5%;">Musculoesquelético</button>
+                <ul>
+                    {% for post in musculo_posts %}
+                            <li><a href={{post.url}}><span class="text-primary">{{post.titulo}}</span>, <span class="text-success">{{post.autor.username}}</span></a>
+                                <hr style="margin-top: 5px; ">
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col">
+                <button type="button" class="btn btn-success" style="margin: 5%;">Otras</button>
+                <ul>
+                    {% for post in otros_posts %}
+                            <li><a href={{post.url}}><span class="text-primary">{{post.titulo}}</span>, <span class="text-success">{{post.autor.username}}</span></a>
+                                <hr style="margin-top: 5px; ">
+                    {% endfor %}
+                </ul>
+            </div>
+    </div>
+
+{%endblock%}

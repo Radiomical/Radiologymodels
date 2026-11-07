@@ -1,0 +1,50 @@
+{% extends "base_nav_footer.html" %}
+
+{% block title %}Índice de Entradas RadiologySigns{% endblock %}
+
+{% block content %}
+  <hr>
+  <div class="container">
+    <h1 class="text-center">Introduce algún término y encuentra imágenes asociadas</h1>
+    <form class="w-50 mx-auto mt-4" action="/resultadosbusqueda" method="GET">
+      <div class="form-group">
+        <input class="form-control" type="search" placeholder="Neumonía necrotizante, absceso..." aria-label="Search" name="cuestt">
+        <small class="form-text text-muted">Se devolverán aquellas entradas que tienen alguna coincidencia con el título</small>
+      </div>
+  <div>
+      <div class="container">
+        <div class="text-center">
+          <button class=" btn btn-success" type="submit">BÚSQUEDA</button>
+        </div>
+      <hr>
+      <hr>
+    </div>
+      <div class="container">
+        <div class="text-center">
+          <button class="btn btn-success" type="button" disabled>
+            Número de términos: <br> {{ categorias_count }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+  <button type="button" class="btn btn-success" style="margin: 5%;">Total de las entradas con imágenes</button>
+
+  <div class="container">
+    <div class="row">      
+        {% for mostrar_termino in mostrar_terminos %}
+        <div class="col-md-3">
+            <ul>
+                <li type="disc">
+                    <a href="/resultadosbusqueda/{{ mostrar_termino.id }}">{{ mostrar_termino.title }}</a>
+                </li>
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+  </div>
+
+                        
+         
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base_nav_footer.html"  %}
+{% block title %} Entradas RadiologyModels{% endblock %}
+{% block content  %}
+{% load static %}
+
+
+    <div class="main-content app-content mt-0">
+    <div class="side-app">
+        <div class="main-container container-fluid">
+              <div class="row">
+                  <div class="col-lg-12 mb-5">
+                    <div class="row py-5">
+                        <div class="text-center">
+                            <h4 class="display-5 fw-semibold">{% block titulo_categorias %}{% endblock %}</h4>
+                            <h4 class="">{% block subtitulo_categorias %}{% endblock %}</h4>
+                        </div>
+                    </div>
+                </div>
+                  
+                    
+                  <div class="col-lg-4 mb-4 d-flex align-items-stretch">
+                    <div class="card">
+                      <img src= "{% static 'img/IA.png' %}"  class="card-img-top" alt="Image">
+                      <div class="card-body d-flex flex-column">
+                        <a href="/IA_base/" ><h4 class="card-title">Proyectos-IA-Programación</h4></a>            
+                      </div>
+                    </div>
+                  </div>
+              
+                                    
+                  <div class="col-lg-4 mb-4 d-flex align-items-stretch">
+                      <div class="card">
+                        <img src= "{% static 'img/neurociencia.png' %}"  class="card-img-top" alt="Image">
+                        <div class="card-body d-flex flex-column">
+                          <a href="/Neuro_base/"><h4 class="card-title">Neurociencia y otros avances</h4></a>
+                         
+                        </div>
+                      </div>
+                    </div>
+                    
+                  <div class="col-lg-4 mb-4 d-flex align-items-stretch">
+                      <div class="card">
+                        <img src= "{% static 'img/pensamiento2.png' %}"  class="card-img-top" alt="Image">
+                        <div class="card-body d-flex flex-column">
+                          <a href="/Pensamiento_base/"><h4 class="card-title">Pensamientos</h4></a>
+                    
+                        </div>
+                      </div>
+                    </div>
+                  
+              </div>
+        </div>
+    </div>
+    </div>
+    <br>
+    <div id="localizador" class="border-top border-2 " style="background-color: rgba(117, 50, 226, 0.815);" >
+            <div class="wrapper">
+                <a href="/" class="link" > <div style="font-size: xx-large; color: rgb(255, 255, 255); padding-left: 15%; " >RadiologyModels</div> </a>
+                <p class="fs-5  " style="font-size: xx-large; color: rgb(255, 255, 255); padding-left: 15%; font-family: Georgia, 'Times New Roman', Times, serif; "> Muchas gracias por visitar nuestra página</p>
+            </div>
+    </div>
+{% endblock  %}

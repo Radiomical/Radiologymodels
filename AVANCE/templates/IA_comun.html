@@ -1,0 +1,123 @@
+{% extends "base_nav_footer.html" %}
+
+{% block title %}
+  {{ titulo }}
+{% endblock %}
+
+{% load static %}
+
+{% block content %}
+<style>.custom-image {
+  /* Aquí puedes aplicar tus estilos personalizados a la imagen */
+  width: 100%; /* Establece el ancho al 100% para que se ajuste al contenedor */
+  max-width: 400px; /* Puedes ajustar el ancho máximo según tus necesidades */
+  border: 5px solid #ccc; /* Agrega un borde de 2px sólido con un color de tu elección */
+  border-radius: 15px; /* Agrega esquinas redondeadas */
+  box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.2); /* Agrega una sombra */
+}
+</style>
+<main class="container article-page">
+  <div class="p-4 p-md-5 mb-4 text-white  bg-dark"> 
+    <div class="col-md-6 px-0">
+      <h1 class="d-inline-block mb-2 text-primary">{{ contenidos.title }}</h1>
+          <p class="lead my-3">{{ contenidos.subtitulo }}</p>
+        </div>
+      </div>
+      <div class="row mb-2">
+        <div class="col-md-6">
+          <div class="row g-0 border overflow-hidden flex-md-row mb-4 shadow-sm h-md-250 position-relative">
+            <div class="col p-4 d-flex flex-column position-static">
+              <h4 class="d-inline-block mb-2 text-primary">{{ contenidos.autor }}</h4>
+              <h4 class="mb-0">{{ contenidos.explicaautor }}</h4>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row g-0 border overflow-hidden flex-md-row mb-4 shadow-sm h-md-250 position-relative">
+            <div class="col p-4 d-flex flex-column position-static">
+              <h4 class="d-inline-block mb-2 text-success">Fecha de publicación</h4>
+              <h4 class="mb-4 text-muted">{{ contenidos.published }}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr>
+      <hr>
+
+      <section class="w-100">
+        <div class="row w-75 mx-auto mb-2" id="servicios-fila-1">
+          <div class="col-lg-14 col-md-12 col-sm-12 d-flex justify-content-start my-5 icono-wrap">
+            {% if contenidos.imagen %}
+              <img  class=" img-fluid w-100 custom-image" src="{{ contenidos.imagen.url }}" alt="comunicaciones" width="180" height="160">
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <article class="blog-post">
+        <hr>
+        <hr>
+        <h2>Concepto</h2>
+        <p>{{ contenidos.Texto|safe }}</p>
+
+        <section class="w-100">
+          {% if contenidos.imagen_2 %}
+            <div class="row w-75 mx-auto mb-2" id="servicios-fila-1">
+              <div class="col-lg-14 col-md-12 col-sm-12 d-flex justify-content-start my-5 icono-wrap">
+                <img  class=" img-fluid w-100 custom-image" src="{{ contenidos.imagen_2.url }}" alt="comunicaciones" width="180" height="160">
+              </div>
+            </div>
+          {% endif %}
+          {% if contenidos.imagen_3 %}
+            <div class="col-lg-12 col-md-12 col-sm-12 d-flex justify-content-start my-5 icono-wrap">
+              <img class=" img-fluid w-100 custom-image" src="{{ contenidos.imagen_3.url }}" alt="Preventiva" width="180" height="160">
+            </div>
+          {% endif %}
+          {% if contenidos.Texto1 %}
+            <h3>Otros aspectos</h3>
+            <p>{{ contenidos.Texto1|safe }}</p>
+          {% endif %}
+          {% if contenidos.archivo_pdf %}
+            
+          <div class="row w-75 mx-auto mb-5" id="servicios-fila-2">       
+            <div class="col-lg-10 col-md-12 col-sm-12 d-flex justify-content-start  my-5 icono-wrap">
+              
+              
+            <iframe class='embed-responsive' style="position: relative;"   src="{{contenidos.archivo_pdf.url}}" type="application/pdf" width="1200px" height="600px"  ></iframe>
+                                            
+                    
+            </div>
+          </div>
+          {% endif %}
+        </section>
+      </article>
+
+      <nav class="blog-pagination" aria-label="Pagination">
+        <a class="btn btn-outline-primary" href="#">Arriba</a>
+      </nav>
+    </main>
+
+    <section>
+      <hr>
+      <hr>
+    </section>
+  </div>
+
+  <div class="container p-4 pb-3 p-md-5">
+    <div class="row" style="width: 100;"></div>
+    <div style="width: 100%;">
+      <div class="card-body" style="text-align: center;"></div>
+      <div>Bibliografía: {{ contenidos.bibliografia }}.</div>
+      <hr>
+      <hr>
+      <div class="card text-center">
+        <div class="card-body">
+          <h5 class="card-title"><p></p><input class="justify-center" type="button" value="Imprime esta entrada" onclick="window.print()"><p></p></h5>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+ 

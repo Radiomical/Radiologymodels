@@ -1,0 +1,88 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <!-- META DATA -->
+    <meta charset="UTF-8">
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-MDB536D');</script>
+    <!-- End Google Tag Manager -->
+
+    <!-- FAVICON -->
+    <link rel="shortcut icon" type="image/x-icon" href="/static/img/log.png" />
+
+    <!-- TITLE -->
+    <title>{% block title %}{% endblock %}</title>
+ 
+
+    <!-- STYLE CSS -->
+    <link href="{% static 'assets/css/style.css' %}" rel="stylesheet">
+ 
+    <!-- GOOGLE -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'G-W4JPY8JBGY');
+    </script>
+</head>
+
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MDB536D"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+  
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="site-logo" href="/">
+                <img src="{% static 'img/log.png' %}" alt="RadiologyModels">
+            </a>
+            <nav class="site-nav" aria-label="Navegación principal">
+                <a href="/">INICIO</a>
+                <a href="/categorias_avance/">Proyectos-IA-NEURO</a>
+                <a href="/indice/">ARTÍCULOS</a>
+                <a href="/post-radiologymodels/">CASOS/PORTAL</a>
+                <a href="/buscadorrx/">BUSCADOR</a>
+                <a href="/buscador/">IMÁGENES</a>
+                <a href="/listainformepredefinido/">Predefinidos</a>
+                <a href="/algoritmosdiagnosticos/">ALGORITMOS</a>
+                <a href="/contacto/">PORTFOLIO</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="site-content">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="footer text-center">
+        <div class="container">
+            Copyright © 2022 RadiologyModels.
+            <p>Gracias por haber visitado nuestra aplicaci&oacute;n</p>
+            <a href="https://www.instagram.com/radiologymodels" target="_blank" rel="noopener">RadiologyModels</a>
+        </div>
+    </footer>
+
+    <!-- cookies-->
+    <div class="aviso-cookies" id="aviso-cookies">
+		<img class="galleta" src="/static/img/eco.jpg" alt="Galleta">
+		<h3 class="titulo">Cookies</h3>
+		<p class="parrafo">Utilizamos cookies propias y de terceros para mejorar nuestros servicios.</p>
+		<button class="boton" id="btn-aceptar-cookies">De acuerdo</button>
+		<a class="enlace" href="/cookies" >Aviso de Cookies</a>
+
+	</div>
+	<div class="fondo-aviso-cookies" id="fondo-aviso-cookies"></div>
+
+    <script src="{% static 'main.js' %}" defer></script>
+</body>
+</html>

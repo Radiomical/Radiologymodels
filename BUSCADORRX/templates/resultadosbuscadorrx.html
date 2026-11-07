@@ -1,0 +1,105 @@
+{% extends "base_nav_footer.html" %}
+{% block title %} Entradas RadiologyModels{% endblock %}
+{% block content %}
+  <style>
+    .seram {
+      background-color: rgba( 251, 171, 35); /* Puedes ajustar el color según tus preferencias */
+      color: black; /* Cambia el color del texto para que sea legible en el fondo azul */
+    }
+    .radiopedia {
+      background-color: rgba(48, 38, 81); /* Puedes ajustar el color según tus preferencias */
+      color: white; /* Cambia el color del texto para que sea legible en el fondo azul */
+    }
+    .radiologyassistant{
+      background-color: rgba(18, 46, 101); /* Puedes ajustar el color según tus preferencias */
+      color: white; /* Cambia el color del texto para que sea legible en el fondo azul */
+    }
+    .tituloscraping{
+      background-color: rgb(0, 0, 0); /* Puedes ajustar el color según tus preferencias */
+      color: white; /* Cambia el color del texto para que sea legible en el fondo azul */
+    }
+  </style>
+<body> 
+   
+    <div class="main-content app-content mt-0">
+      <div class="side-app">
+        <div class="main-container container-fluid">
+          <div class="row">
+            <div class="col-lg-12 mb-5">
+              <div class="row py-5">
+                <div class="text-center">
+                  <h4 class="display-5 fw-semibold">{% block titulo_categorias %}{% endblock %}</h4>
+                  <h4 class="">{% block subtitulo_categorias %}{% endblock %}</h4>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <!-- Columna izquierda para el primer bucle -->
+            <div class="col-lg-4" >
+              <div class="card mb-4 d-flex align-items-stretch tituloscraping">
+                <div class="card-body  ">
+                  <h1 class="card-title" style="font-size: 24px; font-family: 'Arial', sans-serif;">SERAM</h1>
+                </div>
+              </div>
+              {% for resultado in resultados %}
+                <div class="card mb-4   seram" >
+                  <div class="card-body  " >
+                    <h3 class="card-title">{{resultado.titulo}}</h3>
+                    <h5 class="card-text mb-4">{{resultado.titulo|safe}}</h5>
+                    <h5 class="card-text mb-4">{{resultado.autor_element|safe}}</h5>
+                    <h5 class="card-text mb-4">{{resultado.fecha_element|safe}}</h5>
+                    <a href="{{resultado.enlace}}" class="btn btn-primary mt-auto align-self-start">Entra y descubre más</a>
+                  </div>
+                </div>
+              {% endfor %} <!-- Fin del primer bucle for -->
+            </div>
+
+            <!-- Columna derecha para el segundo bucle -->
+            <div class="col-lg-4" >
+              <div class="card mb-4 d-flex align-items-stretch tituloscraping">
+                <div class="card-body  ">
+                  <h1 class="card-title" style="font-size: 24px; font-family: 'Arial', sans-serif;">Radiopaedia (articles)</h1>
+                </div>
+              </div>
+              {% for radiopedia_dat in radiopedia_data %}
+                <div class="card mb-4 radiopedia" >
+                  <div class="card-body" >
+                    <h3 class="card-title">{{radiopedia_dat.titulo}}</h3>
+                    <h5 class="card-text mb-4">{{radiopedia_dat.texto_radiopedia|safe}}</h5>
+                    <a href="{{radiopedia_dat.enlace_radiopedia}}" class="btn btn-primary mt-auto align-self-start">Entra y descubre más</a>
+                  </div>
+                </div>
+              {% endfor %} <!-- Fin del segundo bucle for -->
+            </div>
+          
+
+          
+            <!-- Columna izquierda para el primer bucle -->
+            <div class="col-lg-4">
+              <div class="card mb-4 d-flex align-items-stretch tituloscraping">
+                <div class="card-body  ">
+                  <h1 class="card-title" style="font-size: 24px; font-family: 'Arial', sans-serif;">Radiologyassistant</h1>
+                </div>
+              </div>
+            {% for resultados_assistant in resultados_assistant %}
+              <div class="card mb-4 d-flex radiologyassistant " >
+                <div class="card-body  ">
+                  <div class="card-body  " >
+                    <h3 class="card-title">{{resultados_assistant.title_assistant}}</h3>
+                    <h5 class="card-text mb-4">{{resultados_assistant.texto_assistant|safe}}</h5>
+                    <a href="{{resultados_assistant.link_assistant}}" class="btn btn-primary mt-auto align-self-start">Entra y descubre más</a>
+                  </div>
+                </div>
+              </div>
+            {% endfor %} <!-- Fin del tercer bucle for -->
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+  
+  </body>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base_nav_footer.html"  %}
+{% block title %} {{titulo}} {% endblock %}
+{% load static  %}
+
+{% block content  %}
+
+        <hr>
+        <hr>
+
+
+        {% for categoria in categorias %}
+
+        <section class="page-section">
+            <div class="container">
+              <div class="product-item">
+                <div class="article">
+                  <div class="bg-faded p-3 d-flex mr-auto rounded">
+                    <h2 class="section-heading mb-0">
+                      <span class="section-heading-upper">{{categoria.title}}</span>
+                      
+                    </h2>                    
+                  </div>
+                  <div class="bg-faded p-5 d-flex mr-auto rounded">
+                    <h4 class="section-heading mb-0">
+                      <span class="section-heading-upper">{{categoria.subtitulo}}</span>
+                      
+                    </h4>                    
+                  </div>
+                </div>
+                    <img class="product-item-img mx-auto d-flex  img-fluid mb-3 mb-lg-0" src="{{categoria.imagen1.url}}" alt="">
+                    {% if categoria.imagen2 %}
+                    <hr>
+                    <img class="product-item-img mx-auto d-flex img-fluid mb-3 mb-lg-0" src="{{categoria.imagen2.url}}" alt="">
+                    {% endif %}
+                    {% if categoria.imagen3 %}          
+                    <hr>
+                    <img class="product-item-img mx-auto d-flex img-fluid mb-3 mb-lg-0" src="{{categoria.imagen3.url}}" alt="">
+                    {% endif %}
+                    {% if categoria.imagen4 %}
+                    <hr>
+                    <img class="product-item-img mx-auto d-flex img-fluid mb-3 mb-lg-0" src="{{categoria.imagen4.url}}" alt="">
+                    {% endif %}
+                <div class="article">
+                    <h2 class="section-heading-upper">{{categoria.title2}}</h2>
+                    <p class="mb-0">{{categoria.contenido2|safe}}</p>
+                  </div>
+                  {% if categoria.autor %}
+                  <article class="article">
+                    <h2 class="section-heading-upper">{{categoria.autor}}</h2>
+                    <p class="mb-0">{{categoria.explicaautor|safe}}</p>
+                  </article>
+                  {% endif %} 
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <hr>
+       
+          
+        
+
+
+          {% endfor %}
+
+          {% endblock  %}

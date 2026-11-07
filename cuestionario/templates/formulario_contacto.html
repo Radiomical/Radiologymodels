@@ -1,0 +1,129 @@
+{%extends "base_nav_footer.html"%}
+ 
+{% block title %}Contacta con nosotros{% endblock %}
+ 
+{%block content%}
+{% load static %}
+<body>
+    <hr>
+
+  <main role="main">
+
+    <hr>
+    <hr>
+    
+    <div class="container">
+        <!-- Main jumbotron for a primary marketing message or call to action -->
+        <div class="jumbotron text-center">
+            <div class="container">
+                <!-- Titulo con un tamaño de letra más grande, color azul, sombreado y cursiva -->
+                <h1 class="display-3" style="color: blue; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); font-style: italic; "> <strong> Portfolio y Contacto</strong></h1>
+                <!-- Párrafo con un estilo destacado, color morado, y sombreado -->
+                <p class="lead" style="color: purple; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); font-size: 40px;">¿Quién hay detrás de RadiologyModels?</p>
+            </div>
+        </div>
+    </div>
+    
+    
+    <hr>
+    
+    <!-- Centered container for personal data -->
+    <div class="col-lg-12 justify-content-center">
+        <div class="container-md text-center" style="position: relative;">
+            <div class="row justify-content-center">
+                <!-- Primera Columna para el Primer Card -->
+                <div class="col-lg-6 justify-content-center">
+                    <div class="card mb-4 justify-content-center">
+                        <div class="card-body">
+                            <h2 class="card-title" style="font-size: 20px;">Dr. Sergio Díaz Prados</h2>
+                            <p><h5 style="color: blue;">Residente de Radiodiagnóstico del Hospital Virgen de las Nieves, en Granada</h5></p>
+                            <p><h5 style="color: rgb(133, 39, 221);">Interesado en programación con Python, desarrollo web e IA</h5></p>
+                        </div>
+                         
+                            <div class="container">
+                                <div class="row align-items-start">
+                                    <div class="col">                       
+                                        <div class="badge-base LI-profile-badge" data-locale="es_ES" data-size="medium" data-theme="light" data-type="HORIZONTAL" data-vanity="sergio-díaz-prados-a6aa04b5" data-version="v1"  >
+                                            <a class="badge-base__link LI-simple-link" href="https://es.linkedin.com/in/sergio-d%C3%ADaz-prados-a6aa04b5?trk=profile-badge"></a>
+                                        </div>
+                                    </div>  
+                                    <div class="col align-self-center">                       
+                                        <img src="/static/img/log.png" class="header-brand-img desktop-logo" alt="logo"  >
+                                    </div> 
+                                </div>
+                            </div>  
+                            <div class="container">
+                                <div class="row align-items-start">
+                                    <div class="col">                       
+                                        <a href="https://www.instagram.com/radiologymodels" target="_blank" class="text-decoration-none">
+                                            <i class="bi bi-instagram fs-1 text-dark"></i>
+                                            <h5>RadiologyModels</h5>
+                                        </a>
+                                    </div>  
+                                </div>
+                            </div>
+                             
+      
+                 
+                    </div>
+                </div>
+    
+                <!-- Segunda Columna para el Segundo Card -->
+                <div class="col-lg-6 justify-content-center">
+                    <div class="card mb-4 justify-content-center">
+                        <div class="card-body">
+                            <h2 class="card-title" style="font-size: 20px;">Tecnología usada en este proyecto</h2>
+                             
+                        </div>
+                        <!-- Aquí puedes agregar el contenido del segundo card-footer -->
+                        <div class="card-footer justify-content-center">
+                            <img src="{% static 'img/py.png' %}" alt="HTML Icon" width="70" height="70">
+                            <img src="{% static 'img/js.png' %}" alt="HTML Icon" width="70" height="70">
+                            <img src="{% static 'img/bd.png' %}" alt="HTML Icon" width="70" height="70">
+                        </div>
+                        <div class="card-footer justify-content-center">
+                            <img src="{% static 'img/html-5.png' %}" alt="HTML Icon" width="70" height="70">
+                            <img src="{% static 'img/css.png' %}" alt="HTML Icon" width="70" height="70">
+                        </div>
+                        <div class="card-footer justify-content-center">
+                            <img src="{% static 'img/numpy.png' %}" alt="HTML Icon" width="70" height="70">
+                            <img src="{% static 'img/tensor.png' %}" alt="HTML Icon" width="70" height="70">
+                        </div>
+                    </div>
+                </div>
+                <!-- Nueva fila para el formulario de contacto -->
+            <div class="container">
+                <div class="col-lg-14"> <!-- Cambiado para ocupar todo el ancho -->
+                    <div class="row  ">
+                        <div class="text-center">
+                            <h4 class="display-5 fw-semibold">Contacta con nosotros</h4>
+                            <p class="mb-3 text-primary fs-4 fw-bold" style="color: blue;">Si tienes alguna idea de proyecto, quieres participar o estás interesada en cómo funciona el nuestro... ¡Contacta con nosotros!</p>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+  
+    
+    
+        <hr>
+    
+
+    </main>
+
+        </div>
+        <div id="localizador" class="border-top border-2 " style="background-color: rgba(117, 50, 226, 0.815);" >
+            <div class="wrapper">
+                <a href="/" class="link" > <div style="font-size: xx-large; color: rgb(255, 255, 255); padding-left: 15%; " >RadiologyModels</div> </a>
+                <p class="fs-5 text-body " style="font-size: xx-large; color: rgb(255, 255, 255); padding-left: 15%; "> Muchas gracias por visitar nuestra página </p>
+            </div>
+        </div>
+        <section>
+            <hr>
+            <hr>
+        </section>
+<script src="https://platform.linkedin.com/badges/js/profile.js" async defer type="text/javascript"></script>
+{%endblock%}

@@ -1,0 +1,295 @@
+{% extends "base_nav_footer.html"  %}
+{% block title %} {{titulo}} {% endblock %}
+{% load static  %}
+
+{% block content  %}
+    <hr>
+    <hr>
+    <main class="container article-page">
+      <div class="p-4 p-md-5 mb-4 ">
+        <div class="col-md-6 px-0">
+          <h1 class="d-inline-block mb-2  " style="  color: cornflowerblue;">{{posts.title}}</h1>
+          <p class="lead my-3" style="  color: cornflowerblue;">{{posts.subtitulo}}</p>
+          </div>
+      </div>
+      <div class="row mb-2">
+        <div class="col-md-6">
+          <div class="row g-0 border overflow-hidden flex-md-row mb-4 shadow-sm h-md-250 position-relative">
+            <div class="col p-4 d-flex flex-column position-static">
+              <h4 class="d-inline-block mb-2 text-success">{{posts.autor}}</h4>
+              <h4 class="d-inline-block mb-2 text-success" > {{posts.explicaautor}}</h4>
+            </div>
+            <div class="col-auto d-none d-lg-block">
+              {% if posts.image %}
+                <img src="{{posts.imagenautor.url}}" alt="Promoción"   width="180" height="160">
+                {% endif %}
+    
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row g-0 border overflow-hidden flex-md-row mb-4 shadow-sm h-md-250 position-relative">
+            <div class="col p-4 d-flex flex-column position-static">
+              <h4 class="d-inline-block mb-2 text-success">Fecha de publicación</h4>
+                <h4 class="mb-4 text-muted">{{posts.published}}</h4>
+              
+    
+              
+            
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div>
+
+        
+        <h3><h1 class="blog-post-title " style="text-align: center; color: cornflowerblue;" >Imágenes de {{posts.title}} </h2></h3>
+          <hr>
+
+            
+          <hr>
+
+  </div>
+  <section class="w-100">
+    <div class="row w-75 mx-auto mb-2" id="servicios-fila-1">       
+        <div class="col-lg-14 col-md-12 col-sm-12 d-flex justify-content-start  my-5 icono-wrap">
+          {% if posts.imagen1 %}
+          <img class = " img-fluid w-75 " src="{{posts.imagen1.url}}" alt="comunicaciones" width="180" height="160">
+          
+
+            <div>
+                
+                <p class="px-4">{{posts.datosimagen1}}</p>
+            </div>
+        </div>
+          {% endif %}
+          {% if posts.imagen2 %}
+        <div class="col-lg-12 col-md-12 col-sm-12 d-flex justify-content-start my-5 icono-wrap">
+          
+            <img class="img-fluid w-75 " src="{{posts.imagen2.url}}" alt="Preventiva" width="180" height="160">
+          
+
+            <div>
+                
+                <p class="px-4">{{posts.datosimagen2}}</p>
+            </div>
+        </div>   
+    </div>
+          {% endif %}
+          {% if posts.imagen3 %}
+    <div class="row w-75 mx-auto mb-5" id="servicios-fila-2">       
+        <div class="col-lg-10 col-md-12 col-sm-12 d-flex justify-content-start  my-5 icono-wrap">
+          
+            <img class="img-fluid w-75 " src="{{posts.imagen3.url}}" alt="comunicaciones" width="180" height="160">
+          
+
+            <div>
+                
+                <p class="px-4">{{posts.datosimagen3}}</p>
+            </div>
+        </div>
+          {% endif %}
+          {% if posts.imagen4 %}
+        <div class="col-lg-14 col-md-12 col-sm-12 d-flex justify-content-start my-5 icono-wrap">
+          
+            <img class="img-fluid w-75 " src="{{posts.imagen4.url}}" alt="Ayuda" width="180" height="160" >
+          
+
+            <div>
+                
+                <p class="px-4">{{posts.datosimagen4}}</p>
+            </div>
+        </div> 
+          {% endif %}  
+    </div>
+        {% if posts.video %}
+        <div class="container "  >
+        <div class="embed-responsive embed-responsive-21by9" style="text-align:center;">
+        <video class="embed-responsive embed-responsive-21by9" width="500px" height="500px"  controls controlslist="nodownload" >
+          <source src="{{ posts.video.url }}" type="video/mp4" >
+        </video>
+        </div>
+        </div>
+        {% endif %}
+        {% if posts.video2 %}
+        <div class="container "  >
+          <div class="embed-responsive embed-responsive-21by9" style="text-align:center;">
+          <video class="embed-responsive embed-responsive-21by9" width="500px" height="500px"  controls controlslist="nodownload" >
+          <source src="{{ posts.video2.url }}" type="video/mp4" >
+        </video>
+        </div>
+        </div>
+        {% endif %}
+  </section>
+
+    
+          <article class="blog-post article-indent">
+            
+                          
+          
+            <hr>
+
+            {% if posts.clinica %}
+            <hr>
+            <h2 style="color: blue;">Clínica de la enfermedad</h2>
+
+            <p >{{posts.clinica|safe }} </p>
+            {% endif %}
+            {% if posts.signos%}
+            <h1 style="color: blue;">Principales hallazgos</h1>
+
+              <blockquote class="blockquote">
+              <p>{{posts.signos|safe}}</p>
+            </blockquote>
+            {% endif %}
+
+
+            {% if posts.otrosaspectos %}
+            <h3 style="color: blue;">Otros aspectos interesantes</h3>
+            <p>{{posts.otrosaspectos|safe }}</p>
+            {% endif %}
+
+            {% if posts.peculiar%}
+            <h3 style="color: blue;">Peculariedades del paciente</h3>
+            <p>{{posts.peculiar|safe }}</p>
+            {% endif %}
+
+            {% if posts.preparacion %}
+            <h3 style="color: blue;">Protocolo y preparación del estudio</h3>
+            <p>{{posts.preparacion|safe}}</p>
+            {% endif %}
+            <section class="w-100">
+            {% if posts.imagen5 %}
+                <div class="row w-75 mx-auto mb-2" id="servicios-fila-1">       
+                    <div class="col-lg-14 col-md-12 col-sm-12 d-flex justify-content-start  my-5 icono-wrap">
+                      
+                      
+                      <img class = " img-fluid w-75 rounded" src="{{posts.imagen5.url}}" alt="comunicaciones" width="180" height="160">
+                      
+                      
+
+                        <div>
+                            
+                            <p class="px-4">{{posts.datosimagen5}}</p>
+                        </div>
+                    </div>
+            {% endif %}
+            {% if posts.imagen6 %}
+                    <div class="col-lg-12 col-md-12 col-sm-12 d-flex justify-content-start my-5 icono-wrap">
+                      
+                      
+                        <img class="img-fluid w-75 rounded" src="{{posts.imagen6s.url}}" alt="Preventiva" width="180" height="160">
+                      
+                      
+            
+                        <div>
+                            
+                            <p class="px-4">{{posts.datosimagen6}}</p>
+                        </div>
+                      </div>   
+                    </div>
+              {% endif %}
+
+            
+          </article>
+
+          {% if posts.informe%}
+          <article class="blog-post article-indent">
+            <h3 class="blog-post-title" style="color: blue;">Informe tipo de {{posts.title}} </h3>
+              
+            <p>{{posts.informe|safe }}</p>
+            <blockquote>
+              
+            </blockquote>
+            
+          </article>
+          {% endif %}
+
+          {% if posts.correr %}
+          <article class="blog-post article-indent">
+            <h2 class="blog-post-title" style="color: blue;">¿Cuando debe correr el radiólogo?</h2>
+            <p>{{posts.correr|safe}}</p>
+            
+            
+          </article>
+          {% endif %}
+          <!-- PDF SESIONES-->
+            {% if posts.pdf %}
+            
+            <div class="row w-75 mx-auto mb-5" id="servicios-fila-2">       
+              <div class="col-lg-10 col-md-12 col-sm-12 d-flex justify-content-start  my-5 icono-wrap">
+                
+                
+              <iframe class='embed-responsive' style="position: relative;"   src="{{posts.pdf.url}}" type="application/pdf" width="1200px" height="600px"  ></iframe>
+                                              
+                      
+              </div>
+            </div>
+
+            
+            {% endif %}
+            <!-- las categoris de fisica,novedades,signos -->
+            {% if posts.title %}
+            <h2 class="article-indent" style="color: blue;">{{posts.title|safe}}</h2>
+
+            <p class="article-indent">{{posts.contenido|safe}} </p>
+            {% endif %}
+
+            {% if posts.title2 %}
+            <h3 class="article-indent" style="color: blue;">{{posts.title2|safe}}</h3>
+            <p class="article-indent">{{posts.contenido2|safe}}</p>
+            {% endif %}
+
+            {% if posts.title3%}
+            <h3 class="article-indent" style="color: blue;">{{posts.title3|safe}}</h3>
+            <p class="article-indent">{{posts.contenido3|safe }}</p>
+            {% endif %}
+
+            
+          </article>
+      <!-- enlaces a placa y eco -->
+              {% if posts.link_eco %}
+              <div class="alert alert-primary" role="alert">
+              <p style="font-size: x-large; left: 40%; color: rgba(0, 0, 0, 0.993);" > <strong> Visita como se ve {{posts.title}} en la ECO </strong>  </p><a style="color: blue; width: auto; font-size: x-large; display: block;  " href="{{ posts.link_eco }}"  > <STrong style="font-style: inherit; font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif ; font-size: xx-large;">{{posts.title}} en ECO</STrong></a> </p>
+              </div>
+              {% endif %}
+              {% if posts.link_placa %}
+              <div class="alert alert-primary" role="alert">
+              <p style="font-size: x-large; left: 40%; color: rgba(0, 0, 0, 0.993);" > <strong> Visita como se ve {{posts.title}} en la PLACA </strong>  </p><a style="color: blue; width: auto; font-size: x-large; display: block; " href="{{ posts.link_placa }}"  > <STrong style="font-style: inherit; font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif ; font-size: xx-large;">{{posts.title}} en PLACA</STrong></a> </p>
+              </div>
+              {% endif %}
+              <!-- enlace a RM -->
+              {% if posts.link_rm %}
+              <div class="alert alert-primary" role="alert">
+              <p style="font-size: x-large; left: 40%; color: rgba(0, 0, 0, 0.993);" > <strong> Visita como se ve {{posts.title}} en la PLACA </strong>  </p><a style="color: blue; width: auto; font-size: x-large; display: block;  " href="{{ posts.link_rm }}"  > <STrong style="font-style: inherit; font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif ; font-size: xx-large;">{{posts.title}} en RM</STrong></a> </p>
+              </div>
+              {% endif %}
+ 
+            </div>
+        
+            <div class=" container p-4 pb-3  p-md-5 ">
+                <div class=" row" style="width: 100;"></div>
+                  <div class="" style="width: 100%;">
+                    <div class="card-body" style="text-align: center;"></div> 
+                      <div>Bibliografía: {{posts.bibliografia}}.</div> 
+            <hr>
+            <hr>         
+              
+                      
+            <div class="card text-center">
+                        <div class="card-body">
+                          <h5 class="card-title"><p></p><input class="justify-center" type="button" value="Imprime esta entrada" onclick="window.print()"><p></p></h5>
+                        </div>
+
+            </div>
+        
+      </main>
+      <section>
+        <hr>
+        <hr>
+        <hr>
+  </section>
+
+  
+  {% endblock  %}

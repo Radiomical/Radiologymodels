@@ -1,0 +1,127 @@
+{% extends "base_nav_footer.html"  %}
+{% block title %} Inicio RadiologyModels{% endblock %}
+{% load static  %}
+
+{% block content  %}
+   
+ 
+<!--carousel -->
+    <div class="main-content app-content mt-6">
+        <div class="side-app">
+            <div class="main-container container-fluid" >
+              <div class="home-panel home-promo">
+                <!-- Columna principal -->
+                <div class="home-promo-copy">
+                  <h1><strong>DESARROLLO DE PLATAFORMA</strong>
+                    <span class="radiopedia-text"><strong>RAYDICOM,</strong></span>
+                  </h1>
+                  <h2>Plataforma para adquirir PACS de imágenes médicas previo contacto en Raydicom</h2>
+                  <h2>  
+                    <strong>
+                      <a href="https://www.raydicom.com/">PINCHA EN ESTE ENLACE PARA IR A <span class="seram-text">RAYDICOM</span></a>
+                    </strong>
+                  </h2>
+                </div>
+              
+                <!-- Nueva columna para el video -->
+                <div class="home-promo-video">
+                  <h2>Video Promocional</h2>
+                  <video controls preload="none">
+                    <source src="{% static 'img/OHIF.mp4' %}" type="video/mp4">
+                    Tu navegador no soporta el elemento de video.
+                  </video>
+                </div>
+              </div>
+              
+              <div class="home-panel home-search">
+                <h1>
+                  Introduce término de búsqueda y recibe información de
+                  <span class="seram-text">SERAM,</span>
+                  <span class="radiopedia-text">RADIOPAEDIA,</span>
+                  <span class="radiologyassistant-text">RADIOLOGY ASSISTANT.</span>
+                </h1>
+                <form class="w-50 mx-auto mt-4" action="/resultadosbuscadorrx" method="GET">
+                  <div class="form-group">
+                    <input class="form-control" type="search" placeholder="Neumonía necrotizante, absceso..." aria-label="Search" name="cuestt">
+                  </div>
+                  <button class="btn btn-success" type="submit" id="startCountdownButton">BÚSQUEDA</button>
+                </form>
+                <h2>  
+                  <strong>
+                    Introduce el término en español; haremos la búsqueda en inglés. Espera unos segundos a que se muestren los resultados
+                  </strong>
+                </h2>
+              </div>
+              
+              
+                <div class="container marketing">
+          
+                    <!-- START THE FEATURETTES -->
+                
+                
+                    <div class="row featurette">
+                        <div class="col-md-7">
+                          <h2 class="featurette-heading fw-normal lh-1"><span class="text-primary">Regístrate en PORTAL.</span><span class="text-body-secondary"> Sube tus casos radiológicos y compártelo con el resto de la comunidad</span></h2>
+                          <p class="lead">Los casos pueden ser subidos en formato DICOM, JPG, PNG....</p>
+                          <div class="col-md-12 order-md-1 text-center">
+                            <a class="btn btn-primary btn-lg" href="https://portal.radiologymodels.com/" role="button">ACCEDE A PORTAL.RADIOLOGYMODELS</a>
+                          </div>
+                        </div>
+                        <div class="col-md-5">
+                          <img class="featurette-image img-fluid mx-auto" src="{% static 'img/gift1.gif' %}" alt="Placeholder: 500x500">
+                        </div>
+                      </div>
+                      
+                    <div class="row featurette">
+                      <div class="col-md-7 order-md-2">
+                        <h2 class="featurette-heading fw-normal lh-1"><span class="text-primary">ÍNDICE DE TODAS LAS ENTRADAS TEÓRICAS</span><span class="text-body-secondary"  ></span></h2>
+                        <p class="lead">Puedes ayudarte del comando ctrl+f o el buscador de entradas para encontrar la que necesitas.</p>
+                      </div>
+                      <div class="col-md-5 order-md-1">
+                        <img class="featurette-image img-fluid mx-auto" src="{% static 'img/entradas.jpg' %}" alt="Placeholder: 500x500">
+                      </div>
+                    </div>
+                        <!-- Three columns of text below the carousel -->
+                    <div class="row home-cards">
+                        <div class="col-lg-4">
+                            <img src="{% static 'img/eco.jpg' %}" alt="Promoción"   width="180" height="160" class="rounded">
+                        <h2 class="fw-normal">ÍNDICE DE ENTRADAS</h2>
+                        <p>La teoría sobre ecografía,tomografía,resonancia...</p>
+                        <p><a class="btn btn-primary" href="https://radiologymodels.com/indice/">Más detalles &raquo;</a></p>
+                        </div><!-- /.col-lg-4 -->
+                        <div class="col-lg-4">
+                            <img src="{% static 'img/tac.jpg' %}" alt="Preventiva" width="180" height="160" class="rounded" >
+                        <h2 class="fw-normal">PORTAL</h2>
+                        <p>Regístrate y sube tus casos</p>
+                        <p><a class="btn btn-primary" href="https://portal.radiologymodels.com/">Más detalles &raquo;</a></p>
+                        </div><!-- /.col-lg-4 -->
+                        <div class="col-lg-4">
+                            <img src="{% static 'img/tacsvarios.jpg' %}" alt="comunicaciones" width="180" height="160">
+                        <h2 class="fw-normal " >BUSCADOR DE IMÁGENES</h2>
+                        <p>Si quieres ir diréctamente a la práctica</p>
+                        <p><a class="btn btn-primary" href="https://radiologymodels.com/buscador/">Más detalles &raquo;</a></p>
+                        </div><!-- /.col-lg-4 -->
+                    </div><!-- /.row -->
+
+                 
+                <div class="row " id="servicios-fila-2"> 
+                    <div class="col-lg-12 col-md-12 col-sm-12 d-flex justify-content-start my-5 icono-wrap"></div>      
+                        <section class ="w-100 mx-auto  text-center pt-5  " id= "seccion1">
+                            <a href="/contacto/">
+                            <h1 class= "opacity-75 p-5 fs-1 border-top border-2  ">Ponte en contacto con nosotros</h1>
+                            </a>
+                            <p> <h3 style=""> Si tienes algunda idea para mejorar este proyecto o quieres formar parte de nuestro grupo </h3></p>
+                        </section>
+                    </div>
+                </div> 
+                </div>
+   
+        </div>
+    </div>
+
+        
+        <!-- FORMULARIO CONTACTO --> 
+
+   
+{% endblock  %}
+

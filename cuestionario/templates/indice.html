@@ -1,0 +1,388 @@
+{% extends "base_nav_footer.html"  %}
+{% block title %} Índice de Entradas RadiologySigns {% endblock %}
+
+{% block content  %}
+
+        <hr>
+
+        <div class="container">
+            <div class="row align-items-start">
+                <div class="col">
+                    <button type="button" class="btn btn-success btn-success" style="margin: 5%;"  >ECOGRAFÍA</button>
+                    <hr>
+                    <p > <strong style="color: rgb(155, 54, 76);"><h4> Entradas encontradas en patología ecografíca de abdomen: </h4><strong style="color: rgb(65, 198, 32) ;">{{entradasabdomen|length}}</strong></strong>  </p>
+                    <ul>
+                            {% for entrada in entradasabdomen %}
+                                 
+                                    
+                                        <li type="disc"><a href="/ecografia/patologia/abdomen/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en patología musculoesquelética en ecografía:</h4><strong style="color: rgb(65, 198, 32) ;">{{entradasmusculo|length}}</strong> </strong>  </p>
+                    <ul>
+                            {% for entrada in entradasmusculo%}
+                                
+                                    
+                                        <li type="disc"><a href="/ecografia/patologia/musculo/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en casos interesantes en patología ecográfica:</h4><strong style="color: rgb(65, 198, 32) ;"> {{entradascaso|length}}</strong></strong>  </p>
+                    <ul>
+                            {% for entrada in entradascaso%}
+                                
+                                    
+                                        <li type="disc"><a href="/ecografia/caso/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en uso de Pediatría en patología ecográfica:</h4> <strong style="color: rgb(65, 198, 32) ;">{{entradaspediatria|length}}</strong></strong>  </p>
+                    <ul>
+                            {% for entrada in entradaspediatria %}
+                                 
+                                        <li type="disc"><a href="/ecografia/patologia/pediatria/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p> <strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en uso de Física ecográfica:</h4><strong style="color: rgb(65, 198, 32) ;"> {{entradasfisica|length}}</strong></strong>  </p>
+                    <ul>
+                            {% for entrada in entradasfisica%}
+                                 
+                                    
+                                        <li type="disc"><a href="/ecografia/fisica/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4> Entradas encontradas en Otra patología en ecográfía:</h4><strong style="color: rgb(65, 198, 32) ;">{{entradasotros|length}}</strong> </strong>  </p>
+                    <ul>
+                            {% for entrada in entradasotros%}
+                                 
+                                    
+                                        <li type="disc"><a href="/ecografia/otros/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+
+            </div>
+            <div class="col">
+                <button type="button" class="btn btn-success btn-success" style="margin: 5%;">PLACA</button>
+                <hr>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4> Entradas encontradas en signo de placa de tórax:</h4><strong style="color: rgb(65, 198, 32) ;"> {{placassigno|length}}</strong></strong>  </p>
+                    <ul>
+                            {% for entrada in placassigno%}
+                                 
+                                    
+                                        <li type="disc"><a href="/placa/torax/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en placa de abdomen:</h4><strong style="color: rgb(65, 198, 32) ;"> {{placastorax|length}}</strong></strong>  </p>
+                    <ul>
+                            {% for entrada in placastorax%}
+                               
+                                    
+                                        <li type="disc"><a href="/placa/abdomen/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p> <strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en placa de músculoesquelético:</h4> <strong style="color: rgb(65, 198, 32) ;">{{placasmusculo|length}}</strong> </strong>  </p>
+                    <ul>
+                            {% for entrada in placasmusculo%}
+                                
+                                    
+                                        <li type="disc"><a href="/placa/musculo/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en ténica en placa:</h4><strong style="color: rgb(65, 198, 32) ;"> {{placasabdomen|length}}</strong></strong>  </p>
+                    <ul>
+                            {% for entrada in placasabdomen%}
+                               
+                                    
+                                        <li type="disc"><a href="/placa/tecnica/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+            </div>
+            <div class="col">
+                <button type="button" class="btn btn-success btn-success" style="margin: 5%;">TC</button>
+                <hr>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en patología de abdomen en la TC:</h4><strong style="color: rgb(65, 198, 32) ;">{{tcsabdomens|length}}</strong> </strong>  </p>
+                    <ul>
+                            {% for entrada in tcsabdomens%}
+                                    
+                                    
+                                        <li type="disc"><a href="/tc/patologia/abdomen/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                    
+                            {% endfor %}
+                            
+                    </ul>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en patología torácica en la TC:</h4><strong style="color: rgb(65, 198, 32) ;">{{tcstoraxs|length}}</strong> </strong>  </p>
+                    <ul>
+                            {% for entrada in tcstoraxs%}
+                              
+                                        <li type="disc"><a href="/tc/patologia/torax/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en patología craneal en la TC:</h4><strong style="color: rgb(65, 198, 32) ;">{{tcsneuros|length}}</strong> </strong>  </p>
+                    <ul>
+                            {% for entrada in tcsneuros%}
+                             
+                                    
+                                        <li type="disc"><a href="/tc/patologia/neuro/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en casos interesantes en TC:</h4><strong style="color: rgb(65, 198, 32) ;">{{tcscasos|length}}</strong></strong>  </p>
+                    <ul>
+                            {% for entrada in tcscasos%}
+                              
+                                    
+                                        <li type="disc"><a href="/tc/casos/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en Signos y Patrones en TC:</h4><strong style="color: rgb(65, 198, 32) ;">{{tcssignoss|length}}</strong></strong>  </p>
+                    <ul>
+                            {% for entrada in tcssignoss%}
+                          
+                                    
+                                        <li type="disc"><a href="/tc/signos/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en Física sobre la TC:</h4><strong style="color: rgb(65, 198, 32) ;">{{tcsfisicas|length}}</strong></strong>  </p>
+                    <ul>
+                            {% for entrada in tcsfisicas%}
+                             
+                                    
+                                        <li type="disc"><a href="/tc/fisica/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en novedades en TC:</h4><strong style="color: rgb(65, 198, 32) ;">{{tcsnovedadess|length}}</strong></strong>  </p>
+                    <ul>
+                            {% for entrada in tcsnovedadess%}
+                              
+                                    
+                                        <li type="disc"><a href="/tc/novedades/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en Otros en TC:</h4><strong style="color: rgb(65, 198, 32) ;">{{tcsotross|length}}</strong></strong>  </p>
+                    <ul>
+                            {% for entrada in tcsotross%}
+                              
+                                    
+                                        <li type="disc"><a href="/tc/patologia/otros/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+
+            </div>
+            <div class="col">
+                    <button type="button" class="btn btn-success btn-success" style="margin: 5%;">RM</button>
+                    <hr>
+                    <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en patología de abdomen en el RM:</h4><strong style="color: rgb(65, 198, 32) ;">{{rmabdomens|length}}</strong></strong>  </p>
+                        <ul>
+                                {% for entrada in rmabdomens%}
+                             
+                                        
+                                        <li type="disc"><a href="/rm/patologia/abdomen/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+                        <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en patología torácica en el rm:</h4><strong style="color: rgb(65, 198, 32) ;">{{rmtoraxs|length}}</strong></strong>  </p>
+                        <ul>
+                                {% for entrada in rmtoraxs%}
+                               
+                                        
+                                        <li type="disc"><a href="/rm/patologia/torax/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+                        <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en patología craneal en el RM:</h4><strong style="color: rgb(65, 198, 32) ;">{{rmneuros|length}}</strong></strong>  </p>
+                        <ul>
+                                {% for entrada in rmneuros%}
+                            
+                                        
+                                        <li type="disc"><a href="/rm/patologia/neuro/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+                        <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en casos interesantes en RM:</h4><strong style="color: rgb(65, 198, 32) ;">{{rmcasos|length}}</strong></strong> </p>
+                        <ul>
+                                {% for entrada in rmcasos%}
+                           
+                                        
+                                        <li type="disc"><a href="/rm/casos/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+
+                        <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en Signos y Patrones en RM:</h4><strong style="color: rgb(65, 198, 32) ;">{{rmsignoss|length}}</strong></strong>  </p>
+                        <ul>
+                                {% for entrada in rmsignoss%}
+                           
+                                        
+                                        <li type="disc"><a href="/rm/signos/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+
+                        <p><strong style="color: rgb(155, 54, 76);"></h4>Entradas encontradas en Física sobre el RM:<h4></h4><strong style="color: rgb(65, 198, 32) ;">{{rmfisicas|length}}</strong></strong>  </p>
+                        <ul>
+                                {% for entrada in rmsfisicas%}
+                     
+                                        
+                                        <li type="disc"><a href="/rm/fisica/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+                        <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en novedades en RM:</h4><strong style="color: rgb(65, 198, 32) ;">{{rmnovedadess|length}}</strong></strong>  </p>
+                        <ul>
+                                {% for entrada in rmnovedadess%}
+                 
+                                        
+                                        <li type="disc"><a href="/rm/novedades/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+                        <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en Otros en RM:</h4><strong style="color: rgb(65, 198, 32) ;">{{rmotross|length}}</strong></strong>  </p>
+                        <ul>
+                                {% for entrada in rmotross%}
+                
+                                        
+                                        <li type="disc"><a href="/rm/patologia/otros/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+
+                        
+                </div>
+                <div class="col">
+                        <button type="button" class="btn btn-success btn-success" style="margin: 5%;">OTROS</button>
+                        <hr>
+                            <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en medicina:</h4><strong style="color: rgb(65, 198, 32) ;">{{medicina|length}}</strong></strong> </p>
+                            <ul>
+                                    {% for entrada in medicina%}
+                    
+                                            
+                                                <li type="disc"><a href="/medicina/medicina/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                            
+                                            
+                                    {% endfor %}
+                                    
+                            </ul>
+                            <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en anatomía para radiólogos:</h4><strong style="color: rgb(65, 198, 32) ;">{{medicina_anatomia|length}}</strong></strong> </p>
+                            <ul>
+                                    {% for entrada in medicina_anatomia%}
+ 
+                                                <li type="disc"><a href="/medicina/anatomia/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                            
+                                        
+                                    {% endfor %}
+                                    
+                            </ul>
+                            <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en intervencionismo:</h4><strong style="color: rgb(65, 198, 32) ;">{{model_intervencion|length}}</strong></strong>  </p>
+                            <ul>
+                                    {% for entrada in model_intervencion%}
+ 
+                                            
+                                                <li type="disc"><a href="/mas/intervencion/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                            
+                                        
+                                    {% endfor %}
+                                    
+                            </ul>
+                            <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en sesiones monográficas:</h4><strong style="color: rgb(65, 198, 32) ;"> {{sesion|length}}</strong></strong> </p>
+                            <ul>
+                                    {% for entrada in sesion%}
+ 
+                                            
+                                                <li type="disc"><a href="/mas/sesion/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                            
+                                        
+                                    {% endfor %}
+                                    
+                            </ul>
+                            <p><strong style="color: rgb(155, 54, 76);"><h4>Entradas encontradas en telemando:</h4> <strong style="color: rgb(65, 198, 32) ;">{{telemando|length}}</strong></strong></p>
+                            <ul>
+                                    {% for entrada in telemando%}
+ 
+                                                <li type="disc"><a href="/mas/telemando/{{ entrada.id }}">{{entrada.title}}</a></li> 
+                                            
+                                        
+                                    {% endfor %}
+                                    
+                            </ul>
+
+        
+                </div>
+    </div>
+
+<section>
+        <hr>
+        <hr>
+</section>
+
+
+
+
+
+{%endblock%}

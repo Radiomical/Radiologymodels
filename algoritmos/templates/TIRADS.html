@@ -1,0 +1,138 @@
+{% extends "base_nav_footer.html" %}
+
+{% block title %}Acerca de Nosotros RadiologyModels{% endblock %}
+
+{% load static %}
+
+{% block content %}
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <style>
+    .alert {
+        border: 2px solid #007BFF;
+        padding: 20px;
+        text-align: center;
+    }
+
+    #puntuacion-actual {
+        font-size: 48px;
+        font-weight: bold;
+        color: #007BFF;
+    }
+    </style>
+    </head>
+    
+
+    <br>
+    <div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+        <div class="card">
+            <div class="btn btn-success"><h1>TI-RADS CALCULATOR</h1> 
+            <h4>Calcula el riesgo de malignidad</h4>
+            </div>
+            <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title" style="color: blue;">Composición (Elija 1)  </h2>
+                    <select id="composiciones" name="composiciones">
+                        <option value="0">Quístico o casi completamente quístico (0 puntos)</option>
+                        <option value="0">Espongiforme (0 puntos)</option>
+                        <option value="1">Mixto quístico y sólido (1 punto)</option>
+                        <option value="2">Sólido o casi completamente sólido (2 puntos)</option>
+                    </select>
+                </div>
+                </div>
+                <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title" style="color: blue;">Ecogenicidad (Elija 1)</h2>
+                    <select id="ecogenicidades" name="ecogenicidades">
+                        <option value="0">Anecoico (0 puntos)</option>
+                        <option value="1">Hiperecoico o isoecoico (1 puntos)</option>
+                        <option value="2">Hipoecoico (2 puntos)</option>
+                        <option value="3">Muy hipoecoico (3 puntos)</option>
+                    </select>
+                </div>
+                </div>
+                <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title" style="color: blue;">Forma (Elija 1) </h2>
+                    <select id="formas" name="formas">
+                        <option  value="0">Más ancho que alto (0 puntos)</option>
+                        <option value="3">Más alto que ancho (3 puntos)</option>
+                    </select>
+                </div>
+                </div>
+                <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title" style="color: blue;">Margen (Elija 1)</h2>
+                    <select id="margenes" name="margenes">
+                        <option value="0">Suave (0 puntos)</option>
+                        <option value="0">Mal definido(0 puntos)</option>
+                        <option value="2">Lobuladas o irregulares(2 puntos)</option>
+                        <option value="3">Extensión extratiroidea (3 puntos)</option>
+                    </select>
+                </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                    <h2 class="card-title" style="color: blue;">Focos ecogénicos (elija todos los que correspondan)</h2>
+                    <select id="focos_ecogenicos" name="focos_ecogenicos">
+                        <option value="0">Ninguno o grandes artefactos de cola de cometa (0 puntos)</option>
+                        <option value="1">Macrocalcificaciones (1 puntos)</option>
+                        <option value="2">Calcificaciones periféricas (2 puntos)</option>
+                        <option value="3">Focos ecogénicos puntiformes (3 puntos)</option>
+                    </select>
+                    </div>
+                </div>
+                <div class="alert alert-primary" role="alert"><h1>Puntuación</h1> 
+                    <span id="puntuacion-actual">0</span>
+                </div>
+            </form>
+            </div>
+        </div>
+        </div>
+    </div>
+    </div>
+    <div class="alert alert-primary" role="alert"><h1>TI-RADS</h1> 
+    <img src="/static/img/ti.png" alt="">  
+    </div>
+    <script>
+        // Obtén referencias a los selectores y al elemento de puntuación
+        const composicionesSelector = document.getElementById('composiciones');
+        const ecogenicidadesSelector = document.getElementById('ecogenicidades');
+        const formasSelector = document.getElementById('formas');
+        const margenesSelector = document.getElementById('margenes');
+        const focosEcogenicosSelector = document.getElementById('focos_ecogenicos');
+        const puntuacionActual = document.getElementById('puntuacion-actual');
+    
+        // Agrega event listeners a los selectores para detectar cambios
+        composicionesSelector.addEventListener('change', actualizarPuntuacion);
+        ecogenicidadesSelector.addEventListener('change', actualizarPuntuacion);
+        formasSelector.addEventListener('change', actualizarPuntuacion);
+        margenesSelector.addEventListener('change', actualizarPuntuacion);
+        focosEcogenicosSelector.addEventListener('change', actualizarPuntuacion);
+    
+        // Función para calcular y actualizar la puntuación
+        function actualizarPuntuacion() {
+        // Obtén los valores seleccionados en cada selector
+        const composicionesValue = parseInt(composicionesSelector.value);
+        const ecogenicidadesValue = parseInt(ecogenicidadesSelector.value);
+        const formasValue = parseInt(formasSelector.value);
+        const margenesValue = parseInt(margenesSelector.value);
+        const focosEcogenicosValue = parseInt(focosEcogenicosSelector.value);
+    
+        // Calcula la puntuación sumando los valores seleccionados
+        const puntuacion = composicionesValue + ecogenicidadesValue + formasValue + margenesValue + focosEcogenicosValue;
+    
+        // Actualiza el elemento de puntuación en la página
+        puntuacionActual.textContent = puntuacion;
+        }
+    </script>
+    
+    
+        
+    {% endblock %}

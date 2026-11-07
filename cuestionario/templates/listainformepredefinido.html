@@ -1,0 +1,59 @@
+{% extends "base_nav_footer.html"  %}
+{% block title %} Informes Predefinidos {% endblock %}
+
+{% block content  %}
+        <hr>
+        <hr>
+        <div class="container">
+            <div class="row align-items-start">
+                <div class="col">
+                    <button type="button" class="btn btn-success" style="margin: 5%;"  >Informes tipo ECOGRAFÍA</button>
+                    <hr>
+                    <ul>
+                            {% for Informepredefinidoeco in Informepredefinidos_ECO %}
+                                
+                                    
+                                        <li type="disc"><a href="/informepredefinido/{{ Informepredefinidoeco.id }}">{{Informepredefinidoeco.title}}</a></li> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                </div>
+                <div class="col">
+                        <button type="button" class="btn btn-success" style="margin: 5%;"  >Informes tipo TOMOGRAFÍA</button>
+                        <hr>
+                        <ul>
+                                {% for InformepredefinidoTC in Informepredefinidos_TC %}
+                                    
+                                        
+                                            <li type="disc"><a href="/informepredefinido/{{ InformepredefinidoTC.id }}">{{InformepredefinidoTC.title}}</a></li> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+                    </div>
+             
+            
+                 
+        </div>
+        <br>
+        <br>
+        <div id="localizador" class="border-top border-2 " style="background-color: rgba(117, 50, 226, 0.815);" >
+                <div class="wrapper">
+                    <a href="/" class="link" > <div style="font-size: xx-large; color: rgb(255, 255, 255); padding-left: 15%; " >RadiologyModels</div> </a>
+                    <p class="fs-5 text-body " style="font-size: xx-large; color: rgb(255, 255, 255); padding-left: 15%; "> Muchas gracias por visitar nuestra página</p>
+                </div>
+        </div>
+
+<section>
+        <hr>
+        <hr>
+</section>
+
+
+
+
+
+{%endblock%}

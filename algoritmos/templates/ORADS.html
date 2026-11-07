@@ -1,0 +1,497 @@
+{% extends "base_nav_footer.html" %}
+
+{% block title %}Acerca de Nosotros RadiologyModels{% endblock %}
+
+{% load static %}
+
+{% block content %}
+
+    <style>
+
+    .custom-select select {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    height: auto; /* Esto permite que las opciones se muestren desplegadas */
+    max-height: 100px; /* Establece la altura máxima que se mostrará sin desplegar */
+    overflow-y: scroll; /* Agrega una barra de desplazamiento si es necesario */
+    }
+    </style>
+    <br>
+    <div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+        <div class="card">
+            <div class="btn btn-success"><h1>O-RADS CALCULATOR</h1> 
+            <h4>Calcula el riesgo de malignidad</h4>
+            </div>
+            <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title" style="color: blue;">¿Presencia de nodularidad o engrosamiento irregular peritoneal, mesentérico u omental, con o sin ascitis?</h2>
+                    <div class="custom-select">
+                    <select id="varias" name="varias" size="2">
+                        <option value="0">Si</option>
+                        <option value="1">No</option>
+                        <!-- Agrega más opciones aquí si es necesario -->
+                    </select>
+                    </div>
+                </div>
+                </div>
+                
+                <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title" style="color: blue;"> ¿El hallazgo anexial es un folículo o cuerpo lúteo o un quiste hemorrágico ≤ 3 cm en una mujer premenopáusica?</h2>
+                    <div class="custom-select"> 
+                    <select id="foliculo" name="foliculo" size="2">
+                        <option value="0">Si</option>
+                        <option value="1">No</option>               
+                    </select>
+                    </div>
+                </div>
+                </div>
+                <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title" style="color: blue;"  style="width: 100%; font-size: 20px; padding: 10px;">¿Hay grasa asociada con la lesión? </h2>
+                    <div class="custom-select"> 
+                    <select id="opciones-desplegables" name="opciones-desplegables" size="2" onchange="mostrarFormularioAdicional(this.value)">
+                        <option  value="0">Si</option>
+                        <option value="1">No</option> 
+                    </select>
+                    </div>
+                </div>
+                </div>
+                <div  id="formulario-adicional" style="display: none;" class="card-body">
+                    <h2 class="card-title" style="color: rgb(255, 85, 0);">¿Hay una gran cantidad de tejido sólido que realza?</h2>
+                    <div class="custom-select">
+                    <select id="tejido" name="tejido"  size="2">
+                        <option value="0">Si</option>
+                        <option value="1">No</option>                     
+                    </select>
+                    </div>
+                </div>
+                </div>
+                <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title" style="color: blue;">¿Hay tejido sólido realzado asociado con la lesión anexial?</h2>
+                    <div class="custom-select">
+                    <select id="solido" name="solido" size="2" onchange="mostrarFormulariointensidad(this.value)">
+                        <option value="0">Si</option>
+                        <option value="1">No</option>                  
+                    </select>
+                    </div>
+                </div>
+                </div>
+                
+                
+                <div id="formulario-intensidad" style="display: none;"  class="card-body">
+                    <h2 class="card-title" style="color: rgb(255, 0, 0);">¿Qué describe mejor la intensidad de la señal del tejido sólido en T2 y en imágenes ponderadas por difusión de alto valor B?</h2>
+                    <div class="custom-select">
+                    <select id="intensidad" name="intensidad" size="2" onchange="mostrarFormulariorealce(this.value)" size="2"  >
+                        <option value="0">Todo el tejido sólido de la lesión tiene una señal homogénemanete oscura </option>
+                        <option value="1">Parte o todo el tejido sólido de la lesión tiene una señal intermedia o alta </option>                    
+                    </select>
+                    </div>
+                </div>
+                
+            
+                <div id="formulario-realce" style="display: none;"  class="card-body">
+                <h2 class="card-title" style="color: rgb(4, 255, 0);">¿Qué describe mejor el realce del tejido sólido?</h2>
+                <div class="custom-select">
+                    <select id="realce" name="realce"  size="5">
+                        <option value="0">Hipo/isorealce del miometrio a 30-40 s en RM sin DCE</option>
+                        <option value="1">Hiperrealce del miometrio a 30-40 s en RM sin DCE</option>
+                        <option value="2">TIC de bajo riesgo en RM DCE</option>
+                        <option value="3">TIC de riesgo intermedio en RM DCE</option>
+                        <option value="4">TIC de riesgo alto en RM DCE</option>
+                    </select>
+                </div>
+                </div>
+                
+
+                
+                <div  id="mostraropcionesno" style="display: none;" class="card-body">
+                    <h2 class="card-title" style="color: rgb(7, 231, 209);">Elija el tipo de quiste</h2>
+                    <div class="custom-select">
+                    <select  id="quiste" name="quiste" size="2"  onchange="mostraropcionesno(this.value)"   >
+                        
+                        <option value="1">Unilocular</option>
+                        <option value="2">Multilocular</option>
+                    </select>
+                    </div>              
+                </div>
+                <div  id="quistesimple" style="display: none;" class="card-body">
+                    <h2 class="card-title" style="color: rgb(255, 200, 0);">¿Realce de pared?</h2>
+                    <div class="custom-select">
+                    <select  id="simple" name="simple" size="2" onchange="mostrarcontenido(this.value)" >
+                        <option value="0">Si </option>
+                        <option value="1">No</option>                    
+                    </select>
+                    </div>
+                </div>
+                <div  id="contenidoliquido" style="display: none;" class="card-body">
+                    <h2 class="card-title"  style="color: rgb(255, 0, 255);">¿El contenido de líquido es simple o endometriósico?</h2>
+                    <div class="custom-select">
+                    <select  id="contenido" name="contenido"  size="2" >
+                        <option value="0">Si </option>
+                        <option value="1">No</option>                      
+                    </select>
+                    </div>
+                </div>
+                
+            </form>
+            </div>
+        </div>
+        </div>
+    </div>
+    </div>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="btn btn-success">
+                    <h1>Puntuación</h1>
+                    <h4>Pulsa en el botón Aceptar para reinicar la calculadora</h4>
+                    <img id="imagen" style="display: none;">
+                    <button id="botonAceptar"  disabled>Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+      
+
+        <script>
+            var selectElement = document.getElementById("varias");
+            var selectfoliculo = document.getElementById("foliculo");
+            var imagenElement = document.getElementById("imagen");
+            var botonAceptar = document.getElementById("botonAceptar");
+
+            // Función para desactivar todos los elementos excepto el botón
+            function desactivarElementos() {
+            var elementos = document.querySelectorAll("body *:not(#botonAceptar)");
+            elementos.forEach(function(elemento) {
+                elemento.disabled = true;
+            });
+            }
+
+            
+
+            // Agregar un evento de cambio al elemento select
+            selectElement.addEventListener("change", function() {
+            // Verificar si la opción seleccionada es "Si"
+            if (selectElement.value === "0") {
+                // Cambiar la ruta de la imagen para que apunte a la carpeta "Media"
+                imagenElement.src = "/static/img/R5.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                // Mostrar la imagen
+                imagenElement.style.display = "block";
+                // Habilitar el botón
+                desactivarElementos();
+                botonAceptar.disabled = false;
+            } else {
+                // Ocultar la imagen si se selecciona "No"
+                imagenElement.style.display = "none";
+                // Deshabilitar el botón
+                botonAceptar.disabled = true;
+            }
+            });
+
+            // Agregar un evento click al botón para recargar la página
+            botonAceptar.addEventListener("click", function() {
+            // Recargar la página
+            location.reload();
+            });
+                    // Agregar un evento de cambio al elemento select
+            selectfoliculo.addEventListener("change", function() {
+                // Verificar si la opción seleccionada es "Si"
+                if (selectfoliculo.value === "0") {
+                    imagenElement.src = "/static/img/R1.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                    // Mostrar la imagen
+                    imagenElement.style.display = "block";
+                    // Habilitar el botón
+                    desactivarElementos();
+                    botonAceptar.disabled = false;
+                } else {
+                    // Ocultar la imagen si se selecciona "No"
+                    imagenElement.style.display = "none";
+                    // Deshabilitar el botón
+                    botonAceptar.disabled = true;
+                }
+            });
+                    // Agregar un evento click al botón para recargar la página
+            botonAceptar.addEventListener("click", function() {
+            // Recargar la página
+                location.reload();
+            });
+        </script>
+        
+        <script>
+        // GRASA
+        function desactivarElementos() {
+            var elementos = document.querySelectorAll("body *:not(#botonAceptar):not(link)");
+            elementos.forEach(function(elemento) {
+                elemento.disabled = true;
+            });
+            }
+
+
+        function mostrarFormularioAdicional(opcion) {
+            var formularioAdicional = document.getElementById('formulario-adicional');
+            var selecttejido = document.getElementById("tejido");
+            var imagenElement = document.getElementById("imagen"); // Asegúrate de tener un elemento con el id "imagen" en tu HTML.
+    
+            if (opcion === '0') {
+                formularioAdicional.style.display = 'block';
+                selecttejido.addEventListener("change", function() {
+                if (selecttejido.value === "1") {
+                    imagenElement.src = "/static/img/R2.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                    // Mostrar la imagen
+                    imagenElement.style.display = "block";
+                    // Habilitar el botón
+                    desactivarElementos();
+                    botonAceptar.disabled = false;
+                } else {
+                        imagenElement.src = "/static/img/R4.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                        // Mostrar la imagen
+                        imagenElement.style.display = "block";
+                        // Habilitar el botón
+                        desactivarElementos();
+                        botonAceptar.disabled = false;
+                }})
+                // Agregar un evento click al botón para recargar la página
+                botonAceptar.addEventListener("click", function() {
+                    // Recargar la página
+                location.reload();
+            });
+                
+            }else {
+                formularioAdicional.style.display = 'none';
+            }
+        }
+        </script>
+        <script>
+        // TEJIDO SOLIDO QUE REALCE
+        function mostrarFormulariointensidad(opcion) {
+            var formulariointensidad= document.getElementById('formulario-intensidad');
+            var imagenElement = document.getElementById("imagen"); // Asegúrate de tener un elemento con el id "imagen" en tu HTML.
+            
+    
+            if (opcion === '0') {
+                formulariointensidad.style.display = 'block';
+                
+            }else {
+                formulariorealce.style.display = 'none';
+                imagenElement.style.display = "none";
+            }
+        }
+        function mostrarFormulariorealce(opcion) {
+            var formulariorealce = document.getElementById('formulario-realce');
+            var selectrealce = document.getElementById("realce");
+            var imagenElement = document.getElementById("imagen"); // Asegúrate de tener un elemento con el id "imagen" en tu HTML.
+
+            if (opcion === '1') {
+                formulariorealce.style.display = 'block';
+                selectrealce.addEventListener("change", function() {
+                    if (selectrealce.value === "0") {
+                        imagenElement.src = "/static/img/R4.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                        // Mostrar la imagen
+                        imagenElement.style.display = "block";
+                        // Habilitar el botón
+                        desactivarElementos();
+                        botonAceptar.disabled = false;
+                    }
+                    else if (selectrealce.value === "1") {
+                        imagenElement.src = "/static/img/R5.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                        // Mostrar la imagen
+                        imagenElement.style.display = "block";
+                        // Habilitar el botón
+                        desactivarElementos();
+                        botonAceptar.disabled = false;
+                    }
+                    else if (selectrealce.value === "2") {
+                        imagenElement.src = "/static/img/R3.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                        // Mostrar la imagen
+                        imagenElement.style.display = "block";
+                        // Habilitar el botón
+                        desactivarElementos();
+                        botonAceptar.disabled = false;
+                    }
+                    else if (selectrealce.value === "3") {
+                        imagenElement.src = "/static/img/R4.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                        // Mostrar la imagen
+                        imagenElement.style.display = "block";
+                        // Habilitar el botón
+                        desactivarElementos();
+                        botonAceptar.disabled = false;
+                    }
+                                        
+                    else if (selectrealce.value === "4") {
+                        imagenElement.src = "/static/img/R5.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                        // Mostrar la imagen
+                        imagenElement.style.display = "block";
+                        // Habilitar el botón
+                        desactivarElementos();
+                        botonAceptar.disabled = false;
+                    }
+                });
+            } else {
+                imagenElement.src = "/static/img/R2.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                    // Mostrar la imagen
+                    imagenElement.style.display = "block";
+                    // Habilitar el botón
+                    desactivarElementos();
+                    botonAceptar.disabled = false;
+            }
+        }
+
+    
+        </script>
+    
+        <script>
+        // ELECCION NO
+            function desactivarElementos() {
+            var elementos = document.querySelectorAll("body *:not(#botonAceptar)");
+            elementos.forEach(function(elemento) {
+                elemento.disabled = true;
+            });
+            }
+        var selectElement1 = document.getElementById("varias");
+        var selectElement2 = document.getElementById("foliculo");
+        var selectElement3 = document.getElementById("opciones-desplegables");
+        var selectElement4 = document.getElementById("solido");
+        
+        // Obtener el elemento de la imagen
+        var imagenElement = document.getElementById("imagen");
+        
+        // Obtener el elemento mostraropcionesno
+        var mostraropcionesno = document.getElementById("mostraropcionesno");
+        var selectElement5 = document.getElementById("quiste");
+
+        // Obtener para el quistequismple
+        var quistesimple = document.getElementById('quistesimple');
+        var selectElement6 = document.getElementById("simple");
+
+        // Agregar un evento de cambio a cada elemento select
+        selectElement1.addEventListener("change", verificarValores);
+        selectElement2.addEventListener("change", verificarValores);
+        selectElement3.addEventListener("change", verificarValores);
+        selectElement4.addEventListener("change", verificarValores);
+        selectElement5.addEventListener("change", verificarValores);
+        selectElement6.addEventListener("change", verificarValores);
+
+        function verificarValores() {
+            // Obtener los valores seleccionados de los elementos select
+            var valor1 = selectElement1.value;
+            var valor2 = selectElement2.value;
+            var valor3 = selectElement3.value;
+            var valor4 = selectElement4.value;
+            var valor5 = selectElement5.value;
+            var valor6 = selectElement6.value;
+
+            // Verificar si todos los valores son iguales y diferentes de "0"
+            if (valor1 === 0){
+                
+                    imagenElement.style.display = "block";
+                    imagenElement.src = "Media/nombre_de_la_imagen.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                    // Mostrar la imagen
+            }
+            if (valor1 === "1" &&valor1 === valor2 && valor2 === valor3 && valor3 === valor4  ) {
+                // Mostrar el elemento mostraropcionesno
+                mostraropcionesno.style.display = "block";
+                quistesimple.style.display = 'none';
+                if (valor5  === "2") {
+                    imagenElement.src = "/static/img/R3.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                    // Mostrar la imagen
+                    imagenElement.style.display = "block";
+                    // Habilitar el botón
+                    desactivarElementos();
+                    botonAceptar.disabled = false;
+                    }else {
+                                // Ocultar la imagen si valor5 no es "2"
+                                            // Ocultar la imagen si se selecciona "No"
+                    imagenElement.style.display = "none";
+                    // Deshabilitar el botón
+                    botonAceptar.disabled = true;
+                    }
+                if (valor5  === "1"){
+                        
+                        quistesimple.style.display = 'block';
+                        if (valor6  === "1"){
+                        imagenElement.src = "/static/img/R2.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                        // Mostrar la imagen
+                        imagenElement.style.display = "block";
+                        // Habilitar el botón
+                        desactivarElementos();
+                        botonAceptar.disabled = false;
+                        
+                        }
+                        else  {
+                                                        // Ocultar la imagen si valor5 no es "2"
+                                                // Ocultar la imagen si se selecciona "No"
+                        imagenElement.style.display = "none";
+                        // Deshabilitar el botón
+                        botonAceptar.disabled = true;
+                        }
+                }else {
+                // Ocultar el elemento mostraropcionesno
+                        quistesimple.style.display = 'none';
+                        
+                    }
+        
+                
+
+            } else {
+                // Ocultar el elemento mostraropcionesno
+                mostraropcionesno.style.display = "none";
+                
+            }
+        }
+        function mostrarcontenido(opcion) {
+            var formulariocontenido= document.getElementById('contenidoliquido');
+            var selectcontenidoliquido= document.getElementById("contenido");
+            var imagenElement = document.getElementById("imagen"); // Asegúrate de tener un elemento con el id "imagen" en tu HTML.
+            
+    
+            if (opcion === '0') {
+                formulariocontenido.style.display = 'block';
+                selectcontenidoliquido.addEventListener("change", function() {
+                    if (selectcontenidoliquido.value === "0") {
+                        imagenElement.src = "/static/img/R2.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                        // Mostrar la imagen
+                        imagenElement.style.display = "block";
+                        // Habilitar el botón
+                        desactivarElementos();
+                        botonAceptar.disabled = false;
+                        
+                    }
+                    else   {
+                        imagenElement.src = "/static/img/R2.jpg"; // Reemplaza "nombre_de_la_imagen.jpg" con el nombre real de tu imagen
+                        // Mostrar la imagen
+                        imagenElement.style.display = "block";
+                        // Habilitar el botón
+                        desactivarElementos();
+                        botonAceptar.disabled = false;
+                    }
+        
+                });
+                
+            }else {
+                formulariorealce.style.display = 'none';
+                imagenElement.style.display = "none";
+            }
+        }
+
+        // Llamar a verificarValores una vez al principio para establecer el estado inicial
+        verificarValores();
+        </script>
+
+       
+
+    </body>
+    </html>
+    
+    
+{% endblock %}

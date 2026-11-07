@@ -1,0 +1,70 @@
+{% extends "base_nav_footer.html"  %}
+{% block title %} Entradas RadiologyModels{% endblock %}
+{% block content  %}
+<style>
+    /* Estilo para la tarjeta (card) */
+
+ 
+    #search-container {
+          background: linear-gradient(to bottom, #6db1ff, #3468b3);
+          border-radius: 10px;
+          padding: 20px;
+          box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+          color: #fff;
+          text-align: center;
+          font-size: 24px;
+        }
+
+    #search-container h1 {
+      font-size: 36px;
+      margin-bottom: 20px;
+    }
+
+    #search-container input[type="search"] {
+      font-size: 20px;
+    }
+
+    #search-container .form-text {
+      font-size: 16px;
+    }
+
+    #search-container button {
+      font-size: 24px;
+    }
+
+    #search-container .seram-text {
+      color: orange; /* Color naranja para "SERAM" */
+    }
+
+    #search-container .radiopedia-text {
+      color: rgba(73, 0, 128, 0.829); /* Color morado para "RADIOPEDIA" */
+    }
+
+    #search-container .radiologyassistant-text {
+      color: #241e97a6; /* Azul oscuro para "RADIOLOGYASSISTANT" */
+    }
+
+</style>
+<body>
+    <hr>
+    <hr>
+    <div id="search-container" class="container">
+      <h1>
+        Introduce término de búsqueda y recibe información de
+        <span class="seram-text">SERAM,</span>
+        <span class="radiopedia-text">RADIOPAEDIA,</span>
+        <span class="radiologyassistant-text">RADIOLOGY ASSISTANT.</span>
+      </h1>
+      <form class="w-50 mx-auto mt-4" action="/resultadosbuscadorrx" method="GET">
+        <div class="form-group">
+          <input class="form-control" type="search" placeholder="Neumonía necrotizante, absceso..." aria-label="Search" name="cuestt">
+        </div>
+        <button class="btn btn-success" type="submit" id="startCountdownButton">BÚSQUEDA</button>
+      </form>
+      <br>
+      <h2 style="color: #971e1ea6;">
+        Introduce el término en español; haremos la búsqueda en ingles. Espera unos segundos a que se muestren los resultados
+ 
+      </h2>
+    </div>
+  {%endblock%}

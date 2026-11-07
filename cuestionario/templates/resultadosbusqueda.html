@@ -1,0 +1,62 @@
+{% extends "base_nav_footer.html"  %}
+{% block title %} Entradas RadiologyModels{% endblock %}
+{% block content  %}
+<div class="container">
+  <!-- Inicio del contenedor principal -->
+  <div class="row">
+    <!-- Inicio de la fila de tarjetas -->
+    {% for categoria in categorias %}
+    <div class="col-lg-4 mb-3 d-flex">
+      <!-- Columna para cada tarjeta -->
+      <div class="card mb-4">
+        <img src="{{categoria.imagen1.url}}" class="card-img-top" alt="Imagen">
+        <div class="card-body">
+          <h4 class="card-title">{{categoria.title}}</h4>
+          <a href="{{ categoria.categories.id }}" class="btn btn-primary mt-auto">Entra y descubre más</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    <!-- Fin de la fila de tarjetas -->
+  </div>
+
+  <!-- Fila para botones Anterior y Siguiente -->
+  <div class="row justify-content-center mt-3">
+    <!-- Asegúrate de que esta fila esté fuera del bucle for -->
+    <div class="col-md-6">
+      <!-- Columna para el botón Anterior -->
+      {% if categorias.has_previous %}
+      <a href="?cuestt={{ query }}&page={{categorias.previous_page_number}}" class="btn btn-success">Anterior</a>
+      {% else %}
+      <a href="#" class="btn btn-success">Anterior</a>
+      {% endif %}
+    </div>
+
+    <div class="col-md-6">
+      <!-- Columna para el botón Siguiente -->
+      {% if categorias.has_next %}
+      <a href="?cuestt={{ query }}&page={{categorias.next_page_number}}" class="btn btn-success">Siguiente</a>
+      {% else %}
+      <a href="#" class="btn btn-success">Siguiente</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<hr>
+<hr>
+<!-- Fin del contenedor principal -->
+<div class="container">
+  <div class="flex-md-row ">
+    <div class="text-center">
+                <div id="localizador" class="border-top border-2 " style="background-color: rgba(117, 50, 226, 0.815);" >
+                  <div class="wrapper">
+                      <a href="/" class="link" > <div style="font-size: xx-large; color: rgb(255, 255, 255); padding-left: 15%; " >RadiologyModels</div> </a>
+                      <p class="fs-5 text-body " style="font-size: xx-large; color: rgb(255, 255, 255); padding-left: 15%; "> Muchas gracias por visitar nuestra página</p>
+                  </div>
+                </div>
+      </div>
+    </div>
+</div>  
+     
+ 
+{% endblock  %}

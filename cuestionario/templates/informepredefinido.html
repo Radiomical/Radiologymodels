@@ -1,0 +1,105 @@
+{% extends "base_nav_footer.html"  %}
+{% block title%} {{titulo}}{% endblock %}
+{% load static  %}
+
+{% block content  %}
+          <hr>
+          <hr>
+          <main class="container article-page">
+            <div class="p-4 p-md-5 mb-4 ">
+              <div class="col-md-6 px-0">
+                <h1 class="d-inline-block mb-2 text-primary"  style="  color: cornflowerblue;">{{posts.title}}</h1>
+                <p class="lead my-3" style=" color: cornflowerblue;">{{posts.subtitulo}}</p>
+                </div>
+            </div>
+            <div class="row mb-2">
+              <div class="col-md-6">
+                <div class="row g-0 border  overflow-hidden flex-md-row mb-4 shadow-sm h-md-250 position-relative">
+                  <div class="col p-4 d-flex flex-column position-static">
+                    <h4 class="d-inline-block mb-2 text-primary">{{posts.autor}}</h4>
+                    <h4 class="mb-0" > {{posts.explicaautor}}</h4>
+                  </div>
+                  <div class="col-auto d-none d-lg-block">
+                    {% if posts.image %}
+                      <img src="{{posts.imagenautor.url}}" alt="Promoción"   width="180" height="160">
+                      {% endif %}
+          
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="row g-0 border overflow-hidden flex-md-row mb-4 shadow-sm h-md-250 position-relative">
+                  <div class="col p-4 d-flex flex-column position-static">
+                    <h4 class="d-inline-block mb-2 text-success">Fecha de publicación</h4>
+                      <h4 class="mb-4 text-muted">{{posts.published}}</h4>
+                    
+          
+                    
+                  
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+   
+         
+          
+                <article class="blog-post" >
+                  
+                                
+                
+                  <hr>
+
+                  
+                  <hr>
+                  {% if posts.Texto %}
+                  <h2>Texto tipo de informe  </h2>
+
+                  <p>{{posts.Texto|safe}} </p>
+                  
+                  {% endif %}
+                   
+                   
+                   
+
+ 
+                </article>
+
+ 
+
+ 
+                  
+                </article>
+
+                <!-- enlace a tac -->
+                {% for x in urls %}
+                        <div class="alert alert-primary" role="alert">
+                         <p> <p style="text-align: center; color: rgba(0, 0, 0, 0.993);" > <strong style="text-align: center; color: rgba(0, 0, 0, 0.993);"> Visita como se ve {{posts.title}} en el TAC </strong>  </p><a style="color: blue; width: auto; font-size: x-large; display: block; " href="{% url x.url x.id %}"  > <STrong style="font-style: inherit; font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif ; font-size: xx-large;">{{ x.title }}</STrong></a> </p>
+                        </div> 
+                {% endfor %}
+
+                      </div>
+                  
+                      <div class=" container p-4 pb-3  p-md-5 ">
+                          <div class=" row" style="width: 100;"></div>
+                            <div class="" style="width: 100%;">
+                              <div class="card-body" style="text-align: center;"></div> 
+                                <div>Bibliografía: {{posts.bibliografia}}.</div> 
+                      <hr>
+                      <hr>         
+                        
+                                
+                      <div class="card text-center">
+                                  <div class="card-body">
+                                    <h5 class="card-title"><p></p><input class="justify-center" type="button" value="Imprime esta entrada" onclick="window.print()"><p></p></h5>
+                                  </div>
+
+                      </div>
+                  
+                </main>
+                <section>
+                  <hr>
+                  <hr>
+              </section>
+  
+  {% endblock  %}

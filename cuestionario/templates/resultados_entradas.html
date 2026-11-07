@@ -1,0 +1,395 @@
+{% extends "base_nav_footer.html"  %}
+{% block title %} Índice de Entradas RadiologySigns {% endblock %}
+
+{% block content  %}
+
+
+
+        <div class="container">
+            <div class="row align-items-start">
+                <div class="col">
+                    <button type="button" class="btn btn-primary" style="margin: 5%;"  >ECOGRAFÍA</button>
+                    <hr>
+                    <p>Entradas encontradas en patología ecografíca de abdomen: {{entradasabdomen|length}} </p>
+                    
+                    <ul>
+                            {% for entrada in entradasabdomen %}
+                                <li> 
+                                    
+                                    <a href="/ecografia/patologia/abdomen/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                    
+                            
+                    </ul>
+                    <p>Entradas encontradas en patología musculoesquelética en ecografía: {{entradasmusculo|length}} </p>
+                    <ul>
+                            {% for entrada in entradasmusculo%}
+                                <li> 
+                                    
+                                    <a href="/ecografia/patologia/musculo/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p>Entradas encontradas en casos interesantes en patología ecográfica: {{entradascaso|length}} </p>
+                    <ul>
+                            {% for entrada in entradascaso%}
+                                <li> 
+                                    
+                                    <a href="/ecografia/caso/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+
+                    <p>Entradas encontradas en uso de Pediatría en patología ecográfica: {{entradaspediatria|length}} </p>
+                    <ul>
+                            {% for entrada in entradaspediatria %}
+                                <li> 
+                                    
+                                    <a href="/ecografia/patologia/pediatria/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p>Entradas encontradas en uso de Física ecográfica: {{entradasfisica|length}} </p>
+                    <ul>
+                            {% for entrada in entradasfisica%}
+                                <li> 
+                                    
+                                    <a href="/ ecografia/fisica/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p>Entradas encontradas en Otra patoología en ecográfía: {{entradasotros|length}} </p>
+                    <ul>
+                            {% for entrada in entradasotros%}
+                                <li> 
+                                    
+                                    <a href="/ecografia/patologia/otros/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                   
+
+            </div>
+            <div class="col">
+                <button type="button" class="btn btn-primary" style="margin: 5%;">PLACA</button>
+                <hr>
+                    <p>Entradas encontradas en signo de placa de tórax: {{placassigno|length}} </p>
+                    <ul>
+                            {% for entrada in placassigno%}
+                                <li> 
+                                    
+                                    <a href="/placa/torax/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p>Entradas encontradas en placa de abdomen: {{placastorax|length}} </p>
+                    <ul>
+                            {% for entrada in placastorax%}
+                                <li> 
+                                    
+                                    <a href="/placa/abdomen/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p>Entradas encontradas en placa de músculoesquelético: {{placasmusculo|length}} </p>
+                    <ul>
+                            {% for entrada in placasmusculo%}
+                                <li> 
+                                    
+                                    <a href="/placa/musculo/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p>Entradas encontradas en ténica en placa: {{placasabdomen|length}} </p>
+                    <ul>
+                            {% for entrada in placasabdomen%}
+                                <li> 
+                                    
+                                    <a href="/placa/tecnica/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+            </div>
+            <div class="col">
+                <button type="button" class="btn btn-primary" style="margin: 5%;">TC</button>
+                <hr>
+                    <p>Entradas encontradas en patología de abdomen en el TC: {{tcsabdomens|length}} </p>
+                    <ul>
+                            {% for entrada in tcsabdomens%}
+                                    <li> 
+                                    
+                                    <a href="/tc/patologia/abdomen/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                    
+                            {% endfor %}
+                            
+                    </ul>
+                    <p>Entradas encontradas en patología torácica en el TC: {{tcstoraxs|length}} </p>
+                    <ul>
+                            {% for entrada in tcstoraxs%}
+                                <li> 
+                                    
+                                    <a href="/tc/patologia/torax/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p>Entradas encontradas en patología craneal en el TC: {{tcsneuros|length}} </p>
+                    <ul>
+                            {% for entrada in tcsneuros%}
+                                <li> 
+                                    
+                                    <a href="/tc/patologia/neuro/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p>Entradas encontradas en casos interesantes en TC: {{tcscasos|length}} </p>
+                    <ul>
+                            {% for entrada in tcscasos%}
+                                <li> 
+                                    
+                                    <a href="/tc/casos/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p>Entradas encontradas en Signos y Patrones en TC: {{tcssignoss|length}} </p>
+                    <ul>
+                            {% for entrada in tcssignoss%}
+                                <li> 
+                                    
+                                    <a href="/tc/signos/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+
+                    <p>Entradas encontradas en Física sobre el TC: {{tcsfisicas|length}} </p>
+                    <ul>
+                            {% for entrada in tcsfisicas%}
+                                <li> 
+                                    
+                                    <a href="/tc/fisica/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p>Entradas encontradas en novedades en TC: {{tcsnovedadess|length}} </p>
+                    <ul>
+                            {% for entrada in tcsnovedadess%}
+                                <li> 
+                                    
+                                    <a href="/tc/novedades/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+                    <p>Entradas encontradas en Otros en TC: {{tcsotross|length}} </p>
+                    <ul>
+                            {% for entrada in tcsotross%}
+                                <li> 
+                                    
+                                    <a href="/tc/patologia/otros/{{ entrada.id }}">{{entrada.title}}</a> 
+                                    
+                                
+                            {% endfor %}
+                            
+                    </ul>
+
+            </div>
+            <div class="col">
+                    <button type="button" class="btn btn-primary" style="margin: 5%;">RM</button>
+                    <hr>
+                    <p>Entradas encontradas en patología de abdomen en el RM: {{rmsabdomens|length}} </p>
+                        <ul>
+                                {% for entrada in rmsabdomens%}
+                                    <li> 
+                                        
+                                        <a href="/rm/patologia/abdomen/{{ entrada.id }}">{{entrada.title}}</a> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+                        <p>Entradas encontradas en patología torácica en el rm: {{rmstoraxs|length}} </p>
+                        <ul>
+                                {% for entrada in rmstoraxs%}
+                                    <li> 
+                                        
+                                        <a href="/rm/patologia/torax/{{ entrada.id }}">{{entrada.title}}</a> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+                        <p>Entradas encontradas en patología craneal en el RM: {{rmsneuros|length}} </p>
+                        <ul>
+                                {% for entrada in rmsneuros%}
+                                    <li> 
+                                        
+                                        <a href="/rm/patologia/neuro/{{ entrada.id }}">{{entrada.title}}</a> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+                        <p>Entradas encontradas en casos interesantes en RM: {{rmscasos|length}} </p>
+                        <ul>
+                                {% for entrada in rmscasos%}
+                                    <li> 
+                                        
+                                        <a href="/rm/casos/{{ entrada.id }}">{{entrada.title}}</a> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+
+                        <p>Entradas encontradas en Signos y Patrones en RM: {{rmssignoss|length}} </p>
+                        <ul>
+                                {% for entrada in rmssignoss%}
+                                    <li> 
+                                        
+                                        <a href="/rm/signos/{{ entrada.id }}">{{entrada.title}}</a> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+
+                        <p>Entradas encontradas en Física sobre el RM: {{rmsfisicas|length}} </p>
+                        <ul>
+                                {% for entrada in rmsfisicas%}
+                                    <li> 
+                                        
+                                        <a href="/rm/fisica/{{ entrada.id }}">{{entrada.title}}</a> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+                        <p>Entradas encontradas en novedades en RM: {{rmsnovedadess|length}} </p>
+                        <ul>
+                                {% for entrada in rmsnovedadess%}
+                                    <li> 
+                                        
+                                        <a href="/rm/novedades/{{ entrada.id }}">{{entrada.title}}</a> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+                        <p>Entradas encontradas en Otros en RM: {{rmsotross|length}} </p>
+                        <ul>
+                                {% for entrada in rmsotross%}
+                                    <li> 
+                                        
+                                        <a href="/rm/patologia/otros/{{ entrada.id }}">{{entrada.title}}</a> 
+                                        
+                                    
+                                {% endfor %}
+                                
+                        </ul>
+                         
+                        
+                </div>
+                <div class="col">
+                        <button type="button" class="btn btn-primary" style="margin: 5%;">OTROS</button>
+                        <hr>
+                            <p>Entradas encontradas en medicina: {{medicina|length}} </p>
+                            <ul>
+                                    {% for entrada in medicina%}
+                                            <li> 
+                                            
+                                            <a href="/medicina/medicina/{{ entrada.id }}">{{entrada.title}}</a> 
+                                            
+                                            
+                                    {% endfor %}
+                                    
+                            </ul>
+                            <p>Entradas encontradas en anatomía para radiólogos: {{medicina_anatomia|length}} </p>
+                            <ul>
+                                    {% for entrada in medicina_anatomia%}
+                                        <li> 
+                                            
+                                            <a href="/medicina/anatomia/{{ entrada.id }}">{{entrada.title}}</a> 
+                                            
+                                        
+                                    {% endfor %}
+                                    
+                            </ul>
+                            <p>Entradas encontradas en intervencionismo: {{model_intervencion|length}} </p>
+                            <ul>
+                                    {% for entrada in model_intervencion%}
+                                        <li> 
+                                            
+                                            <a href="/mas/intervencion/{{ entrada.id }}">{{entrada.title}}</a> 
+                                            
+                                        
+                                    {% endfor %}
+                                    
+                            </ul>
+                            <p>Entradas encontradas en sesiones monográficas: {{sesion|length}} </p>
+                            <ul>
+                                    {% for entrada in sesion%}
+                                        <li> 
+                                            
+                                            <a href="/mas/sesion/{{ entrada.id }}">{{entrada.title}}</a> 
+                                            
+                                        
+                                    {% endfor %}
+                                    
+                            </ul>
+                            <p>Entradas encontradas en telemando: {{telemando|length}} </p>
+                            <ul>
+                                    {% for entrada in telemando%}
+                                        <li> 
+                                            
+                                            <a href="/mas/telemando/{{ entrada.id }}">{{entrada.title}}</a> 
+                                            
+                                        
+                                    {% endfor %}
+                                    
+                            </ul>
+
+        
+                </div>
+        </div>
+
+<section>
+<hr>
+<hr>
+</section>
+
+
+
+
+
+{%endblock%}

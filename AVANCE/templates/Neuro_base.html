@@ -1,0 +1,176 @@
+{% extends "base_nav_footer.html"  %}
+{% block title %} Entradas RadiologyModels{% endblock %}
+{% block content  %}
+{% load static %}
+<style>
+/* Estilo para la tarjeta (card) */
+body {
+    background-image: url("{% static 'img/FONDO_IA.png' %}");
+    background-size: 120% 120%;
+    animation: gradient 100s ease infinite;
+}
+
+@keyframes gradient {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.album {
+    background: inherit; /* Hereda el fondo del body */
+}
+
+#search-container {
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 20px 20px 20px rgb(0, 0, 0);
+    color: #ffffff;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 10px 10px 20px rgba(170, 54, 216, 0.5);
+}
+
+#search-container button {
+    font-size: 40px;
+    background-color: inherit;
+}
+
+#button_division {
+    font-size: 50px;
+    text-align: center; /* Centra el contenido horizontalmente */
+}
+
+#button_division a.btn {
+    width: 400px;
+    font-size:15px; /* Cambia el tamaño de fuente de los botones */
+    border: 5px solid #d2d6de; /* Agrega un borde a los botones */
+    border-radius: 15px; /* Redondea las esquinas de los botones */
+    color: #ffffff; /* Cambia el color del texto de los botones */
+    box-shadow: 10px 10px 20px rgba(170, 54, 216, 0.5); /* Agrega sombreado */
+}
+
+.morado-personalizado {
+    background-color: #6b26abbd; /* Puedes cambiar el valor hexadecimal por el color morado que desees */
+    color: white; /* Cambia el color del texto si lo deseas */
+    /* Puedes agregar más propiedades CSS según tus necesidades */
+}
+
+hr {
+    border: none; /* Elimina el borde predeterminado */
+    background-color: transparent; /* Establece el fondo transparente */
+    height: 1px; /* Ajusta la altura de la línea según tus necesidades */
+}
+
+.bg-mi-color {
+    background-color: inherit; /* Cambia #00FF00 al color que desees */
+}
+
+.custom-image {
+    /* Aquí puedes aplicar tus estilos personalizados a la imagen */
+    width: 100%; /* Establece el ancho al 100% para que se ajuste al contenedor */
+    max-width: 400px; /* Puedes ajustar el ancho máximo según tus necesidades */
+    border: 5px solid #ccc; /* Agrega un borde de 2px sólido con un color de tu elección */
+    border-radius: 15px; /* Agrega esquinas redondeadas */
+    box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.2); /* Agrega una sombra */
+}
+
+
+
+ 
+</style>
+<body>
+    <hr>
+    <hr>
+    <div id="search-container" class="container">
+      <h1 style="border: 30px; font-size: 50px;font-family: Georgia, 'Times New Roman', Times, serif;">
+            <strong>
+                Neurociencia
+            </strong>
+       </h1>
+ 
+      <br>
+ 
+    </div>
+
+<hr>
+
+
+<div  class="album py-5 bg-mi-color">
+    <div  class="container">
+        <div class="row">
+            <div id="button_division" class="container">
+                <a class="btn morado-personalizado"   role="button"
+                style=" letter-spacing: 1px; width: 100%; padding: 10px;">Entradas y proyectos</a>
+            </div>
+            <hr>
+            <div class="col mb-5">
+                <ul>
+                    <h1 class="display-4" style="color: rgb(0, 0, 0);text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);"> <strong>Entradas</strong></h1>  
+                    <hr>
+                    {% for entrada_Neuro in entradas_Neuro %}
+                        <li type="disc"><a href=" entrada_Neuro/{{ entrada_Neuro.id }}"> <h3 style="font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;"><strong style="color: #ffffff;"> {{ entrada_Neuro.title }}</strong> </h3></a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <div class="col-md-4">
+                <img src= "{% static 'img/cientificos_IA.png' %}"  class="card-img-top custom-image" alt="Image">
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<hr>
+<div class="container text-center">
+    <div class="row justify-content-center align-items-center" >
+        <div class="col-md-6">
+            <img src="{% static 'img/ESPACIO_IA.png' %}"  class="card-img-top custom-image" alt="Image">
+        </div>
+    </div>
+</div>
+
+ 
+<main  role="main">
+    <div class="album py-5 bg-mi-color">
+        <div class="container">
+            <div class="row">
+                <div id="button_division" class="container">
+                    <a class="btn morado-personalizado"   role="button"
+                        style=" letter-spacing: 1px; width: 100%; padding: 10px;">Artículos Neurociencia</a>
+                </div>
+                <hr>
+                <div class="row">
+                    {% for Noticia_Neuro in Noticias_Neuro %}
+                    <div class="col-md-4 mb-4">
+                        <div class="card box-shadow">
+                            <img class="card-img-top"
+                                src="{{Noticia_Neuro.imagen.url}}"
+                                data-holder-rendered="true" style="height: 225px; width: 100%; display: block;">
+                            <div class="card-body">
+                                <h3 class="card-title">{{Noticia_Neuro.title}}</h3>
+                                <p class="card-text">{{Noticia_Neuro.description}}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="btn-group">
+                                        <a href="noticias_Neuro/{{Noticia_Neuro.id}}" class="btn btn-sm btn-outline-secondary">Echa un vistazo</a>
+                                    </div>
+                                     
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock  %}

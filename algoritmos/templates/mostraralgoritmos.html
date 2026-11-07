@@ -1,0 +1,56 @@
+{% extends "base_nav_footer.html"  %}
+{% block title %} Algoritmos diagnósticos{% endblock %}
+
+{% block content  %}
+    <div class="main-content app-content mt-0">
+        <div class="side-app">
+            <div class="main-container container-fluid">
+                <div class="row">
+                    <div class="col-lg-12 mb-5">
+                        <div class="row py-5">
+                            <div class="text-center">
+                                <h4 class="display-5 fw-semibold">Algoritmos diagnósticos</h4>
+                                <h4 class="">Algoritmos diagnósticos</h4>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <div class="col-lg-4 mb-4 d-flex align-items-stretch">
+                        <div class="card mb-4">
+                        <img src="/static/img/ti.png" class="card-img-top" alt="Image">
+                        <div class="card-body ">
+                            <div class="row">
+                                <h4 class="card-title">TI-RADS CALCULATOR</h4>
+                            </div>
+                            <div class="row justify-content-center">
+                                <h5 class="card-text mb-4">Calculadora de riesgo de malignidad</h5>
+                            </div>
+                            <div class="row justify-content-center">
+                                <a href="/algoritmosdiagnosticos/TIRADS/"class="btn btn-success">Adelante</a>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-4 mb-4 d-flex align-items-stretch">
+                        <div class="card mb-4">
+                        <img src="/static/img/R2.jpg" class="card-img-top" alt="Image">
+                        <div class="card-body ">
+                            <div class="row">
+                                <h4 class="card-title">O-RADS</h4>
+                            </div>
+                            <div class="row">
+                                <h5 class="card-text mb-4">Calculadora de riesgo de malignidad en RM</h5>
+                            </div>
+                            <div class="row">
+                                <a href="/algoritmosdiagnosticos/ORADS/" class="btn btn-success">Adelante</a>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{%endblock%}
