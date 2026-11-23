@@ -1,105 +1,36 @@
 {% extends "base_nav_footer.html" %}
-{% block title %} Entradas RadiologyModels{% endblock %}
+{% block title %}Buscador RX · Resultados{% endblock %}
 {% block content %}
-  <style>
-    .seram {
-      background-color: rgba( 251, 171, 35); /* Puedes ajustar el color según tus preferencias */
-      color: black; /* Cambia el color del texto para que sea legible en el fondo azul */
-    }
-    .radiopedia {
-      background-color: rgba(48, 38, 81); /* Puedes ajustar el color según tus preferencias */
-      color: white; /* Cambia el color del texto para que sea legible en el fondo azul */
-    }
-    .radiologyassistant{
-      background-color: rgba(18, 46, 101); /* Puedes ajustar el color según tus preferencias */
-      color: white; /* Cambia el color del texto para que sea legible en el fondo azul */
-    }
-    .tituloscraping{
-      background-color: rgb(0, 0, 0); /* Puedes ajustar el color según tus preferencias */
-      color: white; /* Cambia el color del texto para que sea legible en el fondo azul */
-    }
-  </style>
-<body> 
-   
-    <div class="main-content app-content mt-0">
-      <div class="side-app">
-        <div class="main-container container-fluid">
-          <div class="row">
-            <div class="col-lg-12 mb-5">
-              <div class="row py-5">
-                <div class="text-center">
-                  <h4 class="display-5 fw-semibold">{% block titulo_categorias %}{% endblock %}</h4>
-                  <h4 class="">{% block subtitulo_categorias %}{% endblock %}</h4>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="row">
-            <!-- Columna izquierda para el primer bucle -->
-            <div class="col-lg-4" >
-              <div class="card mb-4 d-flex align-items-stretch tituloscraping">
-                <div class="card-body  ">
-                  <h1 class="card-title" style="font-size: 24px; font-family: 'Arial', sans-serif;">SERAM</h1>
-                </div>
-              </div>
-              {% for resultado in resultados %}
-                <div class="card mb-4   seram" >
-                  <div class="card-body  " >
-                    <h3 class="card-title">{{resultado.titulo}}</h3>
-                    <h5 class="card-text mb-4">{{resultado.titulo|safe}}</h5>
-                    <h5 class="card-text mb-4">{{resultado.autor_element|safe}}</h5>
-                    <h5 class="card-text mb-4">{{resultado.fecha_element|safe}}</h5>
-                    <a href="{{resultado.enlace}}" class="btn btn-primary mt-auto align-self-start">Entra y descubre más</a>
-                  </div>
-                </div>
-              {% endfor %} <!-- Fin del primer bucle for -->
-            </div>
-
-            <!-- Columna derecha para el segundo bucle -->
-            <div class="col-lg-4" >
-              <div class="card mb-4 d-flex align-items-stretch tituloscraping">
-                <div class="card-body  ">
-                  <h1 class="card-title" style="font-size: 24px; font-family: 'Arial', sans-serif;">Radiopaedia (articles)</h1>
-                </div>
-              </div>
-              {% for radiopedia_dat in radiopedia_data %}
-                <div class="card mb-4 radiopedia" >
-                  <div class="card-body" >
-                    <h3 class="card-title">{{radiopedia_dat.titulo}}</h3>
-                    <h5 class="card-text mb-4">{{radiopedia_dat.texto_radiopedia|safe}}</h5>
-                    <a href="{{radiopedia_dat.enlace_radiopedia}}" class="btn btn-primary mt-auto align-self-start">Entra y descubre más</a>
-                  </div>
-                </div>
-              {% endfor %} <!-- Fin del segundo bucle for -->
-            </div>
-          
-
-          
-            <!-- Columna izquierda para el primer bucle -->
-            <div class="col-lg-4">
-              <div class="card mb-4 d-flex align-items-stretch tituloscraping">
-                <div class="card-body  ">
-                  <h1 class="card-title" style="font-size: 24px; font-family: 'Arial', sans-serif;">Radiologyassistant</h1>
-                </div>
-              </div>
-            {% for resultados_assistant in resultados_assistant %}
-              <div class="card mb-4 d-flex radiologyassistant " >
-                <div class="card-body  ">
-                  <div class="card-body  " >
-                    <h3 class="card-title">{{resultados_assistant.title_assistant}}</h3>
-                    <h5 class="card-text mb-4">{{resultados_assistant.texto_assistant|safe}}</h5>
-                    <a href="{{resultados_assistant.link_assistant}}" class="btn btn-primary mt-auto align-self-start">Entra y descubre más</a>
-                  </div>
-                </div>
-              </div>
-            {% endfor %} <!-- Fin del tercer bucle for -->
-            </div>
-            
-          </div>
-        </div>
-      </div>
-    </div>
-  
-  </body>
+<main class="container py-5">
+  <h1>Resultados para «{{ query }}»</h1>
+  {% if english %}<p>Consulta externa en inglés: <strong>{{ english }}</strong></p>{% else %}<p>Traducción no disponible. Para consultar las plataformas externas, introduce el término en inglés.</p>{% endif %}
+  <a href="/buscadorrx/">Nueva búsqueda</a>
+  {% if local %}<section class="mt-4"><h2>Entradas de RadiologyModels</h2>
+    <ul>{% for item in local %}<li><a href="{{ item.url }}">{{ item.title }}</a></li>{% endfor %}</ul>
+  </section>{% endif %}
+  <div class="row mt-4">
+    {% for source in sources %}
+    <section class="col-lg-4" {% if source.page %}id="radiopaedia"{% endif %}>
+      <h2>{{ source.name }}</h2>
+      {% if english %}<p><a href="{{ source.url }}">Abrir búsqueda en {{ source.name }}</a></p>{% endif %}
+      {% if source.crossref %}<p>Artículos de Radiopaedia indexados en Crossref.</p>{% endif %}
+      {% if source.search_error %}<p>Radiopaedia ha devuelto un error al ejecutar esta búsqueda.</p>{% endif %}
+      {% if source.indexed %}<p>La consulta en directo no ha devuelto artículos visibles. Se muestran referencias del catálogo local.</p>{% endif %}
+      {% if source.page and source.items %}<p><strong>{{ source.items|length }}</strong> referencia{{ source.items|length|pluralize:"s" }} {% if source.indexed %}del catálogo{% else %}en la página {{ source.page }}{% endif %}</p>{% endif %}
+      {% for item in source.items %}
+      <article class="card card-body mb-3">
+        <h3><a href="{{ item.url }}">{{ item.title }}</a></h3>
+        {% if item.details %}<p>{{ item.details }}</p>{% endif %}
+      </article>
+      {% empty %}
+      <p>{% if source.search_error %}Puedes reintentar la consulta desde el enlace de Radiopaedia.{% elif source.http_status %}La consulta externa devolvió HTTP {{ source.http_status }}. Puedes abrir la búsqueda directamente en {{ source.name }}.{% elif source.unavailable %}La fuente no ha respondido correctamente.{% else %}No se han podido mostrar coincidencias para esta consulta.{% endif %}</p>
+      {% endfor %}
+      {% if source.previous or source.next %}<nav aria-label="Páginas de Radiopaedia">
+        {% if source.previous %}<a href="?{{ source.previous }}#radiopaedia">Anterior</a>{% endif %}
+        {% if source.next %}<a href="?{{ source.next }}#radiopaedia">Siguiente página de Radiopaedia</a>{% endif %}
+      </nav>{% endif %}
+    </section>
+    {% endfor %}
+  </div>
+</main>
 {% endblock %}

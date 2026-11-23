@@ -1,158 +1,251 @@
-from django.shortcuts import render
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlencode, urljoin, urlsplit
+
+import json
+import logging
+import unicodedata
+from pathlib import Path
+
+from django.core.cache import cache
+from hashlib import sha256
+from django.apps import apps
+from django.urls import reverse
+from django.utils import timezone
+
+import httpx
 import requests
+from urllib3.util.retry import Retry
 from bs4 import BeautifulSoup
-from django.http import HttpResponse
-from django.http import HttpResponseRedirect
-# Create your views here.
-# Instalanción de pip install Django requests beautifulsoup4
-# Parametros basicos: host del sitio, useragent (nuestro pc y navegador web), accept: como queremos recivbir la informacion:html, accept-lengauges: español
-# codigos de respuesta: 1 informativa, 2 correcta, 3 redireccion, 4 error del cliente, 5 error servidor.
-
-# instalamos e importamos selenium
- 
-# instalamos pip install googletrans==4.0.0-rc1
+from django.shortcuts import redirect, render
 from googletrans import Translator
+
+
+logger = logging.getLogger(__name__)
+
+
+def without_prefix(text, prefix):
+    return text[len(prefix):] if text.startswith(prefix) else text
+
+
 def buscadorrx(request):
+    return render(request, "buscadorrx.html")
 
-    return render(request, "buscadorrx.html" )
- 
-from googletrans import Translator
+
+def search_source(name, url, selector, title_selector):
+    source = {"name": name, "url": url, "items": []}
+    try:
+        response = requests.get(url, timeout=(2, 4))
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        source["http_status"] = exc.response.status_code if exc.response is not None else None
+        source["unavailable"] = True
+        return source
+    soup = BeautifulSoup(response.content, "html.parser")
+    if name == "Radiopaedia":
+        soup = soup.select_one("#content") or soup
+        error = soup.select_one(".text-danger")
+        if error and "error performing your search" in error.get_text(" ", strip=True).lower():
+            source["search_error"] = True
+            source["unavailable"] = True
+            return source
+    seen = set()
+    for node in soup.select(selector):
+        link = node if node.name == "a" else node.select_one("a[href]")
+        if not link or not link.get("href"):
+            continue
+        target = urljoin(url, link["href"])
+        if without_prefix(urlsplit(target).netloc.lower(), "www.") != without_prefix(urlsplit(url).netloc.lower(), "www.") or urlsplit(target).scheme != "https":
+            continue
+        title = node.select_one(title_selector) if title_selector else link
+        label = (title.get_text(" ", strip=True) if title else "") or link.get("title") or link.get_text(" ", strip=True)
+        if label and target not in seen:
+            seen.add(target)
+            details = [el.get_text(" ", strip=True) for el in node.select(".authors, .published, .search-result-body")]
+            source["items"].append({"url": target, "title": label, "details": " · ".join(details)})
+    if name == "Radiopaedia":
+        next_link = soup.select_one("a[rel~=next][href], .pagination .next a[href], .pagination a.next_page[href]")
+        if next_link:
+            source["has_next"] = True
+    return source
+
+
+def radiopaedia_articles(url, query, page):
+    source = {"name": "Radiopaedia", "url": url, "items": []}
+    key = "rx-crossref-v1-" + sha256(f"{query}:{page}".encode()).hexdigest()
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
+    rows = 100
+    offset = (page - 1) * rows
+    params = {"query.title": query, "rows": rows, "offset": offset,
+              "select": "title,resource,author"}
+    try:
+        with requests.Session() as session:
+            retry = Retry(total=1, status_forcelist=(502, 503, 504), backoff_factor=0.5,
+                          respect_retry_after_header=False)
+            session.mount("https://", requests.adapters.HTTPAdapter(max_retries=retry))
+            response = session.get("https://api.crossref.org/prefixes/10.53347/works",
+                                   params=params, timeout=(4, 12))
+        response.raise_for_status()
+        data = response.json()["message"]
+        records = data["items"]
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        source["unavailable"] = True
+        return source
+    seen = set()
+    for record in records:
+        target = record.get("resource", {}).get("primary", {}).get("URL", "")
+        parsed = urlsplit(target)
+        titles = record.get("title") or []
+        if (parsed.hostname not in ("radiopaedia.org", "www.radiopaedia.org")
+                or not parsed.path.startswith("/articles/") or not titles or parsed.path in seen):
+            continue
+        seen.add(parsed.path)
+        authors = [" ".join(filter(None, (a.get("given"), a.get("family"))))
+                   for a in record.get("author", [])[:3]]
+        source["items"].append({"title": titles[0], "url": "https://radiopaedia.org" + parsed.path,
+                                "details": ", ".join(filter(None, authors))})
+    source["crossref"] = True
+    source["has_next"] = bool(records) and offset + len(records) < data["total-results"]
+    cache.set(key, source.copy(), 900)
+    return source
+
+
+def normalized(value):
+    return "".join(char for char in unicodedata.normalize("NFD", value.casefold())
+                   if not unicodedata.combining(char))
+
+
+def local_matches(words):
+    items = []
+    for app, routes in (
+        ("TC", {name: name for name in ("tcabdomen", "tctorax", "tcneuro", "tcotros", "fisicatc", "casotc", "signostc", "novedadestc")}),
+        ("blog", {"Post": "blog", "caso": "caso", "fisica": "fisica", "musculo": "musculo", "otros": "otros", "pediatria": "pediatria"}),
+    ):
+        for model_name, route in routes.items():
+            model = apps.get_model(app, model_name)
+            for pk, title, subtitle in model.objects.filter(published__lte=timezone.now()).values_list("pk", "title", "subtitulo"):
+                field = normalized(f"{title} {subtitle or ''}")
+                if all(word in field for word in words):
+                    items.append({"title": title, "url": reverse(f"{app}:{route}", args=[pk])})
+    return items
+
+
+GLOSSARY = {
+        "artritis": "arthritis",
+        "hepatocarcinoma": "hepatocellular carcinoma",
+        "carcinoma hepatocelular": "hepatocellular carcinoma",
+        "hcc": "hepatocellular carcinoma",
+        "apendicitis": "appendicitis", "colecistitis": "cholecystitis",
+        "infarto cerebral": "cerebral infarction", "ictus": "stroke",
+        "esclerosis multiple": "multiple sclerosis", "glioma": "glioma",
+        "glioblastoma": "glioblastoma", "pancreatitis": "pancreatitis",
+        "tromboembolismo pulmonar": "pulmonary embolism",
+        "cancer de mama": "breast cancer", "higado": "liver",
+        "fractura": "fracture", "rodilla": "knee", "hombro": "shoulder",
+    }
+
+# Common diagnoses and anatomical modifiers can be combined without a network request.
+DIAGNOSES = {"absceso": "abscess", "quiste": "cyst", "tumor": "tumor",
+             "hematoma": "hematoma", "infarto": "infarction", "embolia": "embolism",
+             "trombosis": "thrombosis", "edema": "edema", "fractura": "fracture",
+             "aneurisma": "aneurysm", "hemorragia": "hemorrhage", "lesion": "lesion"}
+LOCATIONS = {"hepatico": "hepatic", "hepatica": "hepatic", "higado": "liver",
+             "cerebral": "brain", "renal": "renal", "pulmonar": "pulmonary",
+             "esplenico": "splenic", "esplenica": "splenic", "epidural": "epidural",
+             "subdural": "subdural", "pancreatico": "pancreatic", "pelvico": "pelvic",
+             "perianal": "perianal", "periapendicular": "periappendiceal"}
+
+
+def translate_query(query):
+    key = " ".join(normalized(query).split())
+    if key in GLOSSARY:
+        return GLOSSARY[key]
+    if key in GLOSSARY.values():
+        return key
+    noun, _, rest = key.partition(" ")
+    # Correct a single extra keystroke only when it identifies one diagnosis.
+    if noun not in DIAGNOSES:
+        candidates = {noun[:i] + noun[i+1:] for i in range(len(noun))} & DIAGNOSES.keys()
+        if len(candidates) == 1:
+            noun = candidates.pop()
+    location = without_prefix(without_prefix(rest, "del "), "de ")
+    if noun in DIAGNOSES:
+        if not rest:
+            return DIAGNOSES[noun]
+        if location in LOCATIONS:
+            return f"{LOCATIONS[location]} {DIAGNOSES[noun]}"
+    try:
+        result = Translator(timeout=httpx.Timeout(3), raise_exception=True).translate(query, src="auto", dest="en")
+        if result.text and result.text.strip():
+            return result.text.strip()
+    except Exception:
+        pass
+    if len(query.encode("utf8")) <= 500:
+        try:
+            response = requests.get("https://api.mymemory.translated.net/get",
+                                    params={"q": query, "langpair": "es|en"}, timeout=(2, 4))
+            response.raise_for_status()
+            data = response.json()
+            if str(data.get("responseStatus")) == "200" and not data.get("quotaFinished"):
+                translated = data.get("responseData", {}).get("translatedText")
+                if isinstance(translated, str):
+                    return translated.strip()
+        except (requests.RequestException, ValueError, AttributeError):
+            pass
+    return ""
+
 
 def resultadosbuscadorrx(request):
-    if 'cuestt' in request.GET:
-        a = request.GET['cuestt']
-        if not a:
-            # Redirige al usuario a la página de inicio
-            return HttpResponseRedirect('/')
- 
-        # NAVEGAR A-------------------------- RADIOLOGYASSISTANT------------------------------------
-        # Traducimos al ingles
-        translator = Translator()
-        traduccion = translator.translate(a, src='es', dest='en')
-        texto_traduccion=traduccion.text
-        texto = texto_traduccion.replace(" ", "+")
- 
-        resultados_assistant = []
-        resultados = []
-        radiopedia_data = []
-
-        
-        url = f"https://radiologyassistant.nl/search?q={texto}"
-
-        
-        response = requests.get(url)
-        
-        response.raise_for_status()
-        soup = BeautifulSoup(response.text, 'html.parser')
-        lists = soup.find_all("ul", class_="list-none")
-        
-       
-
-        # Inicializa listas para almacenar enlaces y títulos
- 
-        resultados_assistant = []
-
-        # Itera sobre las listas
-        for lista in lists:
-            # Encuentra todos los elementos <li> dentro de la lista
-            items = lista.find_all("li")
-            
-            for item in items:
-                # Encuentra el elemento "a" que contiene el enlace y el título
-                link_element = item.find("a")
-                
-                # Extrae el enlace (atributo "href") y el título (atributo "title")
-                try:
-                    enlace = "https://radiologyassistant.nl" + link_element["href"]  
-                    titulo = link_element["title"]
-                    resultados_assistant.append({"title_assistant": titulo, "link_assistant": enlace})
-                except:
-                    pass
-                
-# NAVEGAR A-------------------------- SERAM------------------------------------
-
-        # Supongamos que la URL está formateada correctamente
-        url = f"https://piper.espacio-seram.com/index.php/seram/search/search?query={a}"
-
-        # Realiza una solicitud HTTP para obtener el contenido de la página
-        response = requests.get(url)
-
-        # Verifica si la solicitud fue exitosa
-        if response.status_code == 200:
-            # Crea un objeto BeautifulSoup a partir del contenido HTML
-            soup = BeautifulSoup(response.text, 'html.parser')
-             
-            # Inicializa una lista para almacenar los resultados
-            resultados = []
-
-            # Encuentra todos los elementos con la clase "obj_article_summary"
-            result_articles = soup.find_all('div', class_='obj_article_summary')
-        # Itera a través de los elementos encontrados y extrae los enlaces y títulos
-        for article in result_articles:
-            title_element = article.find('h2', class_='title')
-            fecha_element = article.find('div', class_='published').text
-            autor_element=article.find('div', class_='authors').text
-            if title_element:
-                title = title_element.text.strip()  # Extrae el texto del título
-                link_element = title_element.find('a')
-                if link_element:
-                    try:
-                        link = link_element['href']  # Obtiene el valor del atributo href del enlace
-                        resultados.append({"titulo": title, "enlace": link, "fecha_element": fecha_element, "autor_element":autor_element })
-                    except:
-                        pass
-        else:
-            print(f"La solicitud a la URL {url} no fue exitosa.")
-
- 
-# NAVEGAR A-------------------------- radiopedia------------------------------------
-        url = f"https://radiopaedia.org/search?scope=articles&commit=Search&q={texto}"
-
-        # Realiza una solicitud HTTP para obtener el contenido de la página
-        response = requests.get(url)
-        
-
-        if response.status_code == 200:
-            # Crea un objeto BeautifulSoup a partir del contenido HTML
-            soup = BeautifulSoup(response.text, 'html.parser')
-            # Encuentra todos los elementos con la clase "search-result"
-            elements = soup.find_all("a", class_="search-result search-result-article")
-            radiopedia_data = []
- 
-            for result in elements:
-                # Encuentra los elementos con las clases "search-result-title-text" y "search-result-body"
-                titulo = result.find("h4", class_="search-result-title-text").text
-                texto_radiopedia = result.find("div", class_="search-result-body").text
-                # Encuentra el enlace dentro del elemento "a"
-                link_radiopedia = "https://radiopaedia.org" + result['href']
-                                 
-                radiopedia_data.append({"titulo": titulo, "enlace_radiopedia": link_radiopedia,"texto_radiopedia":texto_radiopedia})
-                 
-        else:
-            print(f"La solicitud a la URL {url} no fue exitosa.")
-
-       
-        return render(request, "resultadosbuscadorrx.html",{'resultados': resultados, 'resultados_assistant': resultados_assistant,'radiopedia_data': radiopedia_data } )
-
-           
-'''
-        url = f"https://pubs.rsna.org/action/doSearch?field1=AllField&text1={texto}&publication=&Ppub=&AfterMonth=12&AfterYear=2015&BeforeMonth=1&BeforeYear=2023&sortBy=Earliest"
-
-        driver.get(url)
-
-        enlacesradiogr = []
-        wait = WebDriverWait(driver, 60)
-        elemento_radiogr = wait.until(EC.presence_of_all_elements_located((By.CLASS_NAME, "clearfix.separator.search__item")))
-        print(elemento_radiogr)
-
-        for elemento in elemento_radiogr:
-            enlace = elemento.find_element(By.TAG_NAME, "a")
-            enlace_radiograh = enlace.get_attribute("href")
-            title_radiograh = elemento.find_element(By.CLASS_NAME, "meta__title.meta__title__margin").text
-            fecha_radiograh  = elemento.find_element(By.CLASS_NAME, "meta__epubDate").text
-
-
-            enlacesradiogr.append({"title_radiograh": title_radiograh, "enlace_radiograh": enlace_radiograh,   "fecha_radiograh": fecha_radiograh})
-
-
-'''
+    query = request.GET.get("cuestt", "").strip()
+    if not query:
+        return redirect("/buscadorrx/")
+    english = translate_query(query)
+    try:
+        page = max(1, int(request.GET.get("rp_page", 1)))
+    except ValueError:
+        page = 1
+    sources = [
+        ("SERAM", "https://piper.seram.es/piper/search?" + urlencode({"query": english}), ".obj_article_summary", ".title"),
+        ("Radiopaedia", "https://radiopaedia.org/search?" + urlencode({"scope": "articles", "q": english, "page": page}), "a.search-result-article, a[href^='/articles/'], a[href^='https://radiopaedia.org/articles/']", ".search-result-title-text, h3, h4"),
+        ("The Radiology Assistant", "https://radiologyassistant.nl/search?" + urlencode({"q": english}), "ul.list-none li a[href]", None),
+    ]
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futures = []
+        for source in sources if english else ():
+            if source[0] == "Radiopaedia":
+                futures.append(pool.submit(radiopaedia_articles, source[1], english, page))
+            else:
+                futures.append(pool.submit(search_source, *source))
+        results = []
+        for (name, url, _, _), future in zip(sources, futures):
+            try:
+                results.append(future.result())
+            except Exception:
+                logger.exception("Error consultando la fuente %s", name)
+                results.append({"name": name, "url": url, "items": [], "unavailable": True})
+    if not english:
+        results = [{"name": name, "url": url, "items": []} for name, url, _, _ in sources]
+    words = normalized(query).split()
+    search_terms = [words]
+    if english:
+        search_terms.append(normalized(english).split())
+    try:
+        catalog = json.loads(Path(__file__).with_name("referencias.json").read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        logger.exception("No se pudo cargar referencias.json")
+        catalog = []
+    for source in results:
+        if source["name"] == "Radiopaedia":
+            source["previous"] = urlencode({"cuestt": query, "rp_page": page - 1}) if page > 1 else ""
+            source["next"] = urlencode({"cuestt": query, "rp_page": page + 1}) if source.get("has_next") else ""
+            source["page"] = page
+        if source["items"] or source.get("crossref") or (source["name"] == "Radiopaedia" and page > 1):
+            continue
+        host = urlsplit(source["url"]).hostname
+        source["items"] = [item for item in catalog if without_prefix(urlsplit(item["url"]).hostname, "www.") == without_prefix(host, "www.")
+                           and any(all(word in normalized(item["title"] + " " + item["keywords"]) for word in terms)
+                                   for terms in search_terms)]
+        source["indexed"] = bool(source["items"])
+    local = local_matches(words)
+    return render(request, "resultadosbuscadorrx.html", {"english": english, "local": local, "sources": results, "query": query})
