@@ -25,6 +25,8 @@ urlpatterns = [
 
     path('mysecretadminpanel/', admin.site.urls),
     path('django_plotly_dash/', include('django_plotly_dash.urls')),
+    # La biblioteca nueva tiene su propio prefijo. RM conserva /rm/fisica/<id>/.
+    path('fisica-rm/', include('FISICARM.urls')),
     path('', include('cuestionario.urls')),
     path('', include(('blog.urls', 'blog'), namespace='blog')),
     path('', include(('placa.urls', 'placa'), namespace='placa')),

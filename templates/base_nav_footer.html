@@ -50,7 +50,8 @@
                 <a href="/">INICIO</a>
                 <a href="/categorias_avance/">Proyectos-IA-NEURO</a>
                 <a href="/indice/">ARTÍCULOS</a>
-                <a href="/post-radiologymodels/">CASOS/PORTAL</a>
+                <a href="{% url 'fisicarm:inicio' %}"{% if request.resolver_match.view_name == 'fisicarm:inicio' %} aria-current="page"{% endif %}>Física RM</a>
+                <a href="/post-radiologymodels/">CASOS/<wbr>PORTAL</a>
                 <a href="/buscadorrx/">BUSCADOR</a>
                 <a href="/buscador/">IMÁGENES</a>
                 <a href="/listainformepredefinido/">Predefinidos</a>

@@ -66,6 +66,7 @@ hr + hr { display: none; }
     text-decoration: none;
 }
 .site-nav a:hover, .site-nav a:focus-visible { background: var(--navy-light); }
+.site-nav a[aria-current="page"] { background: var(--blue); text-decoration: underline; }
 .site-content { flex: 1; min-width: 0; padding: var(--space) 0; }
 .footer { padding: 1.6rem 0; }
 .footer p { margin: 0.25rem 0; }
@@ -276,6 +277,8 @@ input, select, textarea { max-width: 100%; }
     .site-logo img { width: 4.5rem; }
     .site-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .site-nav a { padding-inline: 0.25rem; font-size: 0.8rem; }
+    /* Centrar el último enlace si queda solo en la cuadrícula de tres columnas. */
+    .site-nav a:last-child:nth-child(3n + 1) { grid-column: 2; }
     .home-promo { grid-template-columns: 1fr; }
     .row > .col { flex-basis: 100%; }
     .article-results { width: 100%; padding-inline: 0; }

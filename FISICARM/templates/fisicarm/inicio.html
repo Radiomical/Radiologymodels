@@ -1,0 +1,29 @@
+{% extends "base_nav_footer.html" %}
+{% load static %}
+
+{% block title %}Física RM · RadiologyModels{% endblock %}
+
+{% block content %}
+<main class="container">
+    <header class="home-panel home-promo">
+        <div>
+            <h1>Física RM</h1>
+            <p class="lead">¿Qué ocurre con la magnetización después de un pulso de radiofrecuencia?</p>
+            <p>La relajación magnética será el primer tema de esta sección, con un capítulo de fundamentos y un experimento interactivo.</p>
+        </div>
+        <img src="{% static 'fisicarm/onda.svg' %}" alt="" width="560" height="240">
+    </header>
+
+    {# La biblioteca de esta portada tendrá sus propias rutas de lectura en FISICARM. #}
+    <div class="home-promo">
+        <section class="article" id="capitulos" aria-labelledby="titulo-biblioteca">
+            <h2 id="titulo-biblioteca">Biblioteca de fundamentos</h2>
+            <p class="card-text">Aún no hay capítulos publicados. Aquí podrás elegirlos en orden o ir directamente al tema que te interese.</p>
+        </section>
+        <section class="article">
+            <h2>Laboratorio virtual</h2>
+            <p class="card-text">Podrás ajustar los tiempos T1 y T2 y observar cómo cambia cada curva de relajación, tanto aquí como dentro del capítulo.</p>
+        </section>
+    </div>
+</main>
+{% endblock %}

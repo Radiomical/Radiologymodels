@@ -47,15 +47,21 @@ Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y re
 - [x] 0.6 Preparar `CHANGELOG.md`.
 - [x] 0.7 Revisar con el propietario los tres documentos y registrarlos en el primer commit local de documentación de la rama.
 
-**Siguiente bloque propuesto.** Crear y registrar la aplicación y comprobar su primera ruta pública (1.1–1.3). El envío a GitHub se decidirá por separado.
+- [x] 0.8 Publicar el commit de documentación `24de660` en `origin/FISICA_RM`.
 
 ### 1. Aplicación y navegación
 
-- [ ] 1.1 Crear el paquete `FISICARM` y explicar los archivos que genera Django.
-- [ ] 1.2 Revisar el registro de la aplicación y el efecto de la herencia de configuraciones.
-- [ ] 1.3 Incorporar rutas con nombre, vista inicial y respuesta pública.
-- [ ] 1.4 Heredar la plantilla base y añadir la pestaña «Física RM».
-- [ ] 1.5 Verificar navegación, teclado y anchos de 320, 390, 768 y 1440 px. Probar también una entrada antigua de RM con datos sintéticos.
+- [x] 1.1 Crear el paquete `FISICARM` y explicar los archivos que genera Django.
+- [x] 1.2 Revisar el registro de la aplicación y el efecto de la herencia de configuraciones.
+- [x] 1.3 Incorporar rutas con nombre, vista inicial y respuesta pública.
+- [x] 1.4 Heredar la plantilla base y añadir la pestaña «Física RM».
+- [x] 1.5 Verificar navegación, teclado y anchos de 320, 390, 768 y 1440 px. Probar también una entrada antigua de RM con datos sintéticos.
+
+- [x] 1.6 Retirar el enlace al índice general y reservar la biblioteca en `/fisica-rm/#capitulos`.
+
+**Fase 1 completada.** Portada revisada con el propietario. El siguiente bloque propuesto abarca el modelo de capítulo, su migración y el registro en Django Admin (2.1 y 2.2).
+
+**Mejora independiente pendiente.** Revisar el encabezado mal cerrado en `templates/entrada_tc.html` que también usa la vista histórica de física RM. Comprobar los artículos de ambas modalidades antes de cambiarlo.
 
 ### 2. Editor de capítulos
 
@@ -69,8 +75,8 @@ Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y re
 
 ### 3. Biblioteca pública
 
-- [ ] 3.1 Mostrar los capítulos publicados en orden y preparar el estado de biblioteca vacía.
-- [ ] 3.2 Renderizar los bloques y añadir navegación entre capítulos publicados.
+- [ ] 3.1 Mostrar en la propia portada de Física RM los capítulos publicados, ordenados y seleccionables por título. Conservar el aviso de biblioteca vacía cuando corresponda.
+- [ ] 3.2 Abrir cada capítulo en `/fisica-rm/capitulos/<slug>/`. Añadir anterior, siguiente y vuelta a la biblioteca dentro de Física RM. Verificar que la lectura nunca redirija a `/indice/` ni a las entradas de `RM`.
 - [ ] 3.3 Revisar accesibilidad, legibilidad móvil y carga selectiva de recursos.
 
 ### 4. Laboratorio

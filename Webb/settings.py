@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'algoritmos',
     'BUSCADORRX',
     'AVANCE',
+    'FISICARM.apps.FisicarmConfig',
 ]
 
 MIDDLEWARE = [
