@@ -107,7 +107,16 @@ Con magnetización normalizada y excitación ideal de 90°, comprobar los valore
 
 **Revisión del sexto commit.** El propietario revisó y aprobó el laboratorio y el simulador de relajación T1 y T2. Se puede probar en `/fisica-rm/laboratorio/relajacion-t1-t2/` y en la vista previa del capítulo 3 antes de T2*. En Admin se elige «Insertar después» → «Experimento». La migración crea la ficha en borrador. Su activación y la asociación con el capítulo 3 se aplicaron solo a SQLite local.
 
-**Próximos experimentos.** Consultar los chats del proyecto CEREBRO-FÍSICA como fuente de propuestas para el laboratorio. Vincular cada propuesta con su capítulo teórico y revisar con el autor las ecuaciones, los supuestos y los parámetros.
+**Sexto commit publicado.** Se verificó `09571e3` en la rama `FISICA_RM` de GitHub.
+
+### Ampliación del laboratorio · Catálogo de experimentos
+
+- [x] Revisar los intercambios disponibles de CEREBRO-FÍSICA, agrupar ejemplos repetidos y contrastar las ubicaciones con el Word. El [catálogo de experimentos](EXPERIMENTOS.md) recoge 33 propuestas con utilidad docente, dificultad y una prueba de referencia por actividad.
+- [x] Revisar el catálogo con el propietario y registrar su aprobación para el séptimo commit.
+- [ ] Revisar con el autor la prioridad de las ocho propuestas iniciales. Se sugiere empezar por E01 (eco de espín y T2*), seguida de E02 (de la señal al espectro) y E03 (inversión y punto de anulación).
+- [ ] Para la actividad elegida, acordar condiciones iniciales, unidades, límites, controles, ejemplo sintético y ubicación antes de programarla. Mantener el simulador de relajación actual como referencia independiente.
+
+La ampliación del laboratorio no modifica las fases de transferencia y validación.
 
 ### 6. Transferencia selectiva
 

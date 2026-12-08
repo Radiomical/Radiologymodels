@@ -2,6 +2,12 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-08 · Catálogo de experimentos de Física RM
+
+- Se publicó el sexto commit `09571e3` y se verificó el identificador de `FISICA_RM` en GitHub.
+- Se revisaron 53 intercambios disponibles en ocho chats del proyecto CEREBRO-FÍSICA. Parte de las respuestas largas estaba recortada. El [catálogo](EXPERIMENTOS.md) reúne 27 propuestas basadas en ejemplos o demostraciones explícitas y seis adaptaciones, vinculadas a los capítulos y epígrafes del Word.
+- El propietario revisó y aprobó el catálogo, que propone tres niveles de prioridad y una prueba de referencia por actividad. El material privado de consulta queda fuera de Git. No se modificaron Django, SQLite, el Word ni los simuladores.
+
 ## 2026-12-08 · Laboratorio virtual y relajación T1 y T2
 
 - Se publicó y verificó `2b96d5f` en la rama `FISICA_RM` de GitHub. El propietario revisó y aprobó el laboratorio y el simulador de relajación T1 y T2 del sexto commit local.
