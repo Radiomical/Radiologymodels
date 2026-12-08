@@ -6,6 +6,7 @@
     <meta charset="UTF-8">
     <meta name='viewport' content='width=device-width, initial-scale=1.0'>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    {% if not vista_previa_rm %}
     <!-- Google Tag Manager -->
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -13,6 +14,7 @@
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
     })(window,document,'script','dataLayer','GTM-MDB536D');</script>
     <!-- End Google Tag Manager -->
+    {% endif %}
 
     <!-- FAVICON -->
     <link rel="shortcut icon" type="image/x-icon" href="/static/img/log.png" />
@@ -23,7 +25,9 @@
 
     <!-- STYLE CSS -->
     <link href="{% static 'assets/css/style.css' %}" rel="stylesheet">
+    {% block estilos_seccion %}{% endblock %}
  
+    {% if not vista_previa_rm %}
     <!-- GOOGLE -->
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -32,15 +36,19 @@
 
         gtag('config', 'G-W4JPY8JBGY');
     </script>
+    {% endif %}
 </head>
 
 <body>
+    {% if not vista_previa_rm %}
     <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MDB536D"
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
+    {% endif %}
 
   
+    {% block salto_contenido %}{% endblock %}
     <header class="site-header">
         <div class="site-header-inner">
             <a class="site-logo" href="/">
@@ -50,7 +58,7 @@
                 <a href="/">INICIO</a>
                 <a href="/categorias_avance/">Proyectos-IA-NEURO</a>
                 <a href="/indice/">ARTÍCULOS</a>
-                <a href="{% url 'fisicarm:inicio' %}"{% if request.resolver_match.view_name == 'fisicarm:inicio' %} aria-current="page"{% endif %}>Física RM</a>
+                <a href="{% if vista_previa_rm %}{% url 'admin:fisicarm_biblioteca' %}{% else %}{% url 'fisicarm:inicio' %}{% endif %}"{% if request.resolver_match.view_name == 'fisicarm:inicio' %} aria-current="page"{% elif vista_previa_rm or request.resolver_match.namespace == 'fisicarm' %} aria-current="location"{% endif %}>Física RM</a>
                 <a href="/post-radiologymodels/">CASOS/<wbr>PORTAL</a>
                 <a href="/buscadorrx/">BUSCADOR</a>
                 <a href="/buscador/">IMÁGENES</a>
@@ -73,6 +81,7 @@
         </div>
     </footer>
 
+    {% if not vista_previa_rm %}
     <!-- cookies-->
     <div class="aviso-cookies" id="aviso-cookies">
 		<img class="galleta" src="/static/img/eco.jpg" alt="Galleta">
@@ -85,5 +94,6 @@
 	<div class="fondo-aviso-cookies" id="fondo-aviso-cookies"></div>
 
     <script src="{% static 'main.js' %}" defer></script>
+    {% endif %}
 </body>
 </html>

@@ -1,8 +1,13 @@
 {% comment %}Solo «formato» pasa por formato_seguro. Django escapa leyendas y texto alternativo.{% endcomment %}
 {% if bloque.imagen %}
     <figure>
-        <a href="{% url 'admin:fisicarm_figura' bloque.uuid %}" target="_blank" rel="noopener" aria-label="Ampliar imagen en otra pestaña. {{ bloque.texto_alternativo }}">
-            <img src="{% url 'admin:fisicarm_figura' bloque.uuid %}" alt="{{ bloque.texto_alternativo }}">
+        {% if figura_publica %}
+            {% url 'fisicarm:figura' bloque.uuid as imagen_url %}
+        {% else %}
+            {% url 'admin:fisicarm_figura' bloque.uuid as imagen_url %}
+        {% endif %}
+        <a href="{{ imagen_url }}" target="_blank" rel="noopener" aria-label="Ampliar imagen en otra pestaña. {{ bloque.texto_alternativo }}">
+            <img src="{{ imagen_url }}" alt="{{ bloque.texto_alternativo }}" loading="lazy" decoding="async">
         </a>
         {% if bloque.leyenda %}<figcaption>{{ bloque.leyenda }}</figcaption>{% endif %}
     </figure>

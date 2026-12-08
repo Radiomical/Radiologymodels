@@ -73,7 +73,7 @@ Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y re
 - [ ] Antes del despliegue, sustituir CKEditor 4.17.1 por una versión con soporte. Revisar la compatibilidad con los artículos existentes.
 - [x] 2.5 Probar imágenes sintéticas, pies y texto alternativo. Admitir PNG y JPEG privados.
 - [x] 2.6 Añadir edición visual de ecuaciones independientes, controles de tabla y bibliografía. Contrastar las fórmulas renderizadas con el Word.
-- [ ] 2.7 Proteger la vista previa y comprobar que el público no pueda acceder a borradores o publicaciones futuras.
+- [x] 2.7 Proteger la vista previa y comprobar que el público no pueda acceder a borradores o publicaciones futuras.
 
 **Tercer commit publicado.** El propietario aprobó la edición de bloques en Django Admin. Se verificó `7cbabb4` en la rama `FISICA_RM` de GitHub.
 
@@ -81,9 +81,11 @@ Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y re
 
 ### 3. Biblioteca pública
 
-- [ ] 3.1 Usar `Capitulo.objects.publicados()` en la portada de Física RM y en las consultas de lectura para excluir borradores y publicaciones futuras. Mostrar los capítulos ordenados y seleccionables por título. Conservar el aviso de biblioteca vacía cuando corresponda.
-- [ ] 3.2 Abrir cada capítulo en `/fisica-rm/capitulos/<slug>/`. Añadir anterior, siguiente y vuelta a la biblioteca dentro de Física RM. Verificar que la lectura nunca redirija a `/indice/` ni a las entradas de `RM`.
-- [ ] 3.3 Revisar accesibilidad, legibilidad móvil y carga selectiva de recursos.
+- [x] 3.1 Usar `Capitulo.objects.publicados()` en la portada de Física RM y en las consultas de lectura para excluir borradores y publicaciones futuras. Mostrar los capítulos ordenados y seleccionables por título. Conservar el aviso de biblioteca vacía cuando corresponda.
+- [x] 3.2 Abrir cada capítulo en `/fisica-rm/capitulos/<slug>/`. Añadir anterior, siguiente y vuelta a la biblioteca dentro de Física RM. Verificar que la lectura nunca redirija a `/indice/` ni a las entradas de `RM`.
+- [x] 3.3 Revisar accesibilidad, legibilidad móvil y carga selectiva de recursos.
+
+**Fase 3 revisada.** El propietario aprobó la vista previa privada y la biblioteca pública del quinto commit local. Desde el listado de capítulos en Admin se puede abrir «Vista previa de la biblioteca» o «Vista previa» en una fila. La vista privada incluye los borradores y las publicaciones futuras con su estado. El sitio público solo presenta los capítulos publicados en fecha. El cuarto commit `4c1d3c6` está en GitHub.
 
 ### 4. Laboratorio
 

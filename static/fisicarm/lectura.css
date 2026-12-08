@@ -1,0 +1,86 @@
+/* Solo se carga en la biblioteca y en el lector de Física RM. */
+.rm-salto { position: absolute; left: 1rem; top: -10rem; padding: .8rem; background: white; }
+.rm-salto:focus { top: 1rem; z-index: 1; }
+.site-nav a[aria-current="location"] { background: var(--blue); text-decoration: underline; }
+.rm-aviso, .rm-ruta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    font-size: .94rem;
+}
+.rm-aviso {
+    margin-bottom: 1rem;
+    padding: .8rem 1.2rem;
+    background: #fff6db;
+    color: #624704;
+    border: 1px solid #e1ca82;
+    border-radius: .65rem;
+}
+.rm-portada .rm-con-capitulos { align-items: start; }
+.rm-lista { list-style: none; padding: 0; margin: 0; }
+.rm-lista li { border-top: 1px solid var(--line); }
+.rm-lista a {
+    display: flex;
+    gap: 1.25rem;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem .35rem;
+    font-weight: 650;
+    line-height: 1.4;
+    text-decoration: none;
+}
+.rm-lista small, .rm-pasos small {
+    display: block;
+    font-size: .9rem;
+    color: var(--muted);
+    font-weight: 450;
+}
+.rm-lista small { margin-top: .3rem; }
+.rm-lista a:hover, .rm-pasos a:hover { background: var(--canvas); text-decoration: underline; }
+.rm-lector { max-width: 64rem; }
+.rm-lector .article { padding: clamp(1.25rem, 5vw, 4rem); }
+.rm-ruta { color: var(--muted); margin-bottom: 1.6rem; }
+.rm-cabecera { border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; padding-bottom: .6rem; }
+.rm-cabecera h1 { text-wrap: balance; color: var(--navy); }
+.rm-autor { color: var(--muted); font-size: .95rem; }
+.rm-indice { background: var(--canvas); padding: .8rem 1.1rem; border-radius: .65rem; margin-bottom: 1.75rem; }
+.rm-indice summary { cursor: pointer; font-weight: 650; color: var(--blue); }
+.rm-indice ul { padding-inline-start: 1.35rem; margin: .75rem 0 0; }
+.rm-indice li + li { margin-top: .5rem; }
+.rm-texto { font-size: clamp(1rem, 1.5vw, 1.125rem); line-height: 1.75; }
+.rm-texto :is(h2,h3,h4) { margin-top: 1.75em; line-height: 1.35; }
+.rm-texto [id] { scroll-margin-top: 1.2rem; }
+.rm-texto :is(ul,ol) { padding-inline-start: 1.6rem; }
+.rm-texto figure { margin: 1.8rem 0; }
+.rm-texto img { display: block; margin-inline: auto; }
+.rm-texto figcaption { font-size: .94rem; line-height: 1.5; color: var(--muted); margin-top: .65rem; text-align: center; }
+.rm-texto .tabla figcaption { text-align: left; font-weight: 650; margin: 0 0 .65rem; }
+/* Una tabla ancha o una expresión larga se desplaza localmente sin ensanchar la página. */
+.rm-texto :is(.tabla,.ecuacion) { overflow-x: auto; }
+.rm-texto table { width: 100%; font-size: 1rem; line-height: 1.55; }
+.rm-texto :is(th,td) { min-width: 8rem; vertical-align: top; padding: .75rem; }
+.rm-texto th { background: var(--navy-light); color: white; text-align: left; }
+.rm-texto th a { color: inherit; }
+.rm-texto tr:nth-child(even) { background: var(--canvas); }
+.rm-texto :is(td,th) p:last-child, .rm-texto .ecuacion p { margin: 0; }
+.rm-texto .ecuacion { padding: 1.25rem; text-align: center; background: var(--canvas); border-radius: .65rem; }
+.rm-texto .ecuacion math { font-size: 1.2em; math-style: normal; }
+.rm-texto .ecuacion figcaption { margin: 0 0 .75rem; }
+.rm-texto math { max-width: 100%; overflow-x: auto; }
+.rm-texto .bibliografia { padding-left: 1rem; border-left: 3px solid var(--blue); font-size: 1rem; }
+.rm-arriba { display: inline-block; margin-top: 1.2rem; }
+.rm-pasos { display: grid; gap: 1rem; margin-top: 1.25rem; }
+.rm-pasos a { padding: 1rem 1.3rem; border-radius: .7rem; border: 1px solid var(--line); background: white; font-weight: 600; text-decoration: none; }
+.rm-pasos .rm-volver { grid-column: 1 / -1; text-align: center; }
+@media (min-width: 48rem) {
+    .rm-portada .rm-con-capitulos { grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); }
+    .rm-pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rm-pasos [rel="next"] { grid-column: 2; text-align: right; }
+}
+@media (max-width: 40rem) {
+    .rm-lector.container { padding-inline: .5rem; }
+    .rm-lector .article { padding: 1.2rem .9rem; }
+    .rm-texto .ecuacion { padding: 1rem .5rem; }
+}

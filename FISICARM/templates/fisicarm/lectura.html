@@ -31,6 +31,7 @@
 <article class="lectura-rm">
     <nav>
         <a href="{% url 'admin:FISICARM_capitulo_changelist' %}">Volver a capítulos</a>
+        <a href="{% url 'admin:fisicarm_previa' capitulo.pk %}">Vista previa</a>
         {{ capitulo.get_estado_display }}
         {% if editando %}<a class="button" href="?editar=0">Terminar edición</a>
         {% elif permisos %}<a class="button" href="?editar=1">Editar bloques</a>{% endif %}

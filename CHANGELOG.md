@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-08 · Vista previa privada y biblioteca pública de Física RM
+
+- Se publicó el cuarto commit `4c1d3c6` en `FISICA_RM` y se verificó el identificador remoto. El propietario revisó y aprobó la vista previa privada y la biblioteca pública del quinto commit local.
+- Admin incluye vistas previas de biblioteca y capítulo protegidas por OTP y permisos. Comparten la presentación del sitio público, muestran el estado editorial y omiten analítica y recursos externos. El listado y la lectura permiten regresar a Admin.
+- La portada, el lector por slug y los archivos de figuras consultan `Capitulo.objects.publicados()`. El índice por epígrafes y los enlaces anterior, siguiente y biblioteca mantienen al lector en Física RM. Las imágenes se cargan bajo demanda y la hoja de estilos se limita a la sección.
+- Pasaron 31 pruebas de Django en memoria. Se comprobaron fechas, retirada de publicaciones, acceso directo a figuras, permisos, saneamiento y navegación. En Chrome se probaron la biblioteca pública con tres capítulos sintéticos y la vista previa de los 15 capítulos importados a 320, 375 y 1.280 px, con 88 imágenes, 32 tablas y 418 fórmulas. Se verificaron enlaces de teclado y desplazamiento de expresiones anchas. No se modificaron los 16 borradores locales ni se aplicaron migraciones.
+
 ## 2026-12-08 · Figuras, ecuaciones, tablas y bibliografía en Admin
 
 - Se publicó el tercer commit `7cbabb4` y se verificó su identificador en GitHub en `FISICA_RM`. El propietario revisó y aprobó las mejoras editoriales del cuarto commit local.

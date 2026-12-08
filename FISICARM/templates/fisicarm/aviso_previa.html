@@ -1,0 +1,8 @@
+<aside class="rm-aviso" aria-label="Vista previa privada">
+    <strong>Vista previa privada{% if capitulo %} · {{ capitulo.situacion }}{% endif %}</strong>
+    {% if capitulo %}
+        <a href="{% url 'admin:fisicarm_leer' capitulo.pk %}">Volver a la edición</a>
+    {% else %}
+        <a href="{% url 'admin:FISICARM_capitulo_changelist' %}">Volver al administrador</a>
+    {% endif %}
+</aside>

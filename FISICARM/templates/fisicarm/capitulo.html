@@ -1,0 +1,44 @@
+{% extends "fisicarm/base.html" %}
+{% block title %}{% if vista_previa_rm %}Vista previa · {% endif %}{{ capitulo.titulo }} · Física RM · RadiologyModels{% endblock %}
+{% block content %}
+<main class="container rm-lector" id="inicio">
+    {% if vista_previa_rm %}{% include "fisicarm/aviso_previa.html" %}{% endif %}
+    <article class="article">
+        <header class="rm-cabecera">
+            <div class="rm-ruta">
+                <a href="{{ biblioteca }}#capitulos">← Biblioteca de Física RM</a>
+                <span>Posición {{ posicion }} de {{ total }}</span>
+            </div>
+            <h1>{{ capitulo.titulo }}</h1>
+            {% if capitulo.subtitulo %}<p class="lead">{{ capitulo.subtitulo }}</p>{% endif %}
+            {% if capitulo.autor %}<p class="rm-autor">{{ capitulo.autor }}</p>{% endif %}
+            {% if capitulo.resumen %}<p>{{ capitulo.resumen }}</p>{% endif %}
+        </header>
+        {% if epigrafes|length > 1 %}
+            <details class="rm-indice">
+                <summary>En este capítulo</summary>
+                <ul>
+                    {% for epigrafe in epigrafes %}
+                        <li><a href="#apartado-{{ epigrafe.uuid }}">{{ epigrafe.titulo }}</a></li>
+                    {% endfor %}
+                </ul>
+            </details>
+        {% endif %}
+        <div class="rm-texto">
+            {% for bloque in bloques %}
+                <div{% if bloque.tipo == "epigrafe" %} id="apartado-{{ bloque.uuid }}" tabindex="-1"{% endif %}>
+                    {% include "fisicarm/bloque.html" with formato=bloque.formato %}
+                </div>
+            {% empty %}
+                <p>Este capítulo aún no tiene contenido.</p>
+            {% endfor %}
+        </div>
+        <a class="rm-arriba" href="#inicio">Volver arriba ↑</a>
+    </article>
+    <nav class="rm-pasos" aria-label="Navegación entre capítulos">
+        {% if anterior %}<a rel="prev" href="{{ anterior.enlace }}"><small>← Anterior</small>{{ anterior.titulo }}</a>{% endif %}
+        {% if siguiente %}<a rel="next" href="{{ siguiente.enlace }}"><small>Siguiente →</small>{{ siguiente.titulo }}</a>{% endif %}
+        <a class="rm-volver" href="{{ biblioteca }}#capitulos">Volver a la biblioteca</a>
+    </nav>
+</main>
+{% endblock %}

@@ -9,4 +9,6 @@ app_name = "fisicarm"
 
 urlpatterns = [
     path("", views.inicio, name="inicio"),
+    path("capitulos/<slug:slug>/", views.capitulo, name="capitulo"),
+    path("figuras/<uuid:uid>/", views.figura, name="figura"),
 ]

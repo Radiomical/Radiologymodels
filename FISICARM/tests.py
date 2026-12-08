@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from bs4 import BeautifulSoup
 from django.contrib.auth import get_user_model
-from django.test import SimpleTestCase, TestCase
+from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 from django_otp.oath import totp
@@ -14,8 +14,8 @@ from RM.models import fisicarm
 from .models import BloqueContenido, Capitulo
 
 
-class PortadaTests(SimpleTestCase):
-    """SimpleTestCase impide que la portada dependa de consultas a la base de datos."""
+class PortadaTests(TestCase):
+    """La biblioteca debe funcionar también cuando todavía no hay publicaciones."""
 
     def test_portada_publica_con_navegacion(self):
         url = reverse("fisicarm:inicio")
@@ -24,6 +24,7 @@ class PortadaTests(SimpleTestCase):
         self.assertContains(respuesta, "<h1>Física RM</h1>", html=True)
         self.assertContains(respuesta, f'<a href="{url}" aria-current="page">Física RM</a>', html=True)
         self.assertContains(respuesta, "Biblioteca de fundamentos")
+        self.assertContains(respuesta, "Aún no hay capítulos publicados")
         self.assertContains(respuesta, "Laboratorio virtual")
 
     def test_biblioteca_propia_sin_desvios_a_articulos(self):
@@ -381,3 +382,123 @@ class CapituloAdminTests(TestCase):
                 figura.close()
             self.client.logout()
             self.assertEqual(self.client.get(url).status_code, 302)
+
+    def test_vista_previa_exige_otp_permiso_y_no_activa_analitica(self):
+        borrador = Capitulo.objects.create(titulo="Tema en revisión", slug="revision")
+        futuro = Capitulo.objects.create(
+            titulo="Tema futuro", slug="futuro", estado=Capitulo.Estado.PUBLICADO,
+            fecha_publicacion=timezone.now() + timedelta(days=1), orden=20,
+        )
+        figura = borrador.bloques.create(tipo="imagen", imagen="privada.png", orden=10)
+        inicio = reverse("admin:fisicarm_biblioteca")
+        previa = reverse("admin:fisicarm_previa", args=[borrador.pk])
+        siguiente = reverse("admin:fisicarm_previa", args=[futuro.pk])
+        for url in (inicio, previa, siguiente):
+            self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(self.usuario)
+        self.assertEqual(self.client.get(previa).status_code, 302)
+        self.client.logout()
+        self.acceder()
+        self.assertContains(self.client.get(self.lista), previa)
+        self.assertContains(self.client.get(self.lista), inicio)
+        biblioteca = self.client.get(inicio)
+        self.assertContains(biblioteca, previa)
+        self.assertContains(biblioteca, "Programado")
+        respuesta = self.client.get(previa)
+        self.assertContains(respuesta, "Vista previa privada")
+        self.assertContains(respuesta, "Posición 1 de 2")
+        self.assertContains(respuesta, siguiente)
+        self.assertContains(respuesta, reverse("admin:fisicarm_figura", args=[figura.uuid]))
+        self.assertNotContains(respuesta, "googletagmanager")
+        self.assertNotContains(respuesta, "ckeditor.js")
+        self.assertIn("no-store", respuesta["Cache-Control"])
+        self.assertEqual(respuesta["Referrer-Policy"], "no-referrer")
+        self.assertIn("noindex", respuesta["X-Robots-Tag"])
+        # Ni siquiera una sesión de administrador amplía la selección pública.
+        self.assertEqual(self.client.get(reverse("fisicarm:capitulo", args=[borrador.slug])).status_code, 404)
+        self.usuario.is_superuser = False
+        self.usuario.save()
+        for url in (inicio, previa):
+            self.assertEqual(self.client.get(url).status_code, 403)
+
+
+class BibliotecaPublicaTests(TestCase):
+    def setUp(self):
+        self.inicio = reverse("fisicarm:inicio")
+        self.ahora = timezone.now()
+        self.borrador = Capitulo.objects.create(titulo="Oculto", slug="oculto", orden=5)
+        self.futuro = self.publicar("futuro", 15, self.ahora + timedelta(hours=1))
+        self.ultimo = self.publicar("ultimo", 30)
+        self.segundo = self.publicar("beta", 10)
+        self.primero = self.publicar("alfa", 10)
+
+    def publicar(self, slug, orden, fecha=None):
+        return Capitulo.objects.create(
+            titulo=slug.capitalize(), slug=slug, orden=orden, estado=Capitulo.Estado.PUBLICADO,
+            fecha_publicacion=fecha or self.ahora,
+        )
+
+    def enlace(self, capitulo):
+        return reverse("fisicarm:capitulo", args=[capitulo.slug])
+
+    def test_orden_y_navegacion_omiten_borradores_y_programados(self):
+        visibles = [self.primero, self.segundo, self.ultimo]
+        urls = [self.enlace(c) for c in visibles]
+        self.assertEqual(urls[0], "/fisica-rm/capitulos/alfa/")
+        with self.assertNumQueries(1):
+            portada = self.client.get(self.inicio)
+        pagina = BeautifulSoup(portada.content, "html.parser")
+        self.assertEqual([a["href"] for a in pagina.select("#capitulos a")], urls)
+        self.assertNotContains(portada, "Aún no hay capítulos publicados")
+        for i, url in enumerate(urls):
+            with self.assertNumQueries(2):
+                respuesta = self.client.get(url)
+            pagina = BeautifulSoup(respuesta.content, "html.parser")
+            self.assertEqual(pagina.h1.get_text(), visibles[i].titulo)
+            self.assertEqual([a["href"] for a in pagina.select("main a[rel=prev]")], urls[max(0, i-1):i])
+            self.assertEqual([a["href"] for a in pagina.select("main a[rel=next]")], urls[i+1:i+2])
+            self.assertContains(respuesta, self.inicio + "#capitulos")
+            self.assertFalse(pagina.select('main a[href^="/rm/"], main a[href^="/indice"]'))
+            for oculto in (self.borrador, self.futuro):
+                self.assertNotContains(respuesta, oculto.titulo)
+
+    def test_no_se_puede_forzar_la_vista_previa_ni_abrir_imagen_oculta(self):
+        for capitulo in (self.borrador, self.futuro):
+            bloque = capitulo.bloques.create(tipo="imagen", orden=10, imagen="no-visible.png")
+            for url in (self.enlace(capitulo), reverse("fisicarm:figura", args=[bloque.uuid])):
+                self.assertEqual(self.client.get(url, {"previa": 1, "editar": 1}).status_code, 404)
+        self.assertEqual(self.client.get("/fisica-rm/capitulos/ausente/").status_code, 404)
+
+    def test_programacion_y_retirada_protegen_tambien_el_archivo(self):
+        from django.core.files.base import ContentFile
+
+        bloque = self.futuro.bloques.create(tipo="imagen", orden=10, imagen="prueba.png")
+        url = reverse("fisicarm:figura", args=[bloque.uuid])
+        almacen = BloqueContenido._meta.get_field("imagen").storage
+        with patch("FISICARM.models.timezone.now", return_value=self.futuro.fecha_publicacion):
+            respuesta = self.client.get(self.enlace(self.futuro))
+            self.assertContains(respuesta, url)
+            self.assertNotContains(respuesta, reverse("admin:fisicarm_figura", args=[bloque.uuid]))
+            with patch.object(almacen, "open", return_value=ContentFile(b"figura")):
+                figura = self.client.get(url)
+                self.assertEqual(b"".join(figura.streaming_content), b"figura")
+                self.assertIn("no-store", figura["Cache-Control"])
+            self.futuro.estado = Capitulo.Estado.BORRADOR
+            self.futuro.save()
+            self.assertEqual(self.client.get(url).status_code, 404)
+            self.assertEqual(self.client.get(self.enlace(self.futuro)).status_code, 404)
+
+    def test_lector_sanea_bloques_y_no_muestra_datos_editoriales(self):
+        self.primero.fuente_editorial = "Notas internas"
+        self.primero.save()
+        for i, (tipo, contenido) in enumerate((
+            ("epigrafe", "<h2>Principios</h2>"), ("texto", "<p><script>alert(7)</script></p>"),
+            ("epigrafe", "<h2>Señal</h2>"), ("ecuacion", "<p><math><mi>T</mi></math></p>"),
+        )):
+            self.primero.bloques.create(tipo=tipo, contenido=contenido, orden=i * 10)
+        respuesta = self.client.get(self.enlace(self.primero))
+        self.assertContains(respuesta, "<math><mi>T</mi></math>")
+        self.assertNotContains(respuesta, "<script>alert(7)")
+        self.assertContains(respuesta, "En este capítulo")
+        for dato in ("Notas internas", "ckeditor.js", "fisicarm/js/editor.js", "Vista previa privada"):
+            self.assertNotContains(respuesta, dato)

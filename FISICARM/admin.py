@@ -2,13 +2,14 @@
 
 from django.contrib import admin
 from django.core.exceptions import PermissionDenied
-from django.http import FileResponse, Http404
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.html import format_html
 from django.utils import timezone
 
+from . import views
 from .edicion import guardar_bloque
 from .forms import BloqueForm
 from .lectura import formato_seguro
@@ -19,6 +20,7 @@ from .models import BloqueContenido, Capitulo
 class CapituloAdmin(admin.ModelAdmin):
     """Permite reorganizar varios capítulos sin abrir cada ficha."""
 
+    change_list_template = "fisicarm/lista_admin.html"
     list_display = ("titulo", "orden", "situacion", "fecha_publicacion", "autor", "lectura")
     list_editable = ("orden",)
     list_filter = ("estado", "fecha_publicacion")
@@ -36,6 +38,8 @@ class CapituloAdmin(admin.ModelAdmin):
         # admin_view exige la misma sesión OTP para la página y para cada imagen.
         proteger = self.admin_site.admin_view
         return [
+            path("vista-previa/", proteger(self.previa), name="fisicarm_biblioteca"),
+            path("<int:pk>/vista-previa/", proteger(self.previa), name="fisicarm_previa"),
             path("<int:pk>/nuevo/<str:tipo>/", proteger(self.editar), name="fisicarm_nuevo"),
             path("<int:pk>/editar/<uuid:uid>/", proteger(self.editar), name="fisicarm_editar"),
             path("<int:pk>/eliminar/<uuid:uid>/", proteger(self.editar),
@@ -49,16 +53,29 @@ class CapituloAdmin(admin.ModelAdmin):
         if not capitulo or not capitulo.pk:
             return "Guarda la ficha para consultar sus bloques."
         url = reverse("admin:fisicarm_leer", args=[capitulo.pk])
-        return format_html('<a href="{}">Leer capítulo</a>', url)
+        previa = reverse("admin:fisicarm_previa", args=[capitulo.pk])
+        return format_html('<a href="{}">Leer capítulo</a> · <a href="{}">Vista previa</a>', url, previa)
+
+    def previa(self, request, pk=None):
+        # Solo estas rutas pasan por admin_view (sesión OTP). Un parámetro de
+        # la URL pública nunca puede activar el acceso a borradores.
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        capitulos = [c for c in self.get_queryset(request) if self.has_view_permission(request, c)]
+        for capitulo in capitulos:
+            capitulo.situacion = self.situacion(capitulo)
+        if pk is None:
+            return views.biblioteca(request, capitulos, previa=True)
+        actual = next((c for c in capitulos if c.pk == pk), None)
+        if actual is None:
+            raise Http404
+        return views.lector(request, capitulos, actual.slug, previa=True)
 
     def leer(self, request, pk):
         capitulo = get_object_or_404(Capitulo, pk=pk)
         if not self.has_view_permission(request, capitulo):
             raise PermissionDenied
-        bloques = list(capitulo.bloques.all())
-        for bloque in bloques:
-            if not bloque.imagen:
-                bloque.formato = formato_seguro(bloque.contenido)
+        bloques = views.preparar_bloques(capitulo)
         permisos = self.permisos_bloques(request, capitulo)
         return TemplateResponse(request, "fisicarm/lectura.html", {
             **self.admin_site.each_context(request), "title": capitulo.titulo,
@@ -113,9 +130,7 @@ class CapituloAdmin(admin.ModelAdmin):
         bloque = get_object_or_404(BloqueContenido, uuid=uid, tipo=BloqueContenido.Tipo.IMAGEN)
         if not self.has_view_permission(request, bloque.capitulo):
             raise PermissionDenied
-        # La extensión la decide clean_imagen tras comprobar el formato real.
-        formato = "image/jpeg" if bloque.imagen.name.lower().endswith(".jpg") else "image/png"
-        return FileResponse(bloque.imagen.open("rb"), content_type=formato)
+        return views.archivo_figura(bloque)
 
     @admin.display(description="Situación", ordering="estado")
     def situacion(self, capitulo):
