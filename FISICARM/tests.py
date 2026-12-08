@@ -487,7 +487,7 @@ class LaboratorioTests(TestCase):
 
     def test_practicas_privadas_y_carga_selectiva_en_el_laboratorio(self):
         fichas = Experimento.objects.filter(modulo__in=PRACTICAS)
-        self.assertEqual(fichas.count(), 10)
+        self.assertEqual(fichas.count(), 20)
         self.assertFalse(fichas.filter(publicado=True).exists())
         for ficha in fichas:
             with self.subTest(modulo=ficha.modulo):
@@ -523,6 +523,8 @@ class LaboratorioTests(TestCase):
         with patch.object(Path, "is_file", lambda ruta: ruta.name != "fourier.js" and existe(ruta)):
             self.assertIsNone(resolver("espectro"))
             self.assertIsNone(resolver("espacio"))
+            self.assertIsNone(resolver("pixel"))
+            self.assertIsNone(resolver("turbo"))
             self.assertIsNotNone(resolver("corte"))
 
     def test_eco_en_borrador_y_convivencia_con_relajacion(self):

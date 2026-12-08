@@ -3,7 +3,7 @@ import { fft } from "./fourier.js";
 
 export const lado = 128;
 // La transformada 2D es separable. Primero se recorren las filas y luego las columnas.
-function plano(re, im, inversa) {
+export function plano(re, im, inversa) {
     const a = new Float64Array(lado), b = new Float64Array(lado);
     for (const salto of [1,lado]) {
         for (let i=0; i<lado; i++) {
@@ -22,7 +22,7 @@ function plano(re, im, inversa) {
 }
 
 /** Patrón sintético en unidades relativas. El segundo patrón separa dos frecuencias conocidas. */
-function patron(tipo) {
+export function patron(tipo) {
     return Float64Array.from({length:lado*lado}, (_,i) => {
         const x = i%lado-64, y = Math.floor(i/lado)-64;
         if (tipo === 1) return .5+.22*Math.cos(Math.PI*x/4)+.22*Math.cos(Math.PI*y/16);

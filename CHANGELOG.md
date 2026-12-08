@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · E12–E21 aprobados
+
+- Se creó el noveno commit local `642fccb` para E02–E11.
+- Se incorporaron diez simuladores con cálculos en el navegador, ejercicios, límites y pruebas. E14 reutiliza la transformada 2D de E07. Los módulos de fase comparten la suma de nueve vectores. No se añadieron dependencias.
+- La migración 0007 crea las fichas en borrador. Tras verificar la copia de SQLite se activaron en local y se insertó un bloque por ficha en su capítulo principal. Se conservaron los 1066 bloques anteriores, con 1076 en total y 16 capítulos en borrador.
+- Pasaron 40 pruebas Django y 36 de Node. Se revisaron las fichas del laboratorio, las vistas protegidas y las instancias repetidas en Chrome a 320, 375 y 1280 px. El autor revisó y aprobó E12–E21 para el décimo commit.
+
 ## 2026-12-09 · Revisión de E02–E11
 
 - El propietario revisó y aprobó las diez actividades para el noveno commit de `FISICA_RM`.

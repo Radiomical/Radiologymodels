@@ -88,9 +88,16 @@ export function reloj(titulo, vectores, ejes, pie) {
         const punta = Math.min(9,largo/2);
         s.trazar("path", {transform:"translate(150 103) rotate("+(-Math.atan2(b,a)*180/Math.PI)+")",
             d:`M0 0 H${largo} m-${punta} -${punta/2} L${largo} 0 l-${punta} ${punta/2}`,
-            stroke:tinta[i], "stroke-width":3, fill:"none"});
+            stroke:vectores.length>4 ? (i===vectores.length-1 ? "#102840" : i<4 ? "#2364bb" : i===4 ? "#7892a6" : "#b9490c") : tinta[i],
+            "stroke-width":vectores.length>4 && i===vectores.length-1 ? 5 : 2.5, fill:"none"});
     });
     return vista(titulo,s,pie);
+}
+
+/** Nueve grupos de igual peso. La flecha oscura representa su media vectorial. */
+export function abanico(e) {
+    return reloj("Fases en el vóxel",[...e.vectores,[e.x,e.y]],["x","y"],
+        "Nueve grupos · media en azul oscuro · las flechas alineadas se superponen");
 }
 
 /** Matrices sintéticas. Ventana fija [0,1] para poder comparar dos reconstrucciones. */
@@ -112,13 +119,15 @@ export function imagen(titulo, datos, ancho, pie, alto = ancho) {
 
 // Los parámetros son locales a cada instancia, incluso si se repite en un capítulo.
 // Cada control define etiqueta, unidad, mínimo, máximo, paso, valor y, opcionalmente, opciones.
-export function montar(clave, {controles, acciones, reto, modelo, calcular, animar}) {
+export function montar(clave, {controles, acciones, reto, modelo, calcular, animar, limites}) {
     for (const panel of document.querySelectorAll('[data-practica="' + clave + '"]')) {
         const zona = nombre => panel.querySelector("." + nombre);
         const entradas = {};
         let frame = null, play;
         const parametros = () => Object.fromEntries(Object.entries(entradas).map(([k,n]) => [k,+n.value]));
         function pintar() {
+            // Una nueva matriz o longitud de tren cambia los índices que se pueden elegir.
+            if (limites) for (const [k,max] of Object.entries(limites(parametros()))) entradas[k].max = max;
             const p = parametros();
             for (const [k,n] of Object.entries(entradas)) {
                 if (n.tagName === "SELECT") continue;
@@ -144,6 +153,9 @@ export function montar(clave, {controles, acciones, reto, modelo, calcular, anim
         }
         function aplicar(valores) {
             parar();
+            if (limites) {
+                for (const [k,max] of Object.entries(limites({...parametros(),...valores}))) entradas[k].max = max;
+            }
             for (const [k,v] of Object.entries(valores)) entradas[k].value = v;
             pintar();
         }

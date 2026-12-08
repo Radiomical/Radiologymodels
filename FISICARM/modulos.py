@@ -42,11 +42,25 @@ PRACTICAS = {
     "precesion": "Precesión y referencia rotatoria",
     "corte": "Selección de corte",
     "muestreo": "Resolución y muestreo",
+    "cartesiana": "Adquisición cartesiana 2D y 3D",
+    "pixel": "Un píxel por Fourier inversa",
+    "turbo": "Tren de ecos y TE efectivo",
+    "gre": "Formación del eco de gradiente",
+    "ernst": "Ángulo de Ernst y estado estacionario",
+    "saturacion": "Saturación espectral de grasa",
+    "oposicion": "Agua y grasa en fase y oposición",
+    "dispersion": "Dispersión de fase intravóxel",
+    "tensor": "Dirección de difusión y tensor",
+    "campo": "Campo local y fase",
 }
 for clave, nombre in PRACTICAS.items():
     recursos = ["experimentos/panel.js", "fisica/base.js"]
-    if clave in ("espectro", "espacio"):
+    if clave in ("espectro", "espacio", "pixel", "turbo"):
         recursos.append("fisica/fourier.js")
+    if clave == "turbo":
+        recursos.append("fisica/espacio.js")
+    if clave in ("saturacion", "oposicion", "dispersion", "campo", "gre"):
+        recursos.append("fisica/fases.js")
     MODULOS[clave] = Modulo(
         nombre, "fisicarm/experimentos/practica.html",
         f"fisicarm/js/experimentos/{clave}.js", f"fisicarm/js/fisica/{clave}.js",

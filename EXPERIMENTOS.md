@@ -2,7 +2,28 @@
 
 El autor ha aprobado **E01, Eco de espín y T2\***. Está disponible en el laboratorio local y en los borradores 3 y 8. Tras explorar la relajación intrínseca, el lector puede mantener T2 y cambiar solo la dispersión para observar qué recupera el pulso de 180°.
 
-El catálogo reúne **33 actividades**. E01–E11 están implementadas en local y aprobadas por el autor. Quedan 22 propuestas. El simulador de relajación T1 y T2 queda fuera del recuento. El laboratorio local reúne así 12 fichas.
+El catálogo reúne **33 actividades**. El autor ha aprobado E01–E21 y quedan 12 propuestas (E22–E33). El simulador de relajación T1 y T2 queda fuera del recuento. El laboratorio local reúne así 22 fichas.
+
+## Guía de revisión de E12–E21
+
+Cada ficha se abre en el laboratorio bajo `/fisica-rm/laboratorio/` y tiene un único vínculo local en su capítulo principal. El orden de los bloques se indica para facilitar su localización en Admin. Los controles «Reiniciar» restauran los valores de partida.
+
+| Actividad y ruta | Capítulo · orden local | Qué probar | Resultado esperado |
+|---|---|---|---|
+| E12 · `adquisicion-cartesiana/` | 5 · 435 | Comparar 260 fases y 160 particiones con un corte 2D a TR de 6 ms. | 41 600 repeticiones y 249,6 s en 3D frente a 260 y 1,56 s en 2D. |
+| E13 · `pixel-fourier/` | 5 · 315 | Seleccionar solo el centro y cambiar de píxel. Terminar la suma. | El centro aporta la misma media en todos los puntos. Los 64 términos recuperan el valor real del píxel. |
+| E14 · `tren-ecos/` | 8 · 235 | Comparar un eco con un tren de 16. Mover el eco central. | Con factor 1 las reconstrucciones coinciden. El TE efectivo sigue al eco que contiene ky = 0. |
+| E15 · `eco-gradiente/` | 8 · 875 | Centrar el eco y luego reducir el área de lectura. | Con los valores iniciales se cruza k = 0 a los 4 ms y quedan 72° por la frecuencia común. Con área insuficiente desaparece el cruce. |
+| E16 · `angulo-ernst/` | 8 · 985 | Usar Ernst, comparar el primer pulso y el límite y modificar TR. | Con TR de 20 ms y T1 de 900 ms, el máximo estacionario se sitúa cerca de 12,03°. |
+| E17 · `saturacion-grasa/` | 9 · 235 | Desplazar los picos, centrar la banda en grasa y aumentar la espera. | Desplazar la banda junto con los picos restablece la selección. La magnetización se recupera con T1. |
+| E18 · `agua-grasa/` | 9 · 455 | Seleccionar partes iguales en oposición a 1,5 y 3 T. | La señal se anula y el primer TE de oposición pasa de unos 2,24 a 1,12 ms. |
+| E19 · `dispersion-fase/` | 10 · 165 | Comparar traslación común y fases uniformes. | La primera conserva el módulo. Nueve fases separadas por 40° anulan la media. |
+| E20 · `tensor-difusion/` | 10 · 535 | Rotar el gradiente y repetir con un tensor isotrópico. | En isotropía la FA es cero y la señal es independiente del ángulo. |
+| E21 · `campo-local/` | 11 · 335 | Elegir campo uniforme de 1 µT y TE de 20 ms. Añadir dispersión. | La fase central de 306,576° se observa como −53,424°. La dispersión reduce la magnitud en el ejemplo inicial. |
+
+Se cotejaron los apartados 5, 8, 9, 10 y 11 del Word con los intercambios disponibles sobre RF, gradientes, supresión grasa y difusión. Los ejemplos son sintéticos. E14 utiliza segmentos de líneas con orden cíclico, E17 una banda rectangular y E20 la sección meridiana de un tensor de revolución. Los detalles y los límites aparecen en cada panel.
+
+Referencias complementarias sobre [TE efectivo](https://mriquestions.com/uploads/3/4/5/7/34572113/10.1148.rg.e24.pdf#page=4), [GRE con spoiling](https://amslaurea.unibo.it/id/eprint/12251/1/Gubellini_Tesi.pdf#page=20), [desplazamiento químico](https://pmc.ncbi.nlm.nih.gov/articles/PMC4613875/) y [representación del tensor](https://afni.nimh.nih.gov/pub/dist/edu/data/CD.expanded/afni_handouts/FATCAT_01_background_dti.pdf#page=19).
 
 ## Guía de revisión de E02–E11
 

@@ -35,6 +35,8 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
+**Estado a 9 de diciembre de 2026.** El prototipo de las fases 0 a 5 funciona en local. Estamos ampliando el laboratorio antes de la transferencia selectiva de la fase 6. El catálogo tiene 21 de 33 actividades implementadas y la relajación inicial se cuenta aparte. La fase 7 y la sustitución de CKEditor 4.17.1 siguen pendientes antes de producción.
+
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
 ### 0. Preparación
@@ -133,6 +135,15 @@ Con magnetización normalizada y excitación ideal de 90°, comprobar los valore
 - [x] Comprobar cálculos, permisos, carga de recursos, independencia de instancias y controles en móvil y escritorio.
 - [x] Registrar la aprobación del autor tras revisar las diez actividades de la [guía del catálogo](EXPERIMENTOS.md#guía-de-revisión-de-e02e11).
 
+### E12–E21 · Décimo commit
+
+- [x] Confirmar el noveno commit local `642fccb`.
+- [x] Revisar Word y chats. El autor aprobó los modelos ideales, la matriz inicial de 260 × 260, la separación de 3,5 ppm, el tensor conocido y la inserción solo en el capítulo principal.
+- [x] Añadir adquisición cartesiana, inversa por píxel, TSE, GRE, Ernst, saturación espectral, oposición agua-grasa, dispersión, tensor y campo local.
+- [x] Aplicar la migración 0007 tras verificar el respaldo local. Activar diez fichas en SQLite y enlazarlas en los borradores 5, 8, 9, 10 y 11.
+- [x] Probar los cálculos, las vistas privadas, la carga selectiva, los controles y la independencia de dos instancias por módulo.
+- [x] Registrar la aprobación del autor tras revisar [E12–E21](EXPERIMENTOS.md).
+
 La ampliación del laboratorio no modifica las fases de transferencia y validación.
 
 ### 6. Transferencia selectiva
@@ -164,7 +175,7 @@ git status --short --branch
 .\.venv\Scripts\python.exe -B -m django test --settings=Webb.settings_test --noinput
 
 # Comprobar el cálculo físico con Node sin instalar dependencias.
-node --test FISICARM/relajacion.test.mjs FISICARM/eco.test.mjs FISICARM/practicas.test.mjs
+node --test FISICARM/relajacion.test.mjs FISICARM/eco.test.mjs FISICARM/practicas.test.mjs FISICARM/ampliacion.test.mjs
 
 # Detectar si faltan migraciones sin generar archivos.
 .\.venv\Scripts\python.exe -B -m django makemigrations --check --dry-run --settings=Webb.settings_test
