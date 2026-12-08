@@ -1,0 +1,124 @@
+# RadiologyModels · Física RM
+
+## Punto de partida
+
+El primer objetivo es que un lector pueda abrir **Física RM**, leer un capítulo y probar la relajación T1 y T2 en la misma página. El laboratorio ofrecerá el mismo experimento por separado. Ambos accesos serán públicos.
+
+La rama de trabajo es `FISICA_RM`, creada desde `main` en `c269782`. La raíz del repositorio es `webpage/`. Consulta [el registro de cambios](CHANGELOG.md) para distinguir lo realizado de las propuestas.
+
+## Cómo trabajaremos
+
+Seguir [AGENTS.md](AGENTS.md) y agrupar subtareas relacionadas en bloques con una sola autorización y una revisión al final. Mantener las explicaciones breves y didácticas.
+
+## Experiencia de edición acordada
+
+El administrador debe poder escribir y actualizar un capítulo sin editar código. Se prioriza conservar CKEditor para los bloques de texto. La elección de la versión y del saneamiento del HTML se revisará antes de implementarlos. El editor actual es CKEditor 4.17.1. Limitar su barra de herramientas por sí solo no garantiza que el HTML almacenado sea seguro.
+
+### Ejemplo de una sesión en Django Admin
+
+1. Abrir el capítulo «Relajación magnética» y escribir la introducción con CKEditor.
+2. Pulsar «Añadir bloque», elegir «Experimento» y seleccionar «Relajación T1 y T2» por su nombre. El selector solo ofrecerá experimentos registrados. Si solo existe uno, proponerlo por defecto.
+3. Colocarlo entre dos explicaciones. Al principio bastará un campo de orden con posiciones espaciadas. Con textos en 10 y 30, el experimento irá en 20.
+4. Previsualizar, guardar y publicar. Volver a abrir el capítulo para comprobar que se mantiene el orden.
+
+**Criterio de aceptación.** El administrador puede mover, quitar o reutilizar el experimento sin escribir HTML, JavaScript, rutas ni identificadores. Quitar el bloque de un capítulo conserva el simulador en el laboratorio y en los demás capítulos. Si falta un módulo o el experimento es un borrador, mostrar el problema al editor y evitar su publicación accidental.
+
+## Decisiones de arquitectura
+
+- **Integración.** Aplicación Django `FISICARM`, rutas bajo `/fisica-rm/` y plantillas en `FISICARM/templates/fisicarm/`. Heredar de `base_nav_footer.html`. Conservar `RM.fisicarm`, sus registros y las direcciones `/rm/fisica/<post_id>/`.
+- **Contenido.** `Capitulo` ordena los temas y controla su publicación. `BloqueContenido` guarda la posición y el tipo de cada pieza. Cuando el tipo sea experimento, el bloque relacionará el capítulo con un `Experimento` reutilizable. Las referencias bibliográficas tendrán identidad propia. Validar los campos según el tipo de bloque.
+- **Seguridad.** Sanear en el servidor el texto enriquecido, validar imágenes y enlaces y mantener la autenticación OTP del administrador. Las claves de experimentos se resolverán mediante un registro cerrado en código. Nunca ejecutar instrucciones ni importar rutas libres procedentes del editor o de un paquete.
+- **Simulación.** Funciones puras en `static/fisicarm/js/fisica/`. Controles y gráficos en `static/fisicarm/js/experimentos/`. Usar JavaScript nativo y SVG para las dos curvas iniciales. Cargar cada módulo cuando se necesite y mantener independiente el estado de cada instancia.
+- **Ciencia.** Usar el apartado 3 del Word como referencia para la relajación. Registrar por separado texto original, propuesta, motivos, fuentes y decisión del autor antes de modificar afirmaciones científicas. Empezar con datos e imágenes sintéticos. Distinguir T2 intrínseco de T2*.
+- **Persistencia.** Git guarda código, pruebas, documentación y migraciones. La base de datos guarda contenido y relaciones con UUID estables. Las imágenes se guardan bajo `Media/fisicarm/`. Mantener fuera de Git las bases, multimedia, secretos y paquetes editoriales.
+- **Alcance.** Quedan fuera la física aplicada a IA y el resonador virtual integral. Justificar cualquier dependencia nueva antes de incorporarla.
+
+## Fases y comprobaciones
+
+Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
+
+### 0. Preparación
+
+- [x] 0.1 Auditar el repositorio y las pruebas de partida.
+- [x] 0.2 Acordar la arquitectura, con preferencia por CKEditor y asociación visual de experimentos.
+- [x] 0.3 Crear y activar la rama local `FISICA_RM`.
+- [x] 0.4 Adaptar las instrucciones locales en `AGENTS.md` dentro del repositorio y conservar el original fuera de Git.
+- [x] 0.5 Preparar `PLANS.md`.
+- [x] 0.6 Preparar `CHANGELOG.md`.
+- [x] 0.7 Revisar con el propietario los tres documentos y registrarlos en el primer commit local de documentación de la rama.
+
+**Siguiente bloque propuesto.** Crear y registrar la aplicación y comprobar su primera ruta pública (1.1–1.3). El envío a GitHub se decidirá por separado.
+
+### 1. Aplicación y navegación
+
+- [ ] 1.1 Crear el paquete `FISICARM` y explicar los archivos que genera Django.
+- [ ] 1.2 Revisar el registro de la aplicación y el efecto de la herencia de configuraciones.
+- [ ] 1.3 Incorporar rutas con nombre, vista inicial y respuesta pública.
+- [ ] 1.4 Heredar la plantilla base y añadir la pestaña «Física RM».
+- [ ] 1.5 Verificar navegación, teclado y anchos de 320, 390, 768 y 1440 px. Probar también una entrada antigua de RM con datos sintéticos.
+
+### 2. Editor de capítulos
+
+- [ ] 2.1 Diseñar `Capitulo`, generar su migración y verificarla en pruebas.
+- [ ] 2.2 Registrar el modelo en Admin con orden, búsqueda y estados de publicación.
+- [ ] 2.3 Crear bloques ordenados y formularios en línea. Comprobar reordenación y eliminación.
+- [ ] 2.4 Evaluar CKEditor y el saneamiento del servidor. Probar formato permitido y rechazo de contenido ejecutable.
+- [ ] 2.5 Añadir imágenes sintéticas, pies y texto alternativo.
+- [ ] 2.6 Añadir ecuaciones, tablas y bibliografía por pasos. Contrastar las fórmulas renderizadas con el Word.
+- [ ] 2.7 Proteger la vista previa y comprobar que el público no pueda acceder a borradores o publicaciones futuras.
+
+### 3. Biblioteca pública
+
+- [ ] 3.1 Mostrar los capítulos publicados en orden y preparar el estado de biblioteca vacía.
+- [ ] 3.2 Renderizar los bloques y añadir navegación entre capítulos publicados.
+- [ ] 3.3 Revisar accesibilidad, legibilidad móvil y carga selectiva de recursos.
+
+### 4. Laboratorio
+
+- [ ] 4.1 Crear `Experimento` y el registro de módulos permitidos.
+- [ ] 4.2 Incorporar el selector al bloque de capítulo y validar la relación.
+- [ ] 4.3 Crear catálogo y vista individual. Comprobar que un experimento sea reutilizable y no se duplique al insertarlo.
+
+### 5. Relajación magnética
+
+- [ ] 5.1 Revisar las ecuaciones, condiciones iniciales y unidades con el autor.
+- [ ] 5.2 Programar y probar la recuperación longitudinal y el decaimiento transversal intrínseco.
+- [ ] 5.3 Generar puntos, convertirlos a coordenadas SVG y dibujar las curvas.
+- [ ] 5.4 Añadir controles accesibles, marcador temporal, valores numéricos y reinicio.
+- [ ] 5.5 Probar capítulo y laboratorio. Verificar que cambiar parámetros no produzca peticiones de red.
+
+Con magnetización normalizada y excitación ideal de 90°, comprobar los valores iniciales 0 y 1, la recuperación de aproximadamente 0,6321 en T1 y la fracción transversal de aproximadamente 0,3679 en T2. Verificar monotonía, límites y parámetros inválidos con tolerancias explícitas.
+
+### 6. Transferencia selectiva
+
+- [ ] 6.1 Definir el manifiesto versionado, los UUID, las relaciones y las huellas de contenido.
+- [ ] 6.2 Exportar solo capítulos seleccionados, dependencias y multimedia asociada.
+- [ ] 6.3 Implementar una vista previa sin escrituras. Detectar cambios concurrentes, módulos ausentes, rutas inseguras y conflictos sin una base común.
+- [ ] 6.4 Aplicar solo cambios revisados con transacción y recuperación de archivos. Probar fallos y reimportaciones sin duplicados en entornos aislados.
+- [ ] 6.5 Verificar que los registros de otras aplicaciones no cambien. Nunca sustituir PostgreSQL por SQLite.
+
+### 7. Validación previa a producción
+
+- [ ] 7.1 Ejecutar regresión, pruebas científicas, seguridad editorial, accesibilidad y rendimiento.
+- [ ] 7.2 Probar con PostgreSQL aislado y comprobar la distribución de estáticos y módulos.
+- [ ] 7.3 Con autorización, revisar Azure, Nginx, Gunicorn, permisos, copias y recuperación. Presentar resultados antes de plantear un despliegue.
+
+## Comandos de referencia para desarrollo local
+
+Ejecutar desde `webpage` en PowerShell. La configuración de prueba utiliza SQLite en memoria.
+
+```powershell
+# Identificar la rama activa y los cambios de trabajo.
+git status --short --branch
+
+# Validar la configuración aislada sin cargar la base local de contenidos.
+.\.venv\Scripts\python.exe -B -m django check --settings=Webb.settings_test
+
+# Ejecutar las pruebas Django con datos de prueba.
+.\.venv\Scripts\python.exe -B -m django test --settings=Webb.settings_test --noinput
+
+# Detectar si faltan migraciones sin generar archivos.
+.\.venv\Scripts\python.exe -B -m django makemigrations --check --dry-run --settings=Webb.settings_test
+```
+
+La auditoría inicial pasó siete pruebas. Es una referencia histórica. Registrar el resultado real de cada ejecución posterior.
