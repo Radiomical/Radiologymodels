@@ -1,5 +1,17 @@
 {% comment %}Solo «formato» pasa por formato_seguro. Django escapa leyendas y texto alternativo.{% endcomment %}
-{% if bloque.imagen %}
+{% if bloque.tipo == "experimento" %}
+    {% if lector_rm %}
+        {% if vista_previa_rm and not bloque.simulador %}
+            <p role="alert">No está instalado el módulo de {{ bloque.experimento.nombre }}.</p>
+        {% elif bloque.mostrar_simulador %}
+            {% if not bloque.experimento.publicado %}<p role="alert">Experimento en borrador. Revisa su estado antes de publicar.</p>{% endif %}
+            {% include bloque.simulador.plantilla with experimento=bloque.experimento integrado=True only %}
+        {% endif %}
+    {% else %}
+        <p><strong>Experimento · {{ bloque.experimento.nombre }}</strong>
+        {% if not bloque.experimento.disponible %} · En borrador o sin módulo disponible{% endif %}</p>
+    {% endif %}
+{% elif bloque.imagen %}
     <figure>
         {% if figura_publica %}
             {% url 'fisicarm:figura' bloque.uuid as imagen_url %}

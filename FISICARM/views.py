@@ -10,7 +10,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from .lectura import formato_seguro
-from .models import BloqueContenido, Capitulo
+from .models import BloqueContenido, Capitulo, Experimento
+from .modulos import MODULOS, resolver
 
 
 def _pagina(request, plantilla, contexto, previa):
@@ -37,9 +38,11 @@ def enlace_capitulo(capitulo, previa):
 
 def preparar_bloques(capitulo):
     """El lector público y Admin aplican el mismo filtro a los datos del editor."""
-    bloques = list(capitulo.bloques.all())
+    bloques = list(capitulo.bloques.select_related("experimento"))
     for bloque in bloques:
-        if not bloque.imagen:
+        if bloque.experimento_id:
+            bloque.simulador = resolver(bloque.experimento.modulo)
+        elif not bloque.imagen:
             bloque.formato = formato_seguro(bloque.contenido)
     return bloques
 
@@ -59,6 +62,12 @@ def lector(request, capitulos, slug, previa=False):
         if vecino:
             vecino.enlace = enlace_capitulo(vecino, previa)
     bloques = preparar_bloques(capitulo)
+    # Varias apariciones comparten la descarga, pero no los controles.
+    scripts = set()
+    for bloque in bloques:
+        if bloque.experimento_id and bloque.simulador and (previa or bloque.experimento.publicado):
+            bloque.mostrar_simulador = True
+            scripts.add(bloque.simulador.script)
     epigrafes = [b for b in bloques if b.tipo == BloqueContenido.Tipo.EPIGRAFE]
     for bloque in epigrafes:
         bloque.titulo = unescape(strip_tags(bloque.contenido))
@@ -68,7 +77,29 @@ def lector(request, capitulos, slug, previa=False):
         "posicion": indice + 1, "total": len(capitulos),
         "biblioteca": reverse("admin:fisicarm_biblioteca" if previa else "fisicarm:inicio"),
         "figura_publica": not previa,
+        "scripts_experimentos": sorted(scripts), "lector_rm": True,
     }, previa)
+
+
+@never_cache
+@require_safe
+def laboratorio(request):
+    fichas = Experimento.objects.filter(publicado=True, modulo__in=MODULOS)
+    return render(request, "fisicarm/laboratorio.html", {
+        "experimentos": [ficha for ficha in fichas if resolver(ficha.modulo)],
+    })
+
+
+@never_cache
+@require_safe
+def experimento(request, slug):
+    ficha = get_object_or_404(Experimento, publicado=True, slug=slug)
+    modulo = resolver(ficha.modulo)
+    if not modulo:
+        raise Http404
+    return render(request, "fisicarm/experimento.html", {
+        "experimento": ficha, "simulador": modulo, "scripts_experimentos": [modulo.script],
+    })
 
 
 # La visibilidad puede cambiar al llegar la fecha de publicación o al retirar

@@ -1,0 +1,15 @@
+{% extends "fisicarm/base.html" %}
+{% block title %}{{ experimento.nombre }} · Laboratorio de Física RM{% endblock %}
+{% block content %}
+<main class="container rm-lector" id="inicio">
+    <article class="article rm-laboratorio">
+        <div class="rm-ruta">
+            <a href="{% url 'fisicarm:laboratorio' %}">← Laboratorio virtual</a>
+            <a href="{% url 'fisicarm:inicio' %}#capitulos">Biblioteca de Física RM</a>
+        </div>
+        <h1>{{ experimento.nombre }}</h1>
+        <p>{{ experimento.descripcion }}</p>
+        {% include simulador.plantilla with experimento=experimento only %}
+    </article>
+</main>
+{% endblock %}

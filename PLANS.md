@@ -85,23 +85,29 @@ Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y re
 - [x] 3.2 Abrir cada capítulo en `/fisica-rm/capitulos/<slug>/`. Añadir anterior, siguiente y vuelta a la biblioteca dentro de Física RM. Verificar que la lectura nunca redirija a `/indice/` ni a las entradas de `RM`.
 - [x] 3.3 Revisar accesibilidad, legibilidad móvil y carga selectiva de recursos.
 
-**Fase 3 revisada.** El propietario aprobó la vista previa privada y la biblioteca pública del quinto commit local. Desde el listado de capítulos en Admin se puede abrir «Vista previa de la biblioteca» o «Vista previa» en una fila. La vista privada incluye los borradores y las publicaciones futuras con su estado. El sitio público solo presenta los capítulos publicados en fecha. El cuarto commit `4c1d3c6` está en GitHub.
+**Fase 3 revisada.** El propietario aprobó la vista previa privada y la biblioteca pública del quinto commit local. Desde el listado de capítulos en Admin se puede abrir «Vista previa de la biblioteca» o «Vista previa» en una fila. La vista privada incluye los borradores y las publicaciones futuras con su estado. El sitio público solo presenta los capítulos publicados en fecha. El quinto commit `2b96d5f` está en GitHub.
 
 ### 4. Laboratorio
 
-- [ ] 4.1 Crear `Experimento` y el registro de módulos permitidos.
-- [ ] 4.2 Incorporar el selector al bloque de capítulo y validar la relación.
-- [ ] 4.3 Crear catálogo y vista individual. Comprobar que un experimento sea reutilizable y no se duplique al insertarlo.
+- [x] 4.1 Crear `Experimento` y el registro de módulos permitidos.
+- [x] 4.2 Incorporar el selector al bloque de capítulo y validar la relación.
+- [x] 4.3 Crear catálogo y vista individual. Comprobar que un experimento sea reutilizable y no se duplique al insertarlo.
 
 ### 5. Relajación magnética
 
-- [ ] 5.1 Revisar las ecuaciones, condiciones iniciales y unidades con el autor.
-- [ ] 5.2 Programar y probar la recuperación longitudinal y el decaimiento transversal intrínseco.
-- [ ] 5.3 Generar puntos, convertirlos a coordenadas SVG y dibujar las curvas.
-- [ ] 5.4 Añadir controles accesibles, marcador temporal, valores numéricos y reinicio.
-- [ ] 5.5 Probar capítulo y laboratorio. Verificar que cambiar parámetros no produzca peticiones de red.
+- [x] 5.1 Revisar las ecuaciones, condiciones iniciales y unidades con el autor.
+- [x] 5.2 Programar y probar la recuperación longitudinal y el decaimiento transversal intrínseco.
+- [x] 5.3 Generar puntos, convertirlos a coordenadas SVG y dibujar las curvas.
+- [x] 5.4 Añadir controles accesibles, marcador temporal, valores numéricos y reinicio.
+- [x] 5.5 Probar capítulo y laboratorio. Verificar que cambiar parámetros no produzca peticiones de red.
 
 Con magnetización normalizada y excitación ideal de 90°, comprobar los valores iniciales 0 y 1, la recuperación de aproximadamente 0,6321 en T1 y la fracción transversal de aproximadamente 0,3679 en T2. Verificar monotonía, límites y parámetros inválidos con tolerancias explícitas.
+
+**Decisión del autor.** El apartado 3 del Word expresa la recuperación general de Mz y el decaimiento de Mxy. Para aislar ambos mecanismos se aprobó el caso ideal tras un pulso de 90° desde el equilibrio. Las fracciones son Mz/M₀ = 1 − exp(−t/T1) y |Mxy|/M₀ = exp(−t/T2). Se excluye T2*. Los parámetros iniciales sintéticos son T1 = 900 ms y T2 = 100 ms. Véase también la [introducción a la RM de Dartmouth](https://geiselmed.dartmouth.edu/radiology/wp-content/uploads/sites/47/2019/04/introduction_to_nmr.pdf#page=15). Se conserva el texto del autor.
+
+**Revisión del sexto commit.** El propietario revisó y aprobó el laboratorio y el simulador de relajación T1 y T2. Se puede probar en `/fisica-rm/laboratorio/relajacion-t1-t2/` y en la vista previa del capítulo 3 antes de T2*. En Admin se elige «Insertar después» → «Experimento». La migración crea la ficha en borrador. Su activación y la asociación con el capítulo 3 se aplicaron solo a SQLite local.
+
+**Próximos experimentos.** Consultar los chats del proyecto CEREBRO-FÍSICA como fuente de propuestas para el laboratorio. Vincular cada propuesta con su capítulo teórico y revisar con el autor las ecuaciones, los supuestos y los parámetros.
 
 ### 6. Transferencia selectiva
 
@@ -130,6 +136,9 @@ git status --short --branch
 
 # Ejecutar las pruebas Django con datos de prueba.
 .\.venv\Scripts\python.exe -B -m django test --settings=Webb.settings_test --noinput
+
+# Comprobar el cálculo físico con Node sin instalar dependencias.
+node --test FISICARM/relajacion.test.mjs
 
 # Detectar si faltan migraciones sin generar archivos.
 .\.venv\Scripts\python.exe -B -m django makemigrations --check --dry-run --settings=Webb.settings_test

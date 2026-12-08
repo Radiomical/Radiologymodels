@@ -1,0 +1,54 @@
+/* El mismo panel ocupa el ancho disponible en el laboratorio y en la lectura. */
+.rm-lector .rm-laboratorio { padding: clamp(1rem, 3vw, 2.2rem); }
+.rm-laboratorio h1 { margin-bottom: .3em; }
+.rm-laboratorio .rm-ruta { margin-bottom: 1rem; }
+.rm-sim {
+    --longitudinal: #006c68;
+    --transversal: #7040a3;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--ink);
+    container-type: inline-size;
+}
+.rm-texto .rm-sim { margin-block: 2rem; padding-block: 1.5rem; border-block: 1px solid var(--line); }
+.rm-texto .rm-sim h3 { margin-top: 0; }
+.rm-sim .sim-z { color: var(--longitudinal); }
+.rm-sim .sim-xy { color: var(--transversal); }
+.sim-lecturas, .sim-controles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem; }
+.sim-lecturas > div { background: #e6f5f2; border-radius: .6rem; padding: .65rem 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem; }
+.sim-lecturas > .sim-xy { background: #f3edfa; }
+.sim-lecturas span { font-size: .92rem; font-weight: 650; }
+.sim-lecturas span::before { content: ""; display: inline-block; width: 1.4rem; border-top: 3px solid; margin-right: .4rem; vertical-align: middle; }
+.sim-lecturas .sim-xy span::before { border-top-style: dashed; }
+.sim-lecturas strong { font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+.sim-escala, .sim-acciones { display: flex; align-items: center; justify-content: space-between; gap: .45rem; flex-wrap: wrap; }
+.sim-escala { margin-top: .8rem; color: var(--muted); font-size: .85rem; }
+.rm-sim svg { display: block; width: 100%; margin: .25rem auto 1rem; }
+.rm-sim svg text { fill: var(--muted); font-size: 12px; }
+.rm-sim svg line { stroke: var(--line); }
+.rm-sim svg .sim-marca { stroke: var(--navy); stroke-dasharray: 3 3; }
+.rm-sim polyline { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; }
+.rm-sim polyline.sim-xy { stroke-dasharray: 8 4; }
+.rm-sim circle { fill: currentColor; stroke: white; stroke-width: 1.5; }
+.sim-controles label { display: grid; grid-template-columns: 1fr auto; align-items: baseline; font-weight: 650; font-size: .95rem; }
+.sim-controles output { font-variant-numeric: tabular-nums; }
+.sim-controles input { grid-column: 1 / -1; width: 100%; min-width: 0; height: 2rem; margin: 0; accent-color: currentColor; color: inherit; cursor: pointer; }
+.sim-tiempo { grid-column: 1 / -1; }
+.sim-acciones { justify-content: flex-start; margin: .6rem 0 1rem; }
+.rm-sim button { background: white; border: 1px solid #9db4ca; border-radius: .45rem; padding: .5rem .85rem; color: var(--blue); cursor: pointer; font: 600 .9rem/1.35 system-ui, sans-serif; }
+.rm-sim button:hover, .rm-sim button[aria-pressed="true"] { background: var(--canvas); }
+.rm-sim [data-reinicio] { margin-left: auto; }
+.rm-sim .sim-ayuda { font-size: .92rem; color: var(--muted); }
+.rm-sim summary { cursor: pointer; color: var(--blue); font-weight: 650; }
+.rm-sim details p { margin: .8rem 0 0; }
+.rm-sim .sim-link { display: inline-block; margin-top: 1rem; }
+@container (max-width: 32rem) {
+    .sim-lecturas, .sim-controles { gap: .5rem; }
+    .sim-lecturas > div { padding: .6rem; display: block; }
+    .sim-lecturas span { display: block; font-size: .8rem; }
+    .sim-lecturas span::before { width: .9rem; }
+    .sim-lecturas strong { font-size: 1.3rem; }
+    .rm-sim button { padding: .55rem .65rem; font-size: .85rem; }
+    .sim-controles label { font-size: .86rem; }
+    .sim-escala { font-size: .8rem; }
+}

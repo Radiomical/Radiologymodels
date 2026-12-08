@@ -3,10 +3,13 @@
 import uuid
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.files.storage import FileSystemStorage
 from django.db import models
 from django.utils.deconstruct import deconstructible
 from django.utils import timezone
+
+from .modulos import MODULOS, resolver
 
 
 class CapituloQuerySet(models.QuerySet):
@@ -64,6 +67,40 @@ class Capitulo(models.Model):
     def __str__(self):
         return self.titulo
 
+    def clean(self):
+        super().clean()
+        if self.pk and self.estado == self.Estado.PUBLICADO:
+            for bloque in self.bloques.filter(tipo="experimento").select_related("experimento"):
+                if not bloque.experimento.disponible:
+                    raise ValidationError("Antes de publicar, revisa los experimentos en borrador o sin módulo.")
+
+
+class Experimento(models.Model):
+    """Ficha reutilizable del laboratorio. El código físico pertenece al módulo."""
+
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    nombre = models.CharField(max_length=150)
+    slug = models.SlugField(max_length=160, unique=True)
+    descripcion = models.TextField("descripción", blank=True)
+    modulo = models.CharField("simulador", max_length=50, unique=True,
+                              choices=[(clave, m.nombre) for clave, m in MODULOS.items()])
+    publicado = models.BooleanField(default=False, help_text="Visible en el laboratorio y en los capítulos publicados.")
+
+    class Meta:
+        ordering = ["nombre", "slug"]
+
+    def __str__(self):
+        return self.nombre
+
+    @property
+    def disponible(self):
+        return self.publicado and resolver(self.modulo) is not None
+
+    def clean(self):
+        super().clean()
+        if self.publicado and not resolver(self.modulo):
+            raise ValidationError({"modulo": "El simulador no está instalado. Revisa el registro y sus archivos."})
+
 
 @deconstructible
 class AlmacenBorradores(FileSystemStorage):
@@ -86,6 +123,7 @@ class BloqueContenido(models.Model):
         TABLA = "tabla", "Tabla"
         ECUACION = "ecuacion", "Ecuación"
         BIBLIOGRAFIA = "bibliografia", "Bibliografía"
+        EXPERIMENTO = "experimento", "Experimento"
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     capitulo = models.ForeignKey(Capitulo, related_name="bloques", on_delete=models.CASCADE)
@@ -97,10 +135,19 @@ class BloqueContenido(models.Model):
     # La leyenda se ve al leer el capítulo. La descripción accesible sigue
     # siendo independiente para no repetir el pie en los lectores de pantalla.
     leyenda = models.CharField(max_length=500, blank=True)
+    # Quitar el bloque no borra el experimento. PROTECT impide el borrado
+    # accidental de una ficha que todavía usan uno o más capítulos.
+    experimento = models.ForeignKey(Experimento, on_delete=models.PROTECT, null=True,
+                                   blank=True, related_name="bloques")
 
     class Meta:
         ordering = ["orden", "pk"]
         verbose_name = "bloque de contenido"
         constraints = [
             models.UniqueConstraint(fields=["capitulo", "orden"], name="fisicarm_posicion_unica"),
+            models.CheckConstraint(
+                check=(models.Q(tipo="experimento", experimento__isnull=False, contenido="", imagen="")
+                       | (~models.Q(tipo="experimento") & models.Q(experimento__isnull=True))),
+                name="fisicarm_experimento_segun_tipo",
+            ),
         ]

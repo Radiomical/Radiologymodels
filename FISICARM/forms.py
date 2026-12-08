@@ -8,7 +8,8 @@ from django import forms
 from django.core.validators import MaxValueValidator
 
 from .lectura import formato_seguro, validar_ecuacion, validar_fragmento, validar_tabla
-from .models import BloqueContenido
+from .models import BloqueContenido, Capitulo, Experimento
+from .modulos import MODULOS, resolver
 
 
 Tipo = BloqueContenido.Tipo
@@ -55,6 +56,21 @@ class BloqueForm(forms.Form):
         campo.widget = forms.Select(choices=[(i, i) for i in range(1, total + 1)])
         campo.validators.append(MaxValueValidator(total))
         self.initial["posicion"] = posicion
+        if bloque.tipo == Tipo.EXPERIMENTO:
+            opciones = Experimento.objects.filter(modulo__in=[k for k in MODULOS if resolver(k)])
+            if bloque.capitulo.estado == Capitulo.Estado.PUBLICADO:
+                opciones = opciones.filter(publicado=True)
+            ids = list(opciones.values_list("pk", flat=True)[:2])
+            self.fields["experimento"] = forms.ModelChoiceField(
+                queryset=opciones, label="Experimento",
+                initial=bloque.experimento_id or (ids[0] if len(ids) == 1 else None),
+                help_text=("Elige un simulador. Los borradores solo se muestran en la vista previa."
+                           if ids else "No hay simuladores disponibles. Revisa Experimentos en Admin."),
+            )
+            self.fields["experimento"].label_from_instance = lambda e: (
+                e.nombre if e.publicado else f"{e.nombre} (borrador)"
+            )
+            return
         if bloque.tipo in (Tipo.IMAGEN, Tipo.TABLA, Tipo.ECUACION):
             etiquetas = {Tipo.IMAGEN: "Pie de figura", Tipo.TABLA: "Título de la tabla",
                          Tipo.ECUACION: "Descripción de la ecuación"}

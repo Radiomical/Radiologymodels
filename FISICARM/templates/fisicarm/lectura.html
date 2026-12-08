@@ -64,6 +64,9 @@
                 </nav>
             {% endif %}
             {% include "fisicarm/bloque.html" with formato=bloque.formato %}
+            {% if bloque.experimento_id %}
+                <p><a href="{% url 'admin:fisicarm_previa' capitulo.pk %}#experimento-{{ bloque.uuid }}">Probar en el capítulo</a></p>
+            {% endif %}
         </div>
     {% empty %}
         <p>Este capítulo aún no tiene contenido.</p>

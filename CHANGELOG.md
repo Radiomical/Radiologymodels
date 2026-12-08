@@ -2,6 +2,14 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-08 · Laboratorio virtual y relajación T1 y T2
+
+- Se publicó y verificó `2b96d5f` en la rama `FISICA_RM` de GitHub. El propietario revisó y aprobó el laboratorio y el simulador de relajación T1 y T2 del sexto commit local.
+- La migración `0004_experimentos` crea la ficha reutilizable de relajación en borrador y la relación protegida con los bloques. Admin ofrece un selector por nombre. Un registro cerrado de módulos controla las plantillas y los scripts disponibles.
+- Se creó el catálogo y el lector individual. El mismo simulador SVG se puede insertar varias veces con controles independientes. Se separó el cálculo físico del dibujo y se limitaron las descargas a las vistas que muestran simulaciones.
+- Tras verificar el respaldo local, se activó la ficha en SQLite y se insertó un bloque en orden 95 del capítulo 3, entre T2 y T2*, con aprobación del autor. Se conservaron los 1.053 bloques anteriores y los 16 capítulos siguen en borrador. No se modificó el Word.
+- Pasaron 36 pruebas de Django y 4 pruebas de cálculo en Node. Se probaron en Chrome el laboratorio, el capítulo y dos instancias simultáneas a 320, 375 y 1.280 px. Los ajustes no generaron peticiones de red. Se verificaron los porcentajes de referencia y el acceso al laboratorio local sin sesión.
+
 ## 2026-12-08 · Vista previa privada y biblioteca pública de Física RM
 
 - Se publicó el cuarto commit `4c1d3c6` en `FISICA_RM` y se verificó el identificador remoto. El propietario revisó y aprobó la vista previa privada y la biblioteca pública del quinto commit local.

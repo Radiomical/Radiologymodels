@@ -26,7 +26,7 @@
         {% endif %}
         <div class="rm-texto">
             {% for bloque in bloques %}
-                <div{% if bloque.tipo == "epigrafe" %} id="apartado-{{ bloque.uuid }}" tabindex="-1"{% endif %}>
+                <div{% if bloque.tipo == "epigrafe" %} id="apartado-{{ bloque.uuid }}" tabindex="-1"{% elif bloque.tipo == "experimento" %} id="experimento-{{ bloque.uuid }}" tabindex="-1"{% endif %}>
                     {% include "fisicarm/bloque.html" with formato=bloque.formato %}
                 </div>
             {% empty %}

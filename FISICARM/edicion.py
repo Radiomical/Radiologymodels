@@ -26,7 +26,7 @@ def guardar_bloque(bloque, datos, eliminar=False):
         bloque.delete()
     else:
         bloques.insert(datos["posicion"] - 1, bloque)
-        for campo in ("contenido", "texto_alternativo", "imagen", "leyenda"):
+        for campo in ("contenido", "texto_alternativo", "imagen", "leyenda", "experimento"):
             if campo in datos and datos[campo] is not None:
                 setattr(bloque, campo, datos[campo])
         if "bibliografia" in datos:

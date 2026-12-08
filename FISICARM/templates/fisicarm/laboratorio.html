@@ -1,0 +1,21 @@
+{% extends "fisicarm/base.html" %}
+{% block title %}Laboratorio virtual · Física RM · RadiologyModels{% endblock %}
+{% block content %}
+<main class="container rm-lector" id="inicio">
+    <article class="article">
+        <div class="rm-ruta"><a href="{% url 'fisicarm:inicio' %}">← Física RM</a></div>
+        <h1>Laboratorio virtual</h1>
+        <p class="lead">Explora un fenómeno de la resonancia magnética cambiando sus parámetros.</p>
+        <ul class="rm-lista">
+            {% for ficha in experimentos %}
+                <li><a href="{% url 'fisicarm:experimento' ficha.slug %}">
+                    <span>{{ ficha.nombre }}<small>{{ ficha.descripcion }}</small></span>
+                    <span aria-hidden="true">→</span>
+                </a></li>
+            {% empty %}
+                <li>Por ahora no hay experimentos publicados.</li>
+            {% endfor %}
+        </ul>
+    </article>
+</main>
+{% endblock %}

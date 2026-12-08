@@ -3,6 +3,9 @@ from unittest.mock import patch
 
 from bs4 import BeautifulSoup
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -11,7 +14,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from RM.models import fisicarm
 
-from .models import BloqueContenido, Capitulo
+from .models import BloqueContenido, Capitulo, Experimento
 
 
 class PortadaTests(TestCase):
@@ -420,6 +423,99 @@ class CapituloAdminTests(TestCase):
         self.usuario.save()
         for url in (inicio, previa):
             self.assertEqual(self.client.get(url).status_code, 403)
+
+
+    def test_insertar_experimento_por_nombre_y_retirarlo_sin_borrar_la_ficha(self):
+        self.acceder()
+        ficha = Experimento.objects.get(modulo="relajacion")
+        cap = Capitulo.objects.create(titulo="Teoría", slug="teoria")
+        for orden in (10, 20):
+            cap.bloques.create(tipo="texto", orden=orden, contenido=f"<p>Texto {orden}</p>")
+        url = reverse("admin:fisicarm_nuevo", args=[cap.pk, "experimento"])
+        respuesta = self.client.get(url + "?posicion=2")
+        self.assertContains(respuesta, ficha.nombre)
+        self.assertEqual(respuesta.context["form"]["experimento"].value(), ficha.pk)
+        datos = {"version": cap.actualizado.isoformat(), "posicion": 2, "experimento": ficha.pk}
+        self.assertEqual(self.client.post(url, datos).status_code, 302)
+        bloque = cap.bloques.get(orden=20)
+        self.assertEqual(bloque.experimento, ficha)
+        previa = self.client.get(reverse("admin:fisicarm_previa", args=[cap.pk]))
+        self.assertContains(previa, "Experimento en borrador")
+        self.assertContains(previa, "data-relajacion")
+        self.assertContains(previa, f'id="experimento-{bloque.uuid}"')
+        self.assertNotContains(previa, "Abrir en el laboratorio")
+        cap.refresh_from_db()
+        editar = reverse("admin:fisicarm_editar", args=[cap.pk, bloque.uuid])
+        datos.update(version=cap.actualizado.isoformat(), posicion=1)
+        self.assertEqual(self.client.post(editar, datos).status_code, 302)
+        self.assertEqual(cap.bloques.first().uuid, bloque.uuid)
+        cap.refresh_from_db()
+        borrar = reverse("admin:fisicarm_eliminar", args=[cap.pk, bloque.uuid])
+        self.client.post(borrar, {"version": cap.actualizado.isoformat(), "confirmar": "on"})
+        self.assertEqual(cap.bloques.count(), 2)
+        self.assertTrue(Experimento.objects.filter(pk=ficha.pk).exists())
+
+    def test_no_se_inserta_un_borrador_en_un_capitulo_publicado(self):
+        self.acceder()
+        cap = Capitulo.objects.create(titulo="Público", slug="publico", estado="publicado")
+        url = reverse("admin:fisicarm_nuevo", args=[cap.pk, "experimento"])
+        ficha = Experimento.objects.get(modulo="relajacion")
+        respuesta = self.client.post(url, {"version": cap.actualizado.isoformat(),
+                                           "posicion": 1, "experimento": ficha.pk})
+        self.assertIn("experimento", respuesta.context["form"].errors)
+        self.assertFalse(cap.bloques.exists())
+
+
+class LaboratorioTests(TestCase):
+    def setUp(self):
+        self.ficha = Experimento.objects.get(modulo="relajacion")
+        self.detalle = reverse("fisicarm:experimento", args=[self.ficha.slug])
+        self.catalogo = reverse("fisicarm:laboratorio")
+        self.cap = Capitulo.objects.create(titulo="Pulsos", slug="pulsos", estado="publicado")
+        self.lector = reverse("fisicarm:capitulo", args=[self.cap.slug])
+
+    def insertar(self, orden=10):
+        return self.cap.bloques.create(tipo="experimento", experimento=self.ficha, orden=orden)
+
+    def test_catalogo_reutilizacion_y_carga_selectiva(self):
+        self.ficha.publicado = True
+        self.ficha.save()
+        self.assertContains(self.client.get(self.catalogo), self.detalle)
+        self.assertNotContains(self.client.get(self.catalogo), "relajacion.js")
+        self.assertContains(self.client.get(self.detalle), "data-relajacion")
+        self.assertNotContains(self.client.get(self.lector), "laboratorio.css")
+        primero = self.insertar()
+        self.insertar(20)
+        with self.assertNumQueries(2):
+            respuesta = self.client.get(self.lector)
+        self.assertContains(respuesta, "data-relajacion", count=2)
+        self.assertContains(respuesta, "experimentos/relajacion.js", count=1)
+        with self.assertRaises(ProtectedError):
+            self.ficha.delete()
+        primero.delete()
+        self.assertContains(self.client.get(self.lector), "data-relajacion", count=1)
+        self.assertEqual(self.client.get(self.detalle).status_code, 200)
+
+    def test_ficha_privada_o_modulo_desconocido_no_se_ejecuta(self):
+        self.insertar()
+        for publicado, clave in ((False, "relajacion"), (True, "../../otro.js")):
+            Experimento.objects.filter(pk=self.ficha.pk).update(publicado=publicado, modulo=clave)
+            with self.assertRaises(ValidationError):
+                self.cap.full_clean()
+            self.assertEqual(self.client.get(self.detalle).status_code, 404)
+            self.assertNotContains(self.client.get(self.catalogo), self.ficha.nombre)
+            respuesta = self.client.get(self.lector)
+            self.assertNotContains(respuesta, self.ficha.nombre)
+            self.assertNotContains(respuesta, "otro.js")
+            self.assertNotContains(respuesta, "data-relajacion")
+
+    def test_relacion_obligatoria_solo_para_el_tipo_experimento(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.cap.bloques.create(orden=10, tipo="experimento")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.cap.bloques.create(orden=10, tipo="texto", experimento=self.ficha)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.cap.bloques.create(orden=10, tipo="experimento", experimento=self.ficha, contenido="HTML")
 
 
 class BibliotecaPublicaTests(TestCase):

@@ -1,0 +1,43 @@
+{% comment %}Sin identificadores globales. Cada instancia tiene sus propios controles y su SVG.{% endcomment %}
+<section class="rm-sim" data-relajacion aria-label="{{ experimento.nombre }}">
+    {% if integrado %}
+        <h3>{{ experimento.nombre }}</h3>
+        <p>{{ experimento.descripcion }}</p>
+    {% endif %}
+    <div class="sim-panel" hidden>
+        <div class="sim-lecturas" aria-live="polite" aria-atomic="true">
+            <div class="sim-z"><span>M<sub>z</sub> · Longitudinal</span><strong data-mz></strong></div>
+            <div class="sim-xy"><span>|M<sub>xy</sub>| · Transversal</span><strong data-mxy></strong></div>
+        </div>
+        <div class="sim-escala">
+            <span>Magnetización (% de M₀)</span>
+            <button type="button" data-zoom aria-pressed="false">Primeros 500 ms</button>
+        </div>
+        <svg role="img" aria-label="Recuperación longitudinal en línea continua y decaimiento transversal en línea discontinua"></svg>
+        <div class="sim-controles">
+            <label class="sim-z">T1 <output></output>
+                <input type="range" min="200" max="3000" step="10" value="900" aria-label="T1 en milisegundos" data-t1>
+            </label>
+            <label class="sim-xy">T2 <output></output>
+                <input type="range" min="10" max="200" step="1" value="100" aria-label="T2 en milisegundos" data-t2>
+            </label>
+            <label class="sim-tiempo">Tiempo tras el pulso <output></output>
+                <input type="range" min="0" max="3000" step="1" value="100" aria-label="Tiempo tras el pulso en milisegundos" data-t>
+            </label>
+        </div>
+        <div class="sim-acciones">
+            <button type="button" data-ir="t1">Ir a T1</button>
+            <button type="button" data-ir="t2">Ir a T2</button>
+            <button type="button" data-reinicio>Reiniciar</button>
+        </div>
+    </div>
+    <p class="sim-ayuda">Pulso ideal de 90° desde el equilibrio. Los tiempos son ejemplos sintéticos. La curva transversal representa T2 intrínseco y excluye el desfase adicional de T2*.</p>
+    <details>
+        <summary>¿Cómo se calculan las curvas?</summary>
+        <p>Al terminar el pulso, M<sub>z</sub> vale cero y la magnitud transversal vale M₀. El tiempo t, T1 y T2 se expresan en milisegundos.</p>
+        <p><b>M<sub>z</sub>(t) / M₀ = 1 − e<sup>−t/T1</sup></b><br>En t = T1 se recupera el 63,2 % de M₀.</p>
+        <p><b>|M<sub>xy</sub>(t)| / M₀ = e<sup>−t/T2</sup></b><br>En t = T2 queda el 36,8 % de la magnitud transversal inicial.</p>
+    </details>
+    {% if integrado and experimento.publicado %}<a href="{% url 'fisicarm:experimento' experimento.slug %}" class="sim-link">Abrir en el laboratorio →</a>{% endif %}
+    <noscript>Activa JavaScript para explorar las curvas.</noscript>
+</section>

@@ -13,7 +13,26 @@ from . import views
 from .edicion import guardar_bloque
 from .forms import BloqueForm
 from .lectura import formato_seguro
-from .models import BloqueContenido, Capitulo
+from .models import BloqueContenido, Capitulo, Experimento
+from .modulos import resolver
+
+
+@admin.register(Experimento)
+class ExperimentoAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "publicado", "instalado", "enlace")
+    list_filter = ("publicado",)
+    prepopulated_fields = {"slug": ("nombre",)}
+    search_fields = ("nombre",)
+
+    @admin.display(boolean=True, description="Módulo instalado")
+    def instalado(self, obj):
+        return resolver(obj.modulo) is not None
+
+    @admin.display(description="Laboratorio")
+    def enlace(self, obj):
+        if obj.disponible:
+            return format_html('<a href="{}">Abrir experimento</a>', reverse("fisicarm:experimento", args=[obj.slug]))
+        return "Sin publicar" if self.instalado(obj) else "Revisar módulo"
 
 
 @admin.register(Capitulo)

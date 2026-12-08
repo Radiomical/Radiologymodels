@@ -3,4 +3,8 @@
 {% block salto_contenido %}<a class="rm-salto" href="#inicio">Saltar al contenido</a>{% endblock %}
 {% block estilos_seccion %}
     <link rel="stylesheet" href="{% static 'fisicarm/lectura.css' %}">
+    {% if scripts_experimentos %}
+        <link rel="stylesheet" href="{% static 'fisicarm/laboratorio.css' %}">
+        {% for script in scripts_experimentos %}<script type="module" src="{% static script %}"></script>{% endfor %}
+    {% endif %}
 {% endblock %}
