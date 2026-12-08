@@ -42,6 +42,41 @@ def validar_fragmento(fragmento):
     return raiz
 
 
+def validar_ecuacion(parrafo):
+    """Comprueba la estructura MathML, sin interpretar el significado físico."""
+    if len(parrafo) != 1 or parrafo[0].tag != "math":
+        raise ValidationError("Incluye una sola expresión MathML dentro del párrafo.")
+    if not "".join(parrafo[0].itertext()).strip():
+        raise ValidationError("Introduce una fórmula con contenido.")
+    argumentos = {"mfrac": 2, "msub": 2, "msup": 2, "msubsup": 3, "mover": 2, "munder": 2}
+    for nodo in parrafo[0].iter():
+        if nodo.tag in ("mi", "mn", "mo"):
+            # Office conserva espacios duros y grupos vacíos en algunos índices.
+            if len(nodo) or not nodo.text:
+                raise ValidationError("Completa cada símbolo, número u operador.")
+            continue
+        if nodo is not parrafo[0] and nodo.tag not in argumentos and nodo.tag not in ("msqrt", "mrow"):
+            raise ValidationError("Dentro de la fórmula solo se admiten elementos matemáticos.")
+        if ((not len(nodo) and nodo.tag != "mrow") or len(nodo) != argumentos.get(nodo.tag, len(nodo))
+                or (nodo.text or "").strip() or any((h.tail or "").strip() for h in nodo)):
+            raise ValidationError("Revisa los componentes de la fórmula y sus índices.")
+
+
+def validar_tabla(tabla):
+    """Las filas pueden estar directamente en la tabla o agrupadas por CKEditor."""
+    filas = tabla.findall(".//tr")
+    if not filas or tabla.find(".//table") is not None:
+        raise ValidationError("Usa una sola tabla con al menos una fila.")
+    estructura = {"table": {"thead", "tbody", "tr"}, "thead": {"tr"},
+                  "tbody": {"tr"}, "tr": {"td", "th"}}
+    for nodo in tabla.iter():
+        if nodo.tag in estructura and (
+            not len(nodo) or (nodo.text or "").strip()
+            or any(h.tag not in estructura[nodo.tag] or (h.tail or "").strip() for h in nodo)
+        ):
+            raise ValidationError("Revisa las filas y las celdas de la tabla.")
+
+
 def formato_seguro(fragmento):
     """Escapa también los datos antiguos que incumplan las reglas actuales."""
     try:

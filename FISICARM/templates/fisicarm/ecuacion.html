@@ -1,0 +1,21 @@
+<fieldset id="editor-formula" hidden>
+    <legend>Ecuación en edición</legend>
+    <div id="vista-formula"></div>
+    <p id="aviso-formula" role="status"></p>
+    <label for="simbolo">Selecciona un elemento de la fórmula o de esta lista</label>
+    <select id="simbolo"></select>
+    <label for="valor-simbolo">Valor del elemento</label>
+    <input id="valor-simbolo" type="text" autocomplete="off">
+    <div class="herramientas">
+        <button type="button" data-accion="mi">Añadir variable</button>
+        <button type="button" data-accion="mn">Añadir número</button>
+        <button type="button" data-accion="mo">Añadir operador</button>
+        <button type="button" data-accion="msub">Subíndice</button>
+        <button type="button" data-accion="msup">Potencia</button>
+        <button type="button" data-accion="mfrac">Fracción</button>
+        <button type="button" data-accion="msqrt">Raíz</button>
+        <button type="button" data-accion="quitar">Quitar elemento</button>
+        <button type="button" data-accion="deshacer">Deshacer</button>
+    </div>
+    <p class="help">Las variables, números y operadores se añaden al final. Las demás operaciones se aplican al elemento seleccionado. Sustituye los valores de ejemplo antes de guardar.</p>
+</fieldset>

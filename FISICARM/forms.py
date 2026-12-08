@@ -7,7 +7,7 @@ from ckeditor.widgets import CKEditorWidget
 from django import forms
 from django.core.validators import MaxValueValidator
 
-from .lectura import formato_seguro, validar_fragmento
+from .lectura import formato_seguro, validar_ecuacion, validar_fragmento, validar_tabla
 from .models import BloqueContenido
 
 
@@ -55,14 +55,23 @@ class BloqueForm(forms.Form):
         campo.widget = forms.Select(choices=[(i, i) for i in range(1, total + 1)])
         campo.validators.append(MaxValueValidator(total))
         self.initial["posicion"] = posicion
+        if bloque.tipo in (Tipo.IMAGEN, Tipo.TABLA, Tipo.ECUACION):
+            etiquetas = {Tipo.IMAGEN: "Pie de figura", Tipo.TABLA: "Título de la tabla",
+                         Tipo.ECUACION: "Descripción de la ecuación"}
+            self.fields["leyenda"] = forms.CharField(
+                label=etiquetas[bloque.tipo], initial=bloque.leyenda, required=False,
+                max_length=500, widget=forms.Textarea(attrs={"rows": 2}),
+            )
         if bloque.tipo == Tipo.IMAGEN:
             # FileInput evita que Django intente generar una URL pública del original.
             self.fields["imagen"] = forms.ImageField(
-                label="Imagen PNG", required=not bloque.imagen, widget=forms.FileInput,
+                label="Imagen PNG o JPEG", required=not bloque.imagen,
+                widget=forms.FileInput(attrs={"accept": "image/png,image/jpeg"}),
                 help_text="Deja este campo vacío para mantener la imagen actual." if bloque.imagen else "",
             )
             self.fields["texto_alternativo"] = forms.CharField(
                 label="Texto alternativo", max_length=500, required=False, initial=bloque.texto_alternativo,
+                help_text="Describe lo esencial de la imagen para quien no pueda verla.",
             )
             return
 
@@ -70,6 +79,13 @@ class BloqueForm(forms.Form):
         if original == "<p><hr/></p>":
             # CKEditor transforma un separador aislado en párrafos vacíos.
             return
+        # La bibliografía del Word llegó como texto. Cambiamos solo la categoría
+        # elegida por el autor, sin deducir referencias a partir de sus enlaces.
+        if bloque.pk and bloque.tipo in (Tipo.TEXTO, Tipo.BIBLIOGRAFIA):
+            self.fields["bibliografia"] = forms.BooleanField(
+                label="Mostrar como bibliografía", required=False,
+                initial=bloque.tipo == Tipo.BIBLIOGRAFIA,
+            )
         ayuda = ""
         if bloque.tipo == Tipo.ECUACION:
             widget = forms.Textarea(attrs={"rows": 9})
@@ -79,7 +95,9 @@ class BloqueForm(forms.Form):
                 original = original or "<h2></h2>"
                 ayuda = "Usa el menú de formato para elegir el nivel del epígrafe."
             elif bloque.tipo == Tipo.TABLA:
-                ayuda = "Usa una tabla por bloque. El botón Tabla permite elegir filas y columnas."
+                ayuda = "Crea una tabla por bloque. Pulsa dentro de una celda para modificar filas y columnas."
+            elif bloque.tipo == Tipo.BIBLIOGRAFIA:
+                ayuda = "Añade una referencia por párrafo o usa una lista numerada. Enlaza el DOI o la fuente con https://."
 
             # Word incluye MathML que CKEditor 4 descartaría al abrir el bloque.
             # Guardamos las fórmulas en el servidor y solo enviamos sus referencias.
@@ -101,10 +119,11 @@ class BloqueForm(forms.Form):
     def clean_imagen(self):
         imagen = self.cleaned_data["imagen"]
         if imagen:
-            if imagen.image.format != "PNG":
-                raise forms.ValidationError("Selecciona una imagen en formato PNG.")
+            extension = {"PNG": "png", "JPEG": "jpg"}.get(imagen.image.format)
+            if not extension:
+                raise forms.ValidationError("Selecciona una imagen en formato PNG o JPEG.")
             # Una sustitución nunca escribe encima del archivo importado.
-            imagen.name = f"{uuid4()}.png"
+            imagen.name = f"{uuid4()}.{extension}"
         return imagen
 
     def clean_contenido(self):
@@ -128,15 +147,16 @@ class BloqueForm(forms.Form):
         permitidos = {
             Tipo.TEXTO: {"p", "ol", "ul"}, Tipo.EPIGRAFE: {"h2", "h3", "h4"},
             Tipo.TABLA: {"table"}, Tipo.ECUACION: {"p"},
+            Tipo.BIBLIOGRAFIA: {"p", "ol", "ul"},
         }
         if (not "".join(raiz.itertext()).strip() or (raiz.text or "").strip()
                 or any(n.tag not in permitidos[tipo] or (n.tail or "").strip() for n in raiz)
-                or (tipo != Tipo.TEXTO and len(raiz) != 1)):
+                or (tipo not in (Tipo.TEXTO, Tipo.BIBLIOGRAFIA) and len(raiz) != 1)):
             raise forms.ValidationError("Revisa el contenido y el formato de este tipo de bloque.")
-        if tipo == Tipo.ECUACION and raiz.find("./p/math") is None:
-            raise forms.ValidationError("La ecuación debe incluir una expresión MathML.")
-        if tipo == Tipo.TABLA and raiz.find(".//tr") is None:
-            raise forms.ValidationError("La tabla necesita al menos una fila.")
+        if tipo == Tipo.ECUACION:
+            validar_ecuacion(raiz[0])
+        if tipo == Tipo.TABLA:
+            validar_tabla(raiz[0])
         return valor
 
     @property

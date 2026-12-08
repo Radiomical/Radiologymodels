@@ -1,5 +1,9 @@
 {% extends "admin/base_site.html" %}
-{% block extrahead %}{{ block.super }}{{ form.media }}{% endblock %}
+{% load static %}
+{% block extrahead %}
+{{ block.super }}{{ form.media }}
+{% if not eliminar %}<script defer src="{% static 'fisicarm/js/editor.js' %}"></script>{% endif %}
+{% endblock %}
 {% block extrastyle %}
 {{ block.super }}
 <style>
@@ -10,6 +14,22 @@
     .editor-rm label { display: block; font-weight: bold; margin: 1rem 0 .5rem; }
     .editor-rm .acciones { margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; }
     .editor-rm input.borrar { background: var(--delete-button-bg); }
+    .editor-rm figure { margin: 0; }
+    .editor-rm .herramientas:not([hidden]) { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
+    .editor-rm .herramientas button {
+        cursor: pointer; padding: .55rem .75rem; border: 1px solid var(--border-color);
+        border-radius: 4px; background: var(--darkened-bg); color: var(--body-fg);
+    }
+    .editor-rm .herramientas button:hover:not(:disabled) { background: var(--button-hover-bg); color: white; }
+    .editor-rm .herramientas button:disabled { opacity: .55; cursor: default; }
+    .editor-rm #editor-formula { min-width: 0; margin-top: 1.25rem; }
+    .editor-rm #editor-formula legend { font-weight: bold; margin-bottom: .55rem; }
+    .editor-rm :is(input, select) { max-width: 100%; box-sizing: border-box; }
+    .editor-rm #vista-formula { padding: 1rem; font-size: 1.4rem; overflow-x: auto; background: var(--darkened-bg); }
+    .editor-rm #vista-formula math { math-style: normal; }
+    .editor-rm #vista-formula :is(mi, mn, mo) { cursor: pointer; }
+    .editor-rm #vista-formula .activo { background: #18536c; color: white; }
+    .editor-rm details summary { cursor: pointer; margin: 1rem 0; }
 </style>
 {% endblock %}
 {% block content %}
@@ -18,22 +38,31 @@
     {% if bloque.pk %}
         <h2>{% if eliminar %}Se eliminará este bloque del capítulo{% else %}Versión guardada{% endif %}</h2>
         <div class="original">
-            {% if bloque.imagen %}
-                <img src="{% url 'admin:fisicarm_figura' bloque.uuid %}" alt="{{ bloque.texto_alternativo }}">
-            {% else %}{{ original }}{% endif %}
+            {% include "fisicarm/bloque.html" with formato=original %}
         </div>
     {% endif %}
     {% if form.formulas %}
         <p>Conserva cada marcador una sola vez. Al guardar se recuperarán las fórmulas originales.</p>
         {% for clave, formula in form.referencias %}<p><code>{{ clave }}</code> {{ formula }}</p>{% endfor %}
     {% endif %}
-    <form method="post" enctype="multipart/form-data">
+    <form method="post" enctype="multipart/form-data" data-tipo="{{ bloque.tipo }}">
         {% csrf_token %}
         {{ form.non_field_errors }}
         {% for campo in form.hidden_fields %}{{ campo }}{{ campo.errors }}{% endfor %}
         {% for campo in form.visible_fields %}
+            {% if campo.name == "contenido" and bloque.tipo == "ecuacion" %}
+                {% include "fisicarm/ecuacion.html" %}
+            {% endif %}
             {{ campo.label_tag }}{{ campo.errors }}{{ campo }}
             {% if campo.help_text %}<p class="help">{{ campo.help_text }}</p>{% endif %}
+            {% if campo.name == "contenido" and bloque.tipo == "tabla" %}
+                <div class="herramientas" id="acciones-tabla" hidden>
+                    <button type="button" data-orden="rowInsertAfter">Añadir fila debajo</button>
+                    <button type="button" data-orden="columnInsertAfter">Añadir columna a la derecha</button>
+                    <button type="button" data-orden="rowDelete">Eliminar fila</button>
+                    <button type="button" data-orden="columnDelete">Eliminar columna</button>
+                </div>
+            {% endif %}
         {% endfor %}
         <div class="acciones">
             {% if eliminar %}<input type="submit" class="borrar" value="Eliminar bloque">

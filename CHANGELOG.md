@@ -2,6 +2,14 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-08 · Figuras, ecuaciones, tablas y bibliografía en Admin
+
+- Se publicó el tercer commit `7cbabb4` y se verificó su identificador en GitHub en `FISICA_RM`. El propietario revisó y aprobó las mejoras editoriales del cuarto commit local.
+- Se aplicó `0003_leyenda_y_bibliografia` exclusivamente en SQLite local tras verificar el respaldo. Se conservaron los valores anteriores de los 16 capítulos y 1.053 bloques. Las figuras admiten PNG o JPEG, vista previa, ampliación privada y pie independiente del texto alternativo.
+- Se añadió edición visual básica de símbolos, índices, potencias, raíces y fracciones en ecuaciones independientes, con acceso a MathML. Las tablas tienen título y controles de filas y columnas. El bloque Bibliografía admite listas y enlaces. El autor puede reclasificar textos sin cambiar su UUID.
+- Al contrastar con el Word se detectaron 23 expresiones alteradas al convertir el estilo matemático de negrita cursiva de Office. Con autorización del propietario y un segundo respaldo, se omitió ese estilo en la conversión de las expresiones afectadas. Solo se modificó el MathML de 16 bloques de los capítulos 4, 10 y 14 y la fecha de modificación de esos capítulos. El Word, la comparativa y los datos permanecen fuera de Git.
+- Pasaron 26 pruebas de Django. Se verificaron los formularios de los 1.053 bloques y la integridad de SQLite. En Chrome, a 375 y 1.280 px, se comprobaron las 15 lecturas importadas, 88 imágenes, 32 tablas y 418 expresiones matemáticas. El MathML del navegador coincide con la conversión revisada. Quedan la revisión científica del autor y la revisión previa al despliegue de CKEditor.
+
 ## 2026-12-08 · Edición privada de bloques y CKEditor
 
 - El propietario revisó y aprobó la edición de bloques. El tercer commit local de `FISICA_RM` reúne los modelos, las dos migraciones, la lectura y edición en Admin, las pruebas y la documentación. Los borradores de SQLite y las figuras privadas permanecen fuera de Git.

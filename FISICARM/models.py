@@ -85,6 +85,7 @@ class BloqueContenido(models.Model):
         IMAGEN = "imagen", "Imagen"
         TABLA = "tabla", "Tabla"
         ECUACION = "ecuacion", "Ecuación"
+        BIBLIOGRAFIA = "bibliografia", "Bibliografía"
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     capitulo = models.ForeignKey(Capitulo, related_name="bloques", on_delete=models.CASCADE)
@@ -93,6 +94,9 @@ class BloqueContenido(models.Model):
     contenido = models.TextField(blank=True)
     imagen = models.ImageField(storage=AlmacenBorradores(), upload_to="fisicarm/", blank=True, max_length=180)
     texto_alternativo = models.CharField(max_length=500, blank=True)
+    # La leyenda se ve al leer el capítulo. La descripción accesible sigue
+    # siendo independiente para no repetir el pie en los lectores de pantalla.
+    leyenda = models.CharField(max_length=500, blank=True)
 
     class Meta:
         ordering = ["orden", "pk"]

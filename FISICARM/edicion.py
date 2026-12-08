@@ -26,9 +26,12 @@ def guardar_bloque(bloque, datos, eliminar=False):
         bloque.delete()
     else:
         bloques.insert(datos["posicion"] - 1, bloque)
-        for campo in ("contenido", "texto_alternativo", "imagen"):
+        for campo in ("contenido", "texto_alternativo", "imagen", "leyenda"):
             if campo in datos and datos[campo] is not None:
                 setattr(bloque, campo, datos[campo])
+        if "bibliografia" in datos:
+            bloque.tipo = (BloqueContenido.Tipo.BIBLIOGRAFIA if datos["bibliografia"]
+                           else BloqueContenido.Tipo.TEXTO)
 
     # Antes de ocupar una posición, apartamos las filas que se van a mover.
     # Así un intercambio 10 ↔ 20 nunca viola la unicidad (capítulo, orden).

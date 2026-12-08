@@ -71,11 +71,13 @@ Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y re
 - [x] 2.3b Crear formularios de edición de bloques. Comprobar reordenación y eliminación sin colisiones entre posiciones.
 - [x] 2.4 Evaluar CKEditor y el saneamiento del servidor. Probar formato permitido y rechazo de contenido ejecutable.
 - [ ] Antes del despliegue, sustituir CKEditor 4.17.1 por una versión con soporte. Revisar la compatibilidad con los artículos existentes.
-- [ ] 2.5 Añadir imágenes sintéticas, pies y texto alternativo.
-- [ ] 2.6 Añadir ecuaciones, tablas y bibliografía por pasos. Contrastar las fórmulas renderizadas con el Word.
+- [x] 2.5 Probar imágenes sintéticas, pies y texto alternativo. Admitir PNG y JPEG privados.
+- [x] 2.6 Añadir edición visual de ecuaciones independientes, controles de tabla y bibliografía. Contrastar las fórmulas renderizadas con el Word.
 - [ ] 2.7 Proteger la vista previa y comprobar que el público no pueda acceder a borradores o publicaciones futuras.
 
-**Revisión del tercer commit.** El propietario ha revisado y aprobado la edición de bloques en Django Admin. Las ecuaciones independientes todavía se editan en MathML. Antes de publicar el material importado quedan por revisar las fórmulas convertidas de OMML a MathML, las tablas, el orden de las figuras, las descripciones alternativas y la adecuación de las imágenes.
+**Tercer commit publicado.** El propietario aprobó la edición de bloques en Django Admin. Se verificó `7cbabb4` en la rama `FISICA_RM` de GitHub.
+
+**Revisión del cuarto commit.** El propietario aprobó las mejoras de figuras, ecuaciones, tablas y bibliografía. Las fórmulas integradas en textos y tablas siguen protegidas mediante marcadores. Las referencias importadas conservan su categoría hasta que el autor las reclasifique. Antes de publicar queda pendiente la revisión científica. Para futuras importaciones, comprobar los símbolos de Word con estilo matemático `bi` antes de aceptar la salida de Office.
 
 ### 3. Biblioteca pública
 

@@ -113,7 +113,9 @@ class CapituloAdmin(admin.ModelAdmin):
         bloque = get_object_or_404(BloqueContenido, uuid=uid, tipo=BloqueContenido.Tipo.IMAGEN)
         if not self.has_view_permission(request, bloque.capitulo):
             raise PermissionDenied
-        return FileResponse(bloque.imagen.open("rb"), content_type="image/png")
+        # La extensión la decide clean_imagen tras comprobar el formato real.
+        formato = "image/jpeg" if bloque.imagen.name.lower().endswith(".jpg") else "image/png"
+        return FileResponse(bloque.imagen.open("rb"), content_type=formato)
 
     @admin.display(description="Situación", ordering="estado")
     def situacion(self, capitulo):

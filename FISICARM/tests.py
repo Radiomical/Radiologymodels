@@ -282,3 +282,102 @@ class CapituloAdminTests(TestCase):
             self.assertEqual(bloque.texto_alternativo, "Cuadrado")
             figura = self.client.get(reverse("admin:fisicarm_figura", args=[bloque.uuid]))
             self.assertEqual(b"".join(figura.streaming_content), png.getvalue())
+
+    def test_bibliografia_reversible_con_enlace_y_sin_cambiar_uuid(self):
+        self.acceder()
+        cap = Capitulo.objects.create(titulo="Fuentes", slug="fuentes")
+        texto = '<p>Referencia <a href="https://example.org/">Fuente</a></p>'
+        bloque = cap.bloques.create(tipo="texto", orden=10, contenido=texto)
+        url = reverse("admin:fisicarm_editar", args=[cap.pk, bloque.uuid])
+        for marcado, esperado in ((True, "bibliografia"), (False, "texto")):
+            cap.refresh_from_db()
+            datos = {"version": cap.actualizado.isoformat(), "posicion": 1, "contenido": texto}
+            if marcado:
+                datos["bibliografia"] = "on"
+            respuesta = self.client.post(url, datos, follow=True)
+            actual = cap.bloques.get(uuid=bloque.uuid)
+            self.assertEqual((actual.tipo, actual.contenido), (esperado, texto))
+            self.assertContains(respuesta, 'class="bibliografia"', count=int(marcado))
+
+    def test_bibliografia_admite_varias_referencias_y_rechaza_enlaces_inseguros(self):
+        self.acceder()
+        cap = Capitulo.objects.create(titulo="Bibliografía", slug="bibliografia")
+        url = reverse("admin:fisicarm_nuevo", args=[cap.pk, "bibliografia"])
+        datos = {"version": cap.actualizado.isoformat(), "posicion": 1}
+        inseguro = '<p><a href="javascript:alert(1)">Enlace</a></p>'
+        self.client.post(url, dict(datos, contenido=inseguro))
+        self.assertFalse(cap.bloques.exists())
+        texto = "<p>Una referencia</p><p>Otra referencia</p>"
+        self.client.post(url, dict(datos, contenido=texto))
+        self.assertEqual(cap.bloques.get().contenido, texto)
+
+    def test_leyenda_escapada_y_formula_con_grupo_vacio_de_office(self):
+        self.acceder()
+        cap = Capitulo.objects.create(titulo="Fórmula", slug="formula")
+        url = reverse("admin:fisicarm_nuevo", args=[cap.pk, "ecuacion"])
+        datos = {"version": cap.actualizado.isoformat(), "posicion": 1,
+                 "leyenda": "<script>alert(7)</script>"}
+        for cuerpo in ("<mfrac><mn>2</mn></mfrac>", "<mi></mi>", "<p>Texto</p>"):
+            respuesta = self.client.post(url, dict(datos, contenido=f"<p><math>{cuerpo}</math></p>"))
+            self.assertIn("contenido", respuesta.context["form"].errors)
+        self.assertFalse(cap.bloques.exists())
+        formula = "<p><math><msub><mrow/><mi>x</mi></msub><mi>&#160;</mi></math></p>"
+        respuesta = self.client.post(url, dict(datos, contenido=formula), follow=True)
+        self.assertEqual(cap.bloques.get().contenido, formula)
+        self.assertContains(respuesta, "&lt;script&gt;alert(7)&lt;/script&gt;")
+        self.assertNotContains(respuesta, datos["leyenda"])
+
+    def test_tabla_con_titulo_y_rechazo_de_filas_sin_celdas(self):
+        self.acceder()
+        cap = Capitulo.objects.create(titulo="Datos", slug="datos")
+        url = reverse("admin:fisicarm_nuevo", args=[cap.pk, "tabla"])
+        datos = {"version": cap.actualizado.isoformat(), "posicion": 1, "leyenda": "Resultados"}
+        self.client.post(url, dict(datos, contenido="<table><tr>dato</tr></table>"))
+        self.assertFalse(cap.bloques.exists())
+        tabla = "<table><thead><tr><th>Valor</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>"
+        respuesta = self.client.post(url, dict(datos, contenido=tabla), follow=True)
+        self.assertContains(respuesta, "<figcaption>Resultados</figcaption>", html=True)
+        self.assertEqual(cap.bloques.get().contenido, tabla)
+
+    def test_jpeg_privado_con_pie_sustitucion_y_mime_real(self):
+        from io import BytesIO
+        from tempfile import TemporaryDirectory
+
+        from django.core.files.storage import FileSystemStorage
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        self.acceder()
+        cap = Capitulo.objects.create(titulo="Figura", slug="figura")
+        url = reverse("admin:fisicarm_nuevo", args=[cap.pk, "imagen"])
+        campo = BloqueContenido._meta.get_field("imagen")
+        with TemporaryDirectory() as carpeta, patch.object(campo, "storage", FileSystemStorage(carpeta)):
+            for formato in ("GIF", "PNG", "JPEG"):
+                cap.refresh_from_db()
+                archivo = BytesIO()
+                Image.new("RGB", (6, 6), "blue").save(archivo, formato)
+                datos = {"version": cap.actualizado.isoformat(), "posicion": 1,
+                         "imagen": SimpleUploadedFile("nombre.png", archivo.getvalue()),
+                         "leyenda": "Pie visible", "texto_alternativo": "Cuadrado azul"}
+                respuesta = self.client.post(url, datos, follow=True)
+                if formato == "GIF":
+                    self.assertFalse(cap.bloques.exists())
+                    continue
+                bloque = cap.bloques.get()
+                if formato == "PNG":
+                    original = bloque.imagen.path
+                    url = reverse("admin:fisicarm_editar", args=[cap.pk, bloque.uuid])
+            self.assertContains(respuesta, "<figcaption>Pie visible</figcaption>", html=True)
+            self.assertContains(respuesta, 'alt="Cuadrado azul"')
+            self.assertNotEqual(original, bloque.imagen.path)
+            with Image.open(original) as anterior:
+                self.assertEqual(anterior.format, "PNG")
+            url = reverse("admin:fisicarm_figura", args=[bloque.uuid])
+            figura = self.client.get(url)
+            try:
+                self.assertEqual(figura["Content-Type"], "image/jpeg")
+                self.assertEqual(b"".join(figura.streaming_content), archivo.getvalue())
+            finally:
+                figura.close()
+            self.client.logout()
+            self.assertEqual(self.client.get(url).status_code, 302)
