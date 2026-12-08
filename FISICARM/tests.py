@@ -434,7 +434,13 @@ class CapituloAdminTests(TestCase):
         url = reverse("admin:fisicarm_nuevo", args=[cap.pk, "experimento"])
         respuesta = self.client.get(url + "?posicion=2")
         self.assertContains(respuesta, ficha.nombre)
-        self.assertEqual(respuesta.context["form"]["experimento"].value(), ficha.pk)
+        # Con varias fichas, el editor debe elegir expresamente cuál insertar.
+        eco = Experimento.objects.get(modulo="eco")
+        self.assertContains(respuesta, eco.nombre)
+        self.assertIsNone(respuesta.context["form"]["experimento"].value())
+        eco.delete()
+        unica = self.client.get(url + "?posicion=2")
+        self.assertEqual(unica.context["form"]["experimento"].value(), ficha.pk)
         datos = {"version": cap.actualizado.isoformat(), "posicion": 2, "experimento": ficha.pk}
         self.assertEqual(self.client.post(url, datos).status_code, 302)
         bloque = cap.bloques.get(orden=20)
@@ -476,6 +482,30 @@ class LaboratorioTests(TestCase):
 
     def insertar(self, orden=10):
         return self.cap.bloques.create(tipo="experimento", experimento=self.ficha, orden=orden)
+
+    def test_eco_en_borrador_y_convivencia_con_relajacion(self):
+        eco = Experimento.objects.get(modulo="eco")
+        detalle = reverse("fisicarm:experimento", args=[eco.slug])
+        self.assertFalse(eco.publicado)
+        self.assertEqual(self.client.get(detalle).status_code, 404)
+        self.assertNotContains(self.client.get(self.catalogo), detalle)
+        for orden in (20, 30):
+            self.cap.bloques.create(tipo="experimento", experimento=eco, orden=orden)
+        self.assertNotContains(self.client.get(self.lector), "data-eco")
+
+        for ficha in (self.ficha, eco):
+            ficha.publicado = True
+            ficha.save()
+        self.insertar()
+        self.assertContains(self.client.get(self.catalogo), detalle)
+        self.assertContains(self.client.get(detalle), "data-eco")
+        self.assertNotContains(self.client.get(detalle), "relajacion.js")
+        with self.assertNumQueries(2):
+            pagina = self.client.get(self.lector)
+        self.assertContains(pagina, "data-eco", count=2)
+        self.assertContains(pagina, "data-relajacion", count=1)
+        for modulo in ("relajacion", "eco"):
+            self.assertContains(pagina, f"experimentos/{modulo}.js", count=1)
 
     def test_catalogo_reutilizacion_y_carga_selectiva(self):
         self.ficha.publicado = True

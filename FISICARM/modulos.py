@@ -20,6 +20,12 @@ MODULOS = {
         "fisicarm/js/experimentos/relajacion.js",
         "fisicarm/js/fisica/relajacion.js",
     ),
+    "eco": Modulo(
+        "Eco de espín y T2*",
+        "fisicarm/experimentos/eco.html",
+        "fisicarm/js/experimentos/eco.js",
+        "fisicarm/js/fisica/eco.js",
+    ),
 }
 
 

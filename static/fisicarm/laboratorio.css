@@ -42,6 +42,25 @@
 .rm-sim summary { cursor: pointer; color: var(--blue); font-weight: 650; }
 .rm-sim details p { margin: .8rem 0 0; }
 .rm-sim .sim-link { display: inline-block; margin-top: 1rem; }
+
+/* La distribución depende del ancho del capítulo, también en la vista previa. */
+.eco-graficos { display: grid; grid-template-columns: 35% minmax(0, 1fr); gap: 1rem; margin: 1rem 0; text-align: center; font-size: .88rem; }
+.eco-graficos svg[data-plano] { max-width: 220px; margin-bottom: 0; }
+.eco-graficos .eco-unidad { fill: #f7fafc; stroke: #b7cbd9; }
+.eco-graficos svg .eco-cursor { stroke: #102840; }
+.eco-clave b:first-child { color: #2364bb; }
+.eco-clave b:last-child { color: #b9490c; }
+.eco-clave b:nth-child(2) { color: #102840; }
+.eco-instante { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.rm-sim [data-tiempo] { width: 100%; margin: 0; height: 2rem; accent-color: var(--longitudinal); cursor: pointer; }
+.rm-sim [data-play], .rm-sim [data-play]:hover { color: white; background: var(--longitudinal); }
+.eco-ajustes { grid-template-columns: 1fr 1fr 1.4fr; padding-top: .8rem; border-top: 1px solid var(--line); }
+.eco-lectura { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container (max-width: 39rem) {
+    .eco-graficos, .eco-ajustes { grid-template-columns: minmax(0, 1fr); }
+    .eco-graficos svg[data-plano] { max-width: 170px; }
+    .eco-graficos svg[data-curvas] { margin-bottom: 0; }
+}
 @container (max-width: 32rem) {
     .sim-lecturas, .sim-controles { gap: .5rem; }
     .sim-lecturas > div { padding: .6rem; display: block; }

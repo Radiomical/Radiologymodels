@@ -1,8 +1,8 @@
 # Laboratorio de Física RM · Catálogo de experimentos
 
-**Decisión propuesta para la siguiente iteración** — Empezar por **E01, Eco de espín y T2\***. El lector acaba de explorar la relajación intrínseca en el capítulo 3. Puede conservar T2 y cambiar solo la dispersión de frecuencias para observar qué recupera el pulso de 180°. La misma ficha serviría en el capítulo 8.
+El autor ha aprobado **E01, Eco de espín y T2\***. Está disponible en el laboratorio local y en los borradores 3 y 8. Tras explorar la relajación intrínseca, el lector puede mantener T2 y cambiar solo la dispersión para observar qué recupera el pulso de 180°.
 
-El catálogo reúne **33 propuestas pendientes**. El simulador de relajación T1 y T2 ya funciona y queda fuera del recuento. El orden, los controles y las pruebas son propuestas de diseño para revisar con el autor. Ninguna fila implica que se haya programado o publicado un experimento.
+El catálogo reúne **33 actividades**. E01 está implementada en local y las otras 32 siguen propuestas. El simulador de relajación T1 y T2 queda fuera del recuento. La prioridad de las siguientes actividades queda abierta a revisión.
 
 ## Cómo elegir
 
@@ -20,9 +20,9 @@ El catálogo reúne **33 propuestas pendientes**. El simulador de relajación T1
 - **Dificultad baja** para una relación directa o una gráfica sencilla, **media** para varias representaciones sincronizadas, señales complejas o ajustes simples y **alta** para modelos de varias etapas o validación especializada.
 - La prioridad indica la secuencia de desarrollo sugerida. La dificultad se refiere a implementar y comprobar el alcance descrito. El orden no equivale a una estimación de horas.
 
-## Primera entrega propuesta
+## Primeras actividades
 
-1. **E01 · Eco de espín.** Mostrar un conjunto pequeño de vectores en el sistema rotatorio y su suma. Ofrecer tres instantes con pausa, justo antes del pulso, justo después y en el eco. Añadir un control de dispersión y un selector de TE en ms. El pulso ideal se aplica en TE/2. En la primera versión se mantienen los desfases estáticos y se excluyen difusión, movimiento e imperfecciones de RF. Con dispersión nula, verificar la envolvente existente. Con dispersión no nula, comprobar la suma en TE frente a exp(−TE/T2) normalizada. No imponer una exponencial T2* a cualquier distribución de frecuencias.
+1. **E01 · Eco de espín.** El modelo aprobado parte de nueve grupos equiponderados tras 90°, con frecuencias estáticas equiespaciadas entre −8 y +8 Hz. TE comienza en 80 ms y T2 en 100 ms. Los controles permiten variar TE (20–160 ms), T2 (30–200 ms) y la semiamplitud de frecuencias (0–20 Hz). El pulso ideal sobre x en TE/2 refleja las fases y mantiene las frecuencias. Se excluyen difusión, movimiento e imperfecciones de RF. La señal es el módulo de la media vectorial. En TE vale exp(−TE/T2) con pulso. Sin dispersión ambas curvas coinciden. El conjunto discreto puede producir oscilaciones y no se ajusta un T2* exponencial.
 2. **E02 · De la señal al espectro.** Empezar con un tono complejo sin ruido. Relacionar las componentes real e imaginaria con la magnitud y la fase del espectro. Indicar intervalo de muestreo, duración y eje de frecuencia en Hz. Añadir una segunda frecuencia y ruido reproducible después de verificar el caso simple. Para hacer visible un desfase constante, mostrar también la fase y comprobar que la magnitud permanece igual.
 3. **E03 · Inversión.** Comparar dos curvas con T1 sintéticos y marcar el instante de excitación. A partir de una inversión ideal desde el equilibrio, contrastar el cruce por cero con TI = T1 · ln(2). Mostrar el signo antes de aplicar el valor absoluto. Mantener STIR y FLAIR como ejemplos docentes sin prescribir tiempos clínicos.
 

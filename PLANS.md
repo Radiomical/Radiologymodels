@@ -113,8 +113,16 @@ Con magnetización normalizada y excitación ideal de 90°, comprobar los valore
 
 - [x] Revisar los intercambios disponibles de CEREBRO-FÍSICA, agrupar ejemplos repetidos y contrastar las ubicaciones con el Word. El [catálogo de experimentos](EXPERIMENTOS.md) recoge 33 propuestas con utilidad docente, dificultad y una prueba de referencia por actividad.
 - [x] Revisar el catálogo con el propietario y registrar su aprobación para el séptimo commit.
-- [ ] Revisar con el autor la prioridad de las ocho propuestas iniciales. Se sugiere empezar por E01 (eco de espín y T2*), seguida de E02 (de la señal al espectro) y E03 (inversión y punto de anulación).
-- [ ] Para la actividad elegida, acordar condiciones iniciales, unidades, límites, controles, ejemplo sintético y ubicación antes de programarla. Mantener el simulador de relajación actual como referencia independiente.
+- [x] Publicar el séptimo commit `59ce8ec` y comprobar el identificador de la rama en GitHub.
+- [ ] Revisar el orden de las siguientes actividades, con E02 (de la señal al espectro) y E03 (inversión y punto de anulación) como candidatas.
+
+### E01 · Eco de espín y T2* · Octavo commit
+
+- [x] Cotejar los apartados 3 y 8 del Word y los chats sobre radiofrecuencia y supresión grasa. El autor aprobó el modelo de nueve grupos, los valores iniciales y la inserción en ambos borradores. Ver [modelo y límites](EXPERIMENTOS.md).
+- [x] Registrar una ficha reutilizable, separar el cálculo del dibujo y comparar las señales con y sin pulso. La migración 0005 deja la ficha en borrador en instalaciones nuevas.
+- [x] Verificar la copia de SQLite, aplicar 0005 y activar la ficha solo en local. Insertar en el capítulo 3 tras la figura (orden 225) y en el 8 antes de Turbo Spin Echo (orden 95).
+- [x] Comprobar la independencia de instancias, la convivencia con relajación, la navegación por teclado de los controles y las vistas a 320, 375 y 1280 px.
+- [x] Registrar la aprobación del autor tras revisar E01. Para repetir la comprobación en `/fisica-rm/laboratorio/eco-de-espin-t2/`, comparar las fases antes y después del pulso de 180° aplicado a los 40 ms y pulsar «Ver eco». Se espera un 44,9 % con pulso y un 10,2 % sin él. Con dispersión cero las señales deben coincidir.
 
 La ampliación del laboratorio no modifica las fases de transferencia y validación.
 
@@ -147,7 +155,7 @@ git status --short --branch
 .\.venv\Scripts\python.exe -B -m django test --settings=Webb.settings_test --noinput
 
 # Comprobar el cálculo físico con Node sin instalar dependencias.
-node --test FISICARM/relajacion.test.mjs
+node --test FISICARM/relajacion.test.mjs FISICARM/eco.test.mjs
 
 # Detectar si faltan migraciones sin generar archivos.
 .\.venv\Scripts\python.exe -B -m django makemigrations --check --dry-run --settings=Webb.settings_test

@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-08 · Eco de espín y T2*
+
+- Se publicó y verificó el séptimo commit `59ce8ec` en la rama `FISICA_RM` de GitHub.
+- Se incorporó E01 al laboratorio con animación, pausas a ambos lados del pulso, acceso directo al eco y controles de TE, T2 y dispersión. Los nueve vectores y las dos curvas se calculan en el navegador.
+- Se aplicó la migración 0005 tras comprobar la copia de SQLite. La ficha se activó solo en local y se enlazó en los borradores 3 y 8 sin cambiar su texto ni sus figuras.
+- Pasaron 37 pruebas Django y 9 de cálculo en Node. Se comprobó en Chrome el laboratorio, las vistas previas y una página con dos instancias. El propietario revisó y aprobó E01 para el octavo commit.
+
 ## 2026-12-08 · Catálogo de experimentos de Física RM
 
 - Se publicó el sexto commit `09571e3` y se verificó el identificador de `FISICA_RM` en GitHub.

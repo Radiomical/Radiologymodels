@@ -1,0 +1,55 @@
+<section class="rm-sim" data-eco aria-label="{{ experimento.nombre }}">
+    {% if integrado %}
+        <h3>{{ experimento.nombre }}</h3>
+        <p>{{ experimento.descripcion }}</p>
+    {% endif %}
+    <div class="sim-panel" hidden>
+        <div class="sim-lecturas">
+            <div class="sim-z"><span>Con 180°</span><strong data-con></strong></div>
+            <div class="sim-xy"><span>Sin 180°</span><strong data-libre></strong></div>
+        </div>
+        <div class="eco-graficos">
+            <div>
+                <b>Plano transversal · con 180°</b>
+                <svg data-plano viewBox="-112 -112 224 224" role="img" aria-label="Nueve vectores en el sistema rotatorio y su media">
+                    <circle class="eco-unidad" r="94"></circle>
+                    <line x1="-100" x2="100"></line><line y1="-100" y2="100"></line>
+                    <text x="102" y="4">x</text><text x="5" y="-99">y</text>
+                    <g data-flechas></g>
+                </svg>
+                <div class="eco-clave"><b>f &lt; 0</b> · <b>Media</b> · <b>f &gt; 0</b></div>
+            </div>
+            <div>
+                <b>Señal transversal (% de M₀)</b>
+                <svg data-curvas role="img" aria-label="Señal con pulso en línea continua y señal libre en línea discontinua"></svg>
+            </div>
+        </div>
+        <div class="eco-instante"><b data-etapa></b><span data-reloj></span></div>
+        <input data-tiempo type="range" min="0" max="100" step="1" value="0" aria-label="Tiempo tras la excitación en milisegundos">
+        <div class="sim-acciones">
+            <button type="button" data-play>Reproducir</button>
+            <button type="button" data-antes>Antes de 180°</button>
+            <button type="button" data-despues>Después de 180°</button>
+            <button type="button" data-te-eco>Ver eco</button>
+            <button type="button" data-reinicio>Reiniciar</button>
+        </div>
+        <div class="sim-controles eco-ajustes">
+            <label>TE <output></output><input type="range" data-te min="20" max="160" step="4" value="80" aria-label="TE en milisegundos"></label>
+            <label>T2 <output></output><input type="range" data-t2 min="30" max="200" step="5" value="100" aria-label="T2 en milisegundos"></label>
+            <label>Dispersión <output></output><input type="range" data-df min="0" max="20" step="1" value="8" aria-label="Dispersión a cada lado de la frecuencia central en hercios"></label>
+        </div>
+        <p class="sim-ayuda">Alterna entre «Antes» y «Después» y sigue las flechas naranjas. Después pulsa «Ver eco» y cambia la dispersión. ¿Cuál de las dos señales permanece constante?</p>
+        <span class="eco-lectura" role="status"></span>
+    </div>
+    <details>
+        <summary>¿Qué recupera el pulso de 180°?</summary>
+        <p>Tras una excitación ideal de 90°, los nueve grupos parten alineados en +x. Sus frecuencias se reparten por igual entre −Δf y +Δf. El círculo marca la magnitud inicial. Las flechas se superponen cuando coinciden.</p>
+        <p>En TE/2, el pulso gira los vectores 180° alrededor de x. La fase cambia de signo y cada grupo conserva su frecuencia. En TE vuelven a alinearse. La pérdida por T2 persiste.</p>
+        <p>Para cada frecuencia f en Hz, la fase en radianes es 2πft/1000 antes del pulso y 2πf(t − TE)/1000 después. Sin pulso se mantiene la primera expresión. Los tiempos se expresan en ms.</p>
+        <p>Cada flecha mide e<sup>−t/T2</sup>. La señal es la magnitud de la media de los vectores. En TE, con 180°, queda e<sup>−TE/T2</sup> de la señal inicial.</p>
+        <p>La marca «Eco» señala el refase completo en TE. La curva verde puede alcanzar su máximo local un poco antes porque la amplitud de cada vector sigue disminuyendo durante el refase.</p>
+        <p>La curva libre ilustra cómo la dispersión estática contribuye al decaimiento efectivo T2*. Con nueve frecuencias discretas pueden aparecer oscilaciones y realineamientos. Aquí no se ajusta un T2* exponencial. El ejemplo sintético excluye difusión, movimiento e imperfecciones de RF.</p>
+    </details>
+    {% if integrado and experimento.publicado %}<a href="{% url 'fisicarm:experimento' experimento.slug %}" class="sim-link">Abrir en el laboratorio →</a>{% endif %}
+    <noscript>Activa JavaScript para explorar el eco.</noscript>
+</section>
