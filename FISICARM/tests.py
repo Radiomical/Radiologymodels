@@ -1,8 +1,17 @@
+from datetime import timedelta
+from unittest.mock import patch
+
 from bs4 import BeautifulSoup
+from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
+from django.utils import timezone
+from django_otp.oath import totp
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from RM.models import fisicarm
+
+from .models import BloqueContenido, Capitulo
 
 
 class PortadaTests(SimpleTestCase):
@@ -36,3 +45,240 @@ class CompatibilidadRMTests(TestCase):
         # Comprobamos solo el enlace compartido. El artículo histórico contiene
         # encabezados mal cerrados que impiden analizar toda la página con html=True.
         self.assertContains(respuesta, '<a href="/fisica-rm/">Física RM</a>', count=1)
+
+
+class CapituloTests(TestCase):
+    def test_publicacion_en_fecha_y_orden_estable(self):
+        ahora = timezone.now()
+        futuro = ahora + timedelta(days=1)
+        Capitulo.objects.create(titulo="Borrador", slug="borrador")
+        for slug, orden, fecha in (("t2", 20, ahora), ("t1", 20, ahora), ("pulso", 10, futuro)):
+            Capitulo.objects.create(
+                titulo=slug, slug=slug, orden=orden, estado=Capitulo.Estado.PUBLICADO,
+                fecha_publicacion=fecha,
+            )
+
+        # Fijamos el reloj para verificar el instante exacto sin esperas reales.
+        with patch("FISICARM.models.timezone.now", return_value=ahora):
+            self.assertSequenceEqual(Capitulo.objects.publicados().values_list("slug", flat=True),
+                                     ["t1", "t2"])
+        with patch("FISICARM.models.timezone.now", return_value=futuro):
+            self.assertSequenceEqual(Capitulo.objects.publicados().values_list("slug", flat=True),
+                                     ["pulso", "t1", "t2"])
+
+
+class CapituloAdminTests(TestCase):
+    def setUp(self):
+        # El usuario y el dispositivo solo existen en la base temporal de pruebas.
+        self.usuario = get_user_model().objects.create_superuser(
+            username="editor_prueba", password="solo-para-pruebas"
+        )
+        self.dispositivo = TOTPDevice.objects.create(user=self.usuario, name="Prueba")
+        self.lista = reverse("admin:FISICARM_capitulo_changelist")
+
+    def acceder(self):
+        respuesta = self.client.post(reverse("admin:login"), {
+            "username": self.usuario.username, "password": "solo-para-pruebas",
+            "otp_token": str(totp(self.dispositivo.bin_key)).zfill(6),
+            "next": self.lista,
+        })
+        self.assertRedirects(respuesta, self.lista)
+
+    def test_sesion_sin_segundo_factor_no_accede(self):
+        self.client.force_login(self.usuario)
+        respuesta = self.client.get(self.lista)
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn(reverse("admin:login"), respuesta.url)
+
+    def test_lectura_privada_con_bloques_ordenados_y_contenido_seguro(self):
+        cap = Capitulo.objects.create(titulo="Ejemplo", slug="ejemplo")
+        cap.bloques.create(orden=20, tipo="texto", contenido="<p>Segundo</p>")
+        cap.bloques.create(orden=10, tipo="epigrafe", contenido="<h2>Primero</h2>")
+        cap.bloques.create(orden=30, tipo="ecuacion", contenido="<p><math><mi>T</mi></math></p>")
+        cap.bloques.create(orden=40, tipo="texto", contenido="<p><script>alert(1)</script></p>")
+        cap.bloques.create(orden=50, tipo="texto", contenido='<a href="javascript:alert(2)">x</a>')
+        imagen = cap.bloques.create(orden=60, tipo=BloqueContenido.Tipo.IMAGEN, imagen="ejemplo.png")
+        url = reverse("admin:fisicarm_leer", args=[cap.pk])
+        figura = reverse("admin:fisicarm_figura", args=[imagen.uuid])
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.assertEqual(self.client.get(figura).status_code, 302)
+        self.acceder()
+        respuesta = self.client.get(url)
+        self.assertContains(respuesta, figura)
+        self.assertContains(respuesta, "<math><mi>T</mi></math>")
+        self.assertNotContains(respuesta, "<script>alert(1)")
+        self.assertNotContains(respuesta, 'href="javascript:')
+        self.assertLess(respuesta.content.index(b"Primero"), respuesta.content.index(b"Segundo"))
+
+    def test_alta_edicion_y_slug_duplicado(self):
+        self.acceder()
+        alta = reverse("admin:FISICARM_capitulo_add")
+        datos = {
+            "titulo": "Relajación", "slug": "relajacion", "orden": 10,
+            "estado": "borrador", "fecha_publicacion_0": "2026-01-02",
+            "fecha_publicacion_1": "12:00:00", "_save": "Guardar",
+        }
+        self.assertRedirects(self.client.post(alta, datos), self.lista)
+        capitulo = Capitulo.objects.get()
+        identificador = capitulo.uuid
+        self.assertFalse(Capitulo.objects.publicados().exists())
+        duplicado = self.client.post(alta, datos)
+        self.assertIn("slug", duplicado.context["adminform"].form.errors)
+
+        editar = reverse("admin:FISICARM_capitulo_change", args=[capitulo.pk])
+        datos.update(titulo="Relajación magnética", estado="publicado")
+        self.assertRedirects(self.client.post(editar, datos), self.lista)
+        publicado = Capitulo.objects.publicados().get()
+        self.assertEqual(publicado.uuid, identificador)
+        self.assertEqual(publicado.titulo, datos["titulo"])
+
+    def test_programacion_busqueda_filtro_y_reordenacion(self):
+        self.acceder()
+        primero = Capitulo.objects.create(titulo="Gradientes", slug="gradientes")
+        segundo = Capitulo.objects.create(
+            titulo="Relajación", slug="relajacion", autor="Autora de prueba", orden=20,
+            estado=Capitulo.Estado.PUBLICADO, fecha_publicacion=timezone.now() + timedelta(days=1),
+        )
+        for consulta in ({"q": "Autora"}, {"estado__exact": "publicado"}):
+            respuesta = self.client.get(self.lista, consulta)
+            self.assertContains(respuesta, "Programado")
+            self.assertContains(respuesta, segundo.titulo)
+            self.assertNotContains(respuesta, primero.titulo)
+
+        # Reproducimos el botón Guardar del listado para mover el segundo capítulo.
+        respuesta = self.client.post(self.lista, {
+            "form-TOTAL_FORMS": 2, "form-INITIAL_FORMS": 2, "_save": "Guardar",
+            "form-0-id": primero.pk, "form-0-orden": 10,
+            "form-1-id": segundo.pk, "form-1-orden": 5,
+        })
+        self.assertRedirects(respuesta, self.lista)
+        self.assertSequenceEqual(Capitulo.objects.all(), [segundo, primero])
+
+    def test_bloques_exigen_otp_permisos_y_capitulo_correcto(self):
+        cap = Capitulo.objects.create(titulo="Uno", slug="uno")
+        otro = Capitulo.objects.create(titulo="Dos", slug="dos")
+        bloque = cap.bloques.create(orden=10, tipo="texto", contenido="<p>Hola</p>")
+        url = reverse("admin:fisicarm_editar", args=[cap.pk, bloque.uuid])
+        self.client.force_login(self.usuario)
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.logout()
+        self.acceder()
+        ajena = reverse("admin:fisicarm_editar", args=[otro.pk, bloque.uuid])
+        self.assertEqual(self.client.get(ajena).status_code, 404)
+        self.usuario.is_superuser = False
+        self.usuario.save()
+        self.assertEqual(self.client.post(url, {}).status_code, 403)
+
+    def test_insertar_mover_y_eliminar_con_confirmacion(self):
+        self.acceder()
+        cap = Capitulo.objects.create(titulo="Orden", slug="orden")
+        primero = cap.bloques.create(orden=10, tipo="texto", contenido="<p>Uno</p>")
+        ultimo = cap.bloques.create(orden=20, tipo="texto", contenido="<p>Tres</p>")
+        leer = reverse("admin:fisicarm_leer", args=[cap.pk]) + "?editar=1"
+        self.assertContains(self.client.get(leer), "Insertar después")
+        nuevo = reverse("admin:fisicarm_nuevo", args=[cap.pk, "texto"])
+        datos = {"version": cap.actualizado.isoformat(), "posicion": 2, "contenido": "<p>Dos</p>"}
+        self.assertRedirects(self.client.post(nuevo, datos), leer + "#bloque-20")
+        segundo = cap.bloques.get(orden=20)
+        self.assertSequenceEqual(cap.bloques.all(), [primero, segundo, ultimo])
+
+        # Otra pestaña todavía tiene la versión anterior. No debe duplicar el alta.
+        self.assertContains(self.client.post(nuevo, datos), "El capítulo ha cambiado")
+        cap.refresh_from_db()
+        editar = reverse("admin:fisicarm_editar", args=[cap.pk, ultimo.uuid])
+        datos.update(version=cap.actualizado.isoformat(), posicion=1, contenido=ultimo.contenido)
+        self.assertRedirects(self.client.post(editar, datos), leer + "#bloque-10")
+        self.assertSequenceEqual(cap.bloques.all(), [ultimo, primero, segundo])
+
+        borrar = reverse("admin:fisicarm_eliminar", args=[cap.pk, primero.uuid])
+        cap.refresh_from_db()
+        datos = {"version": cap.actualizado.isoformat()}
+        self.assertEqual(self.client.get(borrar).status_code, 200)
+        self.client.post(borrar, datos)
+        self.assertEqual(cap.bloques.count(), 3)
+        self.assertRedirects(self.client.post(borrar, dict(datos, confirmar="on")), leer)
+        self.assertSequenceEqual(cap.bloques.values_list("orden", flat=True), [10, 20])
+
+    def test_ckeditor_conserva_formulas_y_rechaza_html_peligroso(self):
+        self.acceder()
+        cap = Capitulo.objects.create(titulo="Texto", slug="texto")
+        formula = "<math><msub><mi>T</mi><mn>1</mn></msub></math>"
+        bloque = cap.bloques.create(orden=10, tipo="texto", contenido=f"<p>{formula}</p>")
+        url = reverse("admin:fisicarm_editar", args=[cap.pk, bloque.uuid])
+        pagina = self.client.get(url)
+        self.assertContains(pagina, "ckeditor/ckeditor/ckeditor.js")
+        self.assertContains(pagina, "[[F1]]")
+        datos = {"version": cap.actualizado.isoformat(), "posicion": 1}
+        for html in ("<p>Sin marcador</p>", "<p>[[F1]][[F1]]</p>",
+                     "<p>[[F1]]<script>alert(1)</script></p>",
+                     '<p onclick="alert(1)">[[F1]]</p>',
+                     '<p><a href="javascript:alert(1)">[[F1]]</a></p>',
+                     '<p><a href="https://example.org/[[F1]]">enlace</a></p>'):
+            with self.subTest(html=html):
+                respuesta = self.client.post(url, dict(datos, contenido=html))
+                self.assertIn("contenido", respuesta.context["form"].errors)
+                self.assertNotContains(respuesta, "ckeditor/ckeditor/ckeditor.js")
+        bloque.refresh_from_db()
+        self.assertEqual(bloque.contenido, f"<p>{formula}</p>")
+        html = '<p><strong>Tiempo</strong>&nbsp;[[F1]]</p><ul><li><a href="https://example.org/">Web</a></li></ul>'
+        self.assertEqual(self.client.post(url, dict(datos, contenido=html)).status_code, 302)
+        bloque.refresh_from_db()
+        self.assertEqual(bloque.contenido, html.replace("[[F1]]", formula))
+
+    def test_editar_tabla_epigrafe_ecuacion_y_separador(self):
+        self.acceder()
+        cap = Capitulo.objects.create(titulo="Formatos", slug="formatos")
+        formula = "<math><mi>x</mi></math>"
+        for i, (tipo, contenido) in enumerate((
+            ("tabla", f"<table><tbody><tr><td>{formula}</td></tr></tbody></table>"),
+            ("epigrafe", "<h3>Un título</h3>"), ("ecuacion", f"<p>{formula}</p>"),
+            ("texto", "<p><hr/></p>"),
+        ), 1):
+            bloque = cap.bloques.create(orden=i * 10, tipo=tipo, contenido=contenido)
+            url = reverse("admin:fisicarm_editar", args=[cap.pk, bloque.uuid])
+            form = self.client.get(url).context["form"]
+            respuesta = self.client.post(url, {campo.name: campo.value() for campo in form})
+            self.assertEqual(respuesta.status_code, 302)
+            bloque.refresh_from_db()
+            self.assertEqual(bloque.contenido, contenido)
+
+    def test_tabla_nueva_solo_descarta_el_parrafo_vacio_del_cursor(self):
+        self.acceder()
+        cap = Capitulo.objects.create(titulo="Tabla", slug="tabla")
+        url = reverse("admin:fisicarm_nuevo", args=[cap.pk, "tabla"])
+        tabla = "<table><tbody><tr><td>Dato</td></tr></tbody></table>"
+        datos = {"version": cap.actualizado.isoformat(), "posicion": 1}
+        self.client.post(url, dict(datos, contenido=tabla + "<p>Una nota</p>"))
+        self.assertFalse(cap.bloques.exists())
+        self.client.post(url, dict(datos, contenido=tabla + "\n\n<p>&nbsp;</p>"))
+        self.assertEqual(cap.bloques.get().contenido, tabla)
+
+    def test_imagen_privada_y_texto_alternativo(self):
+        from io import BytesIO
+        from tempfile import TemporaryDirectory
+
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.core.files.storage import FileSystemStorage
+        from PIL import Image
+
+        self.acceder()
+        cap = Capitulo.objects.create(titulo="Figuras", slug="figuras")
+        url = reverse("admin:fisicarm_nuevo", args=[cap.pk, "imagen"])
+        campo = BloqueContenido._meta.get_field("imagen")
+        # La imagen sintética nunca se escribe junto a las figuras del Word.
+        with TemporaryDirectory() as carpeta, patch.object(campo, "storage", FileSystemStorage(carpeta)):
+            png = BytesIO()
+            Image.new("RGB", (4, 4)).save(png, "PNG")
+            datos = {"version": cap.actualizado.isoformat(), "posicion": 1,
+                     "imagen": SimpleUploadedFile("figura.png", png.getvalue())}
+            self.assertEqual(self.client.post(url, datos).status_code, 302)
+            bloque = cap.bloques.get()
+            editar = reverse("admin:fisicarm_editar", args=[cap.pk, bloque.uuid])
+            cap.refresh_from_db()
+            self.assertEqual(self.client.post(editar, {
+                "version": cap.actualizado.isoformat(), "posicion": 1, "texto_alternativo": "Cuadrado",
+            }).status_code, 302)
+            bloque.refresh_from_db()
+            self.assertEqual(bloque.texto_alternativo, "Cuadrado")
+            figura = self.client.get(reverse("admin:fisicarm_figura", args=[bloque.uuid]))
+            self.assertEqual(b"".join(figura.streaming_content), png.getvalue())

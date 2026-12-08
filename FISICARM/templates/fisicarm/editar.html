@@ -1,0 +1,45 @@
+{% extends "admin/base_site.html" %}
+{% block extrahead %}{{ block.super }}{{ form.media }}{% endblock %}
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .editor-rm { max-width: 54rem; margin: auto; overflow-wrap: anywhere; }
+    .editor-rm img { max-width: 100%; max-height: 24rem; }
+    .editor-rm .original { overflow-x: auto; padding: 1rem; background: var(--darkened-bg); }
+    .editor-rm .django-ckeditor-widget, .editor-rm textarea { width: 100%; box-sizing: border-box; }
+    .editor-rm label { display: block; font-weight: bold; margin: 1rem 0 .5rem; }
+    .editor-rm .acciones { margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+    .editor-rm input.borrar { background: var(--delete-button-bg); }
+</style>
+{% endblock %}
+{% block content %}
+<section class="editor-rm">
+    <p><a href="{{ volver }}">Volver a {{ capitulo.titulo }}</a> · {{ bloque.get_tipo_display }}</p>
+    {% if bloque.pk %}
+        <h2>{% if eliminar %}Se eliminará este bloque del capítulo{% else %}Versión guardada{% endif %}</h2>
+        <div class="original">
+            {% if bloque.imagen %}
+                <img src="{% url 'admin:fisicarm_figura' bloque.uuid %}" alt="{{ bloque.texto_alternativo }}">
+            {% else %}{{ original }}{% endif %}
+        </div>
+    {% endif %}
+    {% if form.formulas %}
+        <p>Conserva cada marcador una sola vez. Al guardar se recuperarán las fórmulas originales.</p>
+        {% for clave, formula in form.referencias %}<p><code>{{ clave }}</code> {{ formula }}</p>{% endfor %}
+    {% endif %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for campo in form.hidden_fields %}{{ campo }}{{ campo.errors }}{% endfor %}
+        {% for campo in form.visible_fields %}
+            {{ campo.label_tag }}{{ campo.errors }}{{ campo }}
+            {% if campo.help_text %}<p class="help">{{ campo.help_text }}</p>{% endif %}
+        {% endfor %}
+        <div class="acciones">
+            {% if eliminar %}<input type="submit" class="borrar" value="Eliminar bloque">
+            {% else %}<input type="submit" class="default" value="Guardar bloque">{% endif %}
+            <a href="{{ volver }}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

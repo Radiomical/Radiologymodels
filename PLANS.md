@@ -12,7 +12,7 @@ Seguir [AGENTS.md](AGENTS.md) y agrupar subtareas relacionadas en bloques con un
 
 ## Experiencia de edición acordada
 
-El administrador debe poder escribir y actualizar un capítulo sin editar código. Se prioriza conservar CKEditor para los bloques de texto. La elección de la versión y del saneamiento del HTML se revisará antes de implementarlos. El editor actual es CKEditor 4.17.1. Limitar su barra de herramientas por sí solo no garantiza que el HTML almacenado sea seguro.
+En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a cada bloque. CKEditor 4.17.1 se reutiliza en local para texto, epígrafes y tablas. Django valida el formato en el servidor al guardar y al leer. Antes de desplegar, elegir una versión con soporte de seguridad y repetir las pruebas de conservación del contenido.
 
 ### Ejemplo de una sesión en Django Admin
 
@@ -30,7 +30,7 @@ El administrador debe poder escribir y actualizar un capítulo sin editar códig
 - **Seguridad.** Sanear en el servidor el texto enriquecido, validar imágenes y enlaces y mantener la autenticación OTP del administrador. Las claves de experimentos se resolverán mediante un registro cerrado en código. Nunca ejecutar instrucciones ni importar rutas libres procedentes del editor o de un paquete.
 - **Simulación.** Funciones puras en `static/fisicarm/js/fisica/`. Controles y gráficos en `static/fisicarm/js/experimentos/`. Usar JavaScript nativo y SVG para las dos curvas iniciales. Cargar cada módulo cuando se necesite y mantener independiente el estado de cada instancia.
 - **Ciencia.** Usar el apartado 3 del Word como referencia para la relajación. Registrar por separado texto original, propuesta, motivos, fuentes y decisión del autor antes de modificar afirmaciones científicas. Empezar con datos e imágenes sintéticos. Distinguir T2 intrínseco de T2*.
-- **Persistencia.** Git guarda código, pruebas, documentación y migraciones. La base de datos guarda contenido y relaciones con UUID estables. Las imágenes se guardan bajo `Media/fisicarm/`. Mantener fuera de Git las bases, multimedia, secretos y paquetes editoriales.
+- **Persistencia.** Git guarda código, pruebas, documentación y migraciones. La base de datos guarda contenido y relaciones con UUID estables. Las figuras de borrador se guardan en `MediaPrivada/fisicarm/<uuid del capítulo>/`, fuera de la ruta pública de imágenes. Respaldar y trasladar esos archivos junto con los datos editoriales. Mantener fuera de Git las bases, multimedia, secretos y paquetes editoriales.
 - **Alcance.** Quedan fuera la física aplicada a IA y el resonador virtual integral. Justificar cualquier dependencia nueva antes de incorporarla.
 
 ## Fases y comprobaciones
@@ -59,23 +59,27 @@ Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y re
 
 - [x] 1.6 Retirar el enlace al índice general y reservar la biblioteca en `/fisica-rm/#capitulos`.
 
-**Fase 1 completada.** Portada revisada con el propietario. El siguiente bloque propuesto abarca el modelo de capítulo, su migración y el registro en Django Admin (2.1 y 2.2).
+**Fase 1 completada.** Portada revisada con el propietario y publicada en la rama de GitHub `FISICA_RM` en el commit `3a67746`.
 
 **Mejora independiente pendiente.** Revisar el encabezado mal cerrado en `templates/entrada_tc.html` que también usa la vista histórica de física RM. Comprobar los artículos de ambas modalidades antes de cambiarlo.
 
 ### 2. Editor de capítulos
 
-- [ ] 2.1 Diseñar `Capitulo`, generar su migración y verificarla en pruebas.
-- [ ] 2.2 Registrar el modelo en Admin con orden, búsqueda y estados de publicación.
-- [ ] 2.3 Crear bloques ordenados y formularios en línea. Comprobar reordenación y eliminación.
-- [ ] 2.4 Evaluar CKEditor y el saneamiento del servidor. Probar formato permitido y rechazo de contenido ejecutable.
+- [x] 2.1 Diseñar `Capitulo`, generar su migración y verificarla en pruebas. Aplicada también a la SQLite local tras comprobar el respaldo.
+- [x] 2.2 Registrar el modelo en Admin con orden, búsqueda y estados de publicación.
+- [x] 2.3a Importar los epígrafes del Word como 15 borradores con bloques ordenados y lectura privada desde Admin. Conservar los epígrafes 15 a 34 y la bibliografía en el capítulo final.
+- [x] 2.3b Crear formularios de edición de bloques. Comprobar reordenación y eliminación sin colisiones entre posiciones.
+- [x] 2.4 Evaluar CKEditor y el saneamiento del servidor. Probar formato permitido y rechazo de contenido ejecutable.
+- [ ] Antes del despliegue, sustituir CKEditor 4.17.1 por una versión con soporte. Revisar la compatibilidad con los artículos existentes.
 - [ ] 2.5 Añadir imágenes sintéticas, pies y texto alternativo.
 - [ ] 2.6 Añadir ecuaciones, tablas y bibliografía por pasos. Contrastar las fórmulas renderizadas con el Word.
 - [ ] 2.7 Proteger la vista previa y comprobar que el público no pueda acceder a borradores o publicaciones futuras.
 
+**Revisión del tercer commit.** El propietario ha revisado y aprobado la edición de bloques en Django Admin. Las ecuaciones independientes todavía se editan en MathML. Antes de publicar el material importado quedan por revisar las fórmulas convertidas de OMML a MathML, las tablas, el orden de las figuras, las descripciones alternativas y la adecuación de las imágenes.
+
 ### 3. Biblioteca pública
 
-- [ ] 3.1 Mostrar en la propia portada de Física RM los capítulos publicados, ordenados y seleccionables por título. Conservar el aviso de biblioteca vacía cuando corresponda.
+- [ ] 3.1 Usar `Capitulo.objects.publicados()` en la portada de Física RM y en las consultas de lectura para excluir borradores y publicaciones futuras. Mostrar los capítulos ordenados y seleccionables por título. Conservar el aviso de biblioteca vacía cuando corresponda.
 - [ ] 3.2 Abrir cada capítulo en `/fisica-rm/capitulos/<slug>/`. Añadir anterior, siguiente y vuelta a la biblioteca dentro de Física RM. Verificar que la lectura nunca redirija a `/indice/` ni a las entradas de `RM`.
 - [ ] 3.3 Revisar accesibilidad, legibilidad móvil y carga selectiva de recursos.
 

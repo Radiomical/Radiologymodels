@@ -1,0 +1,62 @@
+{% extends "admin/base_site.html" %}
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .lectura-rm { max-width: 52rem; margin: auto; overflow-wrap: anywhere; }
+    .lectura-rm :is(p, td, th) { font-size: 1rem; line-height: 1.65; }
+    .lectura-rm :is(h2,h3,h4) { margin-top: 1.6em; line-height: 1.35; }
+    .lectura-rm img { display: block; max-width: 100%; height: auto; margin: 1.4rem auto; }
+    .lectura-rm .bloque { overflow-x: auto; }
+    .lectura-rm table { margin-bottom: 1rem; }
+    .lectura-rm nav { display:flex; flex-wrap:wrap; gap:.9rem; align-items:center; padding:.7rem 0; }
+    .lectura-rm .editable { border-top:1px solid var(--hairline-color); padding:.5rem; }
+    .lectura-rm .editable:target { outline:2px solid var(--primary); }
+    .lectura-rm .borrar { color:var(--delete-button-bg); }
+</style>
+{% endblock %}
+{% block content %}
+<article class="lectura-rm">
+    <nav>
+        <a href="{% url 'admin:FISICARM_capitulo_changelist' %}">Volver a capítulos</a>
+        {{ capitulo.get_estado_display }}
+        {% if editando %}<a class="button" href="?editar=0">Terminar edición</a>
+        {% elif permisos %}<a class="button" href="?editar=1">Editar bloques</a>{% endif %}
+    </nav>
+    {% if editando and 'add' in permisos %}
+        <nav>Añadir al final
+            {% for tipo, nombre in tipos %}
+                <a href="{% url 'admin:fisicarm_nuevo' capitulo.pk tipo %}">{{ nombre }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+    {% for bloque in bloques %}
+        <div class="bloque{% if editando %} editable{% endif %}" id="bloque-{{ bloque.orden }}">
+            {% if editando %}
+                <nav>
+                    <strong>{{ forloop.counter }} · {{ bloque.get_tipo_display }}</strong>
+                    {% if 'change' in permisos %}
+                        <a href="{% url 'admin:fisicarm_editar' capitulo.pk bloque.uuid %}">Editar o mover</a>
+                    {% endif %}
+                    {% if 'add' in permisos %}
+                        <details><summary>Insertar después</summary>
+                            {% for tipo, nombre in tipos %}
+                                <a href="{% url 'admin:fisicarm_nuevo' capitulo.pk tipo %}?posicion={{ forloop.parentloop.counter|add:'1' }}">{{ nombre }}</a>
+                            {% endfor %}
+                        </details>
+                    {% endif %}
+                    {% if 'delete' in permisos %}
+                        <a class="borrar" href="{% url 'admin:fisicarm_eliminar' capitulo.pk bloque.uuid %}">Eliminar</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+            {% if bloque.imagen %}
+                <img src="{% url 'admin:fisicarm_figura' bloque.uuid %}" alt="{{ bloque.texto_alternativo }}">
+            {% else %}
+                {{ bloque.formato }}
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Este capítulo aún no tiene contenido.</p>
+    {% endfor %}
+</article>
+{% endblock %}

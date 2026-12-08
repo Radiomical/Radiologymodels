@@ -2,6 +2,30 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-08 · Edición privada de bloques y CKEditor
+
+- El propietario revisó y aprobó la edición de bloques. El tercer commit local de `FISICA_RM` reúne los modelos, las dos migraciones, la lectura y edición en Admin, las pruebas y la documentación. Los borradores de SQLite y las figuras privadas permanecen fuera de Git.
+
+- En «Leer capítulo» se puede activar «Editar bloques», insertar después de un bloque o al final, cambiar la posición y eliminar con confirmación. Se exige OTP y permiso para la operación. Una transacción protege el orden y se rechazan formularios de versiones anteriores del capítulo.
+- CKEditor 4.17.1 se abre para un solo texto, epígrafe o tabla. El servidor valida etiquetas, atributos y enlaces. Los marcadores numerados preservan el MathML integrado. Las ecuaciones independientes usan MathML y los separadores se pueden mover o borrar. Se admite PNG privado y edición del texto alternativo. Al sustituir o retirar una imagen se conserva el archivo anterior.
+- Pasaron 21 pruebas en memoria y la comprobación de migraciones. Se verificaron los 1.050 formularios con datos replicados y se procesaron 900 bloques con el conversor de CKEditor en Chrome. Se compararon texto sin espacios, enlaces y cantidades de fórmulas y filas. Se probaron guardados de muestra en escritorio y a 375 px con teclado, incluida la creación de tablas. Las huellas de ambas tablas editoriales locales no cambiaron.
+- Quedan pendientes los pies de imagen, el editor visual de ecuaciones, la revisión científica y elegir una versión con soporte de seguridad antes del despliegue. La edición estándar de [CKEditor 4](https://ckeditor.com/ckeditor-4/) terminó su soporte en junio de 2023.
+
+## 2026-12-08 · Importación local del Word y lectura privada
+
+- Se creó la migración `0002_bloquecontenido_and_more`. Cada bloque pertenece a un capítulo mediante una clave externa y tiene una posición única dentro del capítulo.
+- Tras respaldar SQLite se importaron 15 borradores con 1.050 bloques. Los epígrafes 1 a 14 se separaron por numeración, incluidos 13 y 14 aunque usaban otro nivel de título. Se conservó 10.2 dentro del 10. La introducción acompaña al primero y el capítulo final agrupa 15 a 34 y la bibliografía bajo un título editorial nuevo.
+- Se añadió «Leer capítulo» en Admin. La lectura y las figuras exigen permiso y sesión OTP. Las 88 imágenes PNG se guardaron sin recomprimir en `MediaPrivada/`, excluida de Git. La conversión puntual usó la hoja OMML2MML de Office en el equipo local. El conversor y el contenido no se distribuyen en Git.
+- Pasaron 15 pruebas de Django. Se verificaron la integridad y las relaciones de SQLite, el contenido ordenado y la igualdad binaria de las imágenes. Con datos de capítulos replicados en memoria y una cuenta de prueba se verificaron las 15 vistas, 88 figuras, 418 expresiones matemáticas, 32 tablas y 176 enlaces externos. Pendientes la revisión visual completa y la validación científica.
+
+## 2026-12-08 · Fichas de capítulos y Django Admin
+
+- Se publicó el segundo commit (`3a67746`) en GitHub en la rama `FISICA_RM`.
+- Se añadió `Capitulo` con UUID permanente, slug único, datos editoriales, orden y fecha de publicación en UTC. El listado permite editar posiciones, buscar y filtrar. Una publicación futura aparece como «Programado».
+- Se generó `FISICARM.0001_initial` y se aplicó únicamente a SQLite local tras verificar la copia de seguridad. Se comprobó la integridad y se compararon las tablas anteriores. Django añadió el tipo de contenido, cuatro permisos y el registro de migración, con la correspondiente actualización de contadores.
+- Pasaron 14 pruebas en memoria, incluido el acceso al administrador con OTP sintético, la edición sin cambiar el UUID, la detección de slug duplicado, la reordenación y la selección por fecha. Se revisaron las vistas de lista y edición con registros de demostración aislados.
+- La portada pública todavía no consulta los capítulos. Los bloques de contenido y CKEditor quedan pendientes. Sin cambios en cuentas locales, Azure ni PostgreSQL.
+
 ## 2026-12-08 · Aplicación y navegación de Física RM
 
 - Tras la revisión de la portada se retiró el enlace al índice general del contenido de Física RM. La biblioteca ocupa una sección propia en la portada y muestra un aviso mientras no haya capítulos publicados. Se añadió una prueba que distingue el contenido de la página del menú compartido.
