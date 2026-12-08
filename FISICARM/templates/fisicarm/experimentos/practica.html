@@ -1,0 +1,21 @@
+{% comment %}La clave solo identifica el panel. Django resuelve la ruta del módulo con el registro cerrado.{% endcomment %}
+<section class="rm-sim rm-practica" data-practica="{{ experimento.modulo }}" aria-label="{{ experimento.nombre }}">
+    {% if integrado %}
+        <h3>{{ experimento.nombre }}</h3>
+        <p>{{ experimento.descripcion }}</p>
+    {% endif %}
+    <div class="sim-panel" hidden>
+        <div class="pr-datos" aria-live="polite" aria-atomic="true"></div>
+        <div class="pr-vistas"></div>
+        <div class="pr-pistas"></div>
+        <div class="sim-controles"></div>
+        <div class="sim-acciones"></div>
+        <p class="pr-reto"></p>
+        <details>
+            <summary>Modelo, unidades y límites</summary>
+            <div class="pr-modelo"></div>
+        </details>
+    </div>
+    <p class="pr-carga">Para ver la simulación necesitas JavaScript y los recursos del laboratorio.</p>
+    {% if integrado and experimento.publicado %}<a href="{% url 'fisicarm:experimento' experimento.slug %}" class="sim-link">Abrir en el laboratorio →</a>{% endif %}
+</section>

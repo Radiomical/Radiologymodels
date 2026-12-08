@@ -43,6 +43,42 @@
 .rm-sim details p { margin: .8rem 0 0; }
 .rm-sim .sim-link { display: inline-block; margin-top: 1rem; }
 
+/* La misma práctica se adapta al espacio del lector, incluso entre dos textos. */
+.pr-datos, .pr-vistas { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit,minmax(min(100%, 12rem),1fr)); }
+.pr-datos > div { background: #e6f5f2; color: var(--longitudinal); padding: .65rem .85rem; border-radius: .65rem; }
+.pr-datos > div:nth-child(2) { background: #f3edfa; color: var(--transversal); }
+.pr-datos > div:nth-child(3) { background: #edf3fa; color: #20518a; }
+.pr-datos span, .pr-vista small, .pr-leyenda { font-size: .85rem; }
+.pr-datos strong { display: block; font-size: 1.26rem; font-variant-numeric: tabular-nums; }
+.pr-vistas { margin-block: 1rem; }
+.pr-vista { text-align: center; min-width: 0; font-size: .93rem; }
+.pr-vista svg { margin: .25rem auto; max-height: 18rem; }
+.pr-vista svg text { font-size: 14px; }
+.pr-vista svg polyline { stroke-width: 2.4; }
+.pr-vista svg .pr-eje { stroke: #8299ac; }
+.pr-vista svg .pr-circulo { fill: #f6f9fc; stroke: #b6ccdc; }
+.pr-vista canvas { display: block; width: 100%; max-width: 18rem; margin: .6rem auto; image-rendering: pixelated; border-radius: .35rem; }
+.rm-practica .sim-controles label[hidden] { display: none; }
+.pr-vista small { display: block; color: var(--muted); line-height: 1.4; }
+.pr-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem; }
+.pr-leyenda span::before { content: ""; display: inline-block; margin-right: .4rem; width: 1.2rem; border-top: 3px solid; vertical-align: middle; }
+.pr-leyenda span:nth-child(2)::before { border-top-style: dashed; }
+.pr-leyenda span:nth-child(3)::before { border-top-style: dotted; }
+.pr-pistas { background: #f3f7fb; padding: .65rem .85rem; font-size: .92rem; border-left: 3px solid #477caa; margin-bottom: 1rem; }
+.pr-valor { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--longitudinal); }
+.rm-practica select { grid-column: 1 / -1; max-width: 100%; font: inherit; padding: .4rem; border: 1px solid #9db4ca; border-radius: .4rem; background: white; color: var(--ink); }
+.rm-practica .sim-acciones button:first-child { background: var(--longitudinal); color: white; }
+.rm-practica .sim-controles label { column-gap: .35rem; grid-template-columns: minmax(0,1fr) auto; }
+.rm-practica .pr-reto { font-size: .95rem; }
+.rm-practica :focus-visible { outline: 3px solid #20518a; outline-offset: 3px; }
+@container (max-width: 36rem) {
+    .rm-practica .sim-controles, .pr-vistas { grid-template-columns: minmax(0,1fr); }
+    .pr-datos { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .4rem; }
+    .pr-datos > div { padding: .45rem; }
+    .pr-datos strong { font-size: 1rem; }
+    .pr-datos > div:last-child:nth-child(odd) { grid-column: 1/-1; }
+}
+
 /* La distribución depende del ancho del capítulo, también en la vista previa. */
 .eco-graficos { display: grid; grid-template-columns: 35% minmax(0, 1fr); gap: 1rem; margin: 1rem 0; text-align: center; font-size: .88rem; }
 .eco-graficos svg[data-plano] { max-width: 220px; margin-bottom: 0; }

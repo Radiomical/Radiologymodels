@@ -2,6 +2,17 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Revisión de E02–E11
+
+- El propietario revisó y aprobó las diez actividades para el noveno commit de `FISICA_RM`.
+
+## 2026-12-08 · Diez experimentos nuevos en local
+
+- Se publicó el octavo commit `844f134` y se verificó la rama `FISICA_RM` en GitHub.
+- Se añadieron E02–E11 al [catálogo](EXPERIMENTOS.md) con cálculos locales, gráficas, ejemplos reproducibles y explicaciones del modelo. E02 y E07 comparten la transformada de Fourier. Los controles de cada instancia son independientes.
+- La migración 0006 crea diez fichas en borrador. Tras verificar la copia de SQLite se activaron en local y se añadió una asociación por ficha en su capítulo principal. Se conservaron los 1056 bloques anteriores y los 16 capítulos siguen en borrador.
+- Pasaron 40 pruebas de Django y 24 de Node. En Chrome se comprobaron el laboratorio, las siete vistas previas y una página con dos instancias por actividad a 320, 375 y 1280 px.
+
 ## 2026-12-08 · Eco de espín y T2*
 
 - Se publicó y verificó el séptimo commit `59ce8ec` en la rama `FISICA_RM` de GitHub.

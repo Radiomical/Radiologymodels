@@ -15,6 +15,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from RM.models import fisicarm
 
 from .models import BloqueContenido, Capitulo, Experimento
+from .modulos import PRACTICAS, resolver
 
 
 class PortadaTests(TestCase):
@@ -438,7 +439,8 @@ class CapituloAdminTests(TestCase):
         eco = Experimento.objects.get(modulo="eco")
         self.assertContains(respuesta, eco.nombre)
         self.assertIsNone(respuesta.context["form"]["experimento"].value())
-        eco.delete()
+        # Reproducir también el caso de una instalación con una única ficha.
+        Experimento.objects.exclude(pk=ficha.pk).delete()
         unica = self.client.get(url + "?posicion=2")
         self.assertEqual(unica.context["form"]["experimento"].value(), ficha.pk)
         datos = {"version": cap.actualizado.isoformat(), "posicion": 2, "experimento": ficha.pk}
@@ -482,6 +484,46 @@ class LaboratorioTests(TestCase):
 
     def insertar(self, orden=10):
         return self.cap.bloques.create(tipo="experimento", experimento=self.ficha, orden=orden)
+
+    def test_practicas_privadas_y_carga_selectiva_en_el_laboratorio(self):
+        fichas = Experimento.objects.filter(modulo__in=PRACTICAS)
+        self.assertEqual(fichas.count(), 10)
+        self.assertFalse(fichas.filter(publicado=True).exists())
+        for ficha in fichas:
+            with self.subTest(modulo=ficha.modulo):
+                url = reverse("fisicarm:experimento", args=[ficha.slug])
+                self.assertEqual(self.client.get(url).status_code, 404)
+                self.assertNotContains(self.client.get(self.catalogo), url)
+                ficha.publicado = True
+                ficha.full_clean()
+                ficha.save()
+                self.assertContains(self.client.get(self.catalogo), url)
+                pagina = self.client.get(url)
+                self.assertContains(pagina, f'data-practica="{ficha.modulo}"', count=1)
+                self.assertContains(pagina, resolver(ficha.modulo).script, count=1)
+                self.assertContains(pagina, "fisicarm/js/experimentos/", count=1)
+
+    def test_practicas_coexisten_y_comparten_script_sin_exponer_borradores(self):
+        fichas = Experimento.objects.filter(modulo__in=PRACTICAS)
+        for i, ficha in enumerate(fichas, 1):
+            for orden in (2*i, 2*i+1):
+                self.cap.bloques.create(tipo="experimento", experimento=ficha, orden=orden)
+        self.assertNotContains(self.client.get(self.lector), "data-practica")
+        fichas.update(publicado=True)
+        with self.assertNumQueries(2):
+            pagina = self.client.get(self.lector)
+        for clave in PRACTICAS:
+            self.assertContains(pagina, f'data-practica="{clave}"', count=2)
+            self.assertContains(pagina, resolver(clave).script, count=1)
+
+    def test_sin_fourier_se_ocultan_solo_los_modulos_dependientes(self):
+        from pathlib import Path
+
+        existe = Path.is_file
+        with patch.object(Path, "is_file", lambda ruta: ruta.name != "fourier.js" and existe(ruta)):
+            self.assertIsNone(resolver("espectro"))
+            self.assertIsNone(resolver("espacio"))
+            self.assertIsNotNone(resolver("corte"))
 
     def test_eco_en_borrador_y_convivencia_con_relajacion(self):
         eco = Experimento.objects.get(modulo="eco")

@@ -2,7 +2,28 @@
 
 El autor ha aprobado **E01, Eco de espín y T2\***. Está disponible en el laboratorio local y en los borradores 3 y 8. Tras explorar la relajación intrínseca, el lector puede mantener T2 y cambiar solo la dispersión para observar qué recupera el pulso de 180°.
 
-El catálogo reúne **33 actividades**. E01 está implementada en local y las otras 32 siguen propuestas. El simulador de relajación T1 y T2 queda fuera del recuento. La prioridad de las siguientes actividades queda abierta a revisión.
+El catálogo reúne **33 actividades**. E01–E11 están implementadas en local y aprobadas por el autor. Quedan 22 propuestas. El simulador de relajación T1 y T2 queda fuera del recuento. El laboratorio local reúne así 12 fichas.
+
+## Guía de revisión de E02–E11
+
+El autor eligió asociar cada actividad nueva únicamente a su capítulo principal. Las demás ubicaciones de las tablas son opciones futuras. Para abrir una actividad desde el laboratorio, añadir su ruta a `/fisica-rm/laboratorio/`. En el administrador, usar «Probar en el capítulo» para verla en contexto.
+
+| Actividad y ruta | Capítulo · orden local | Qué probar | Qué observar |
+|---|---|---|---|
+| E02 · `senal-espectro/` | 2 · 175 | Aislar A y cambiar su fase. Probar «Picos próximos» y «Cancelar tonos». | La magnitud del tono aislado se conserva. Al cancelarse los dos tonos, la fase queda indefinida. |
+| E03 · `inversion-ti/` | 9 · 185 | Anular A y luego B. Alternar signo y magnitud. | Los cruces iniciales están en 207,94 y 2426,02 ms. |
+| E04 · `pulso-rf/` | 2 · 115 | Comparar el pulso de 90° con el de doble amplitud y mitad de duración. | Igual área e igual orientación final. |
+| E05 · `contraste-tr-te/` | 7 · 65 | Comparar TR y TE cortos con ambos largos. Igualar los tejidos. | El brillo relativo se invierte y la diferencia se anula al igualar los tejidos. |
+| E06 · `gradiente-fase/` | 4 · 375 | Pasar del pulso a la espera y compensar. | En espera desaparece el desplazamiento de frecuencia. Al compensar se anula la fase acumulada. |
+| E07 · `espacio-k/` | 5 · 365 | Elegir franjas cruzadas y conservar el centro con radios 0, 4 y 16. | Primero queda la media, luego una dirección y al final ambas. Con todos los datos el error es prácticamente cero. |
+| E08 · `difusion-adc/` | 10 · 275 | Duplicar G y volver a b = 0. | b se cuadruplica. En b = 0 se recupera S₀ y falta otra medida para el ajuste. |
+| E09 · `precesion/` | 1 · 135 | Seguir a Larmor y reproducir. Aumentar la referencia. | A 1,5 T la referencia de 63,87 MHz anula el giro relativo. Al superarla cambia el sentido. |
+| E10 · `seleccion-corte/` | 4 · 345 | Pasar de 2 a 4 kHz e invertir la polaridad. | La banda doble duplica el espesor. La polaridad invierte el centro con el mismo espesor. |
+| E11 · `resolucion-muestreo/` | 4 · 1065 | Mostrar aliasing, cambiar la interpolación y adquirir 128 muestras. | Las 24 franjas aparecen como 8 con 32 muestras. Al adquirir 128 se distinguen las 24. |
+
+Las señales, los tejidos y los patrones son sintéticos. Cada práctica incluye su modelo y sus límites. Las pruebas numéricas comprueban estas idealizaciones. Los parámetros no son protocolos de adquisición clínica.
+
+Como apoyo al Word, se consultaron los [apuntes de UC San Diego sobre RF y selección de corte](https://fmri.ucsd.edu/ttliu/be280a_08/BE280A08_mri5.pdf), la [expresión de Stejskal–Tanner para gradientes rectangulares](https://cds.ismrm.org/ismrm-2002/PDF4/1166.PDF) y las [relaciones de muestreo cartesiano y campo de visión](https://ediss.uni-goettingen.de/bitstream/11858/00-1735-0000-0028-8763-3/1/2016_ztan_diss.pdf#page=22).
 
 ## Cómo elegir
 
@@ -23,7 +44,7 @@ El catálogo reúne **33 actividades**. E01 está implementada en local y las ot
 ## Primeras actividades
 
 1. **E01 · Eco de espín.** El modelo aprobado parte de nueve grupos equiponderados tras 90°, con frecuencias estáticas equiespaciadas entre −8 y +8 Hz. TE comienza en 80 ms y T2 en 100 ms. Los controles permiten variar TE (20–160 ms), T2 (30–200 ms) y la semiamplitud de frecuencias (0–20 Hz). El pulso ideal sobre x en TE/2 refleja las fases y mantiene las frecuencias. Se excluyen difusión, movimiento e imperfecciones de RF. La señal es el módulo de la media vectorial. En TE vale exp(−TE/T2) con pulso. Sin dispersión ambas curvas coinciden. El conjunto discreto puede producir oscilaciones y no se ajusta un T2* exponencial.
-2. **E02 · De la señal al espectro.** Empezar con un tono complejo sin ruido. Relacionar las componentes real e imaginaria con la magnitud y la fase del espectro. Indicar intervalo de muestreo, duración y eje de frecuencia en Hz. Añadir una segunda frecuencia y ruido reproducible después de verificar el caso simple. Para hacer visible un desfase constante, mostrar también la fase y comprobar que la magnitud permanece igual.
+2. **E02 · De la señal al espectro.** El ejemplo aprobado combina dos tonos complejos de −40 y +80 Hz con T2* de 80 ms. Se toman 512 muestras a 1024 Hz. La separación entre intervalos de la FFT es de 2 Hz. Se pueden aislar las componentes, comparar las cuadraturas, variar el ruido reproducible y explorar la interferencia y la fase del pico dominante.
 3. **E03 · Inversión.** Comparar dos curvas con T1 sintéticos y marcar el instante de excitación. A partir de una inversión ideal desde el equilibrio, contrastar el cruce por cero con TI = T1 · ln(2). Mostrar el signo antes de aplicar el valor absoluto. Mantener STIR y FLAIR como ejemplos docentes sin prescribir tiempos clínicos.
 
 ## Catálogo por prioridad

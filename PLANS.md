@@ -114,7 +114,7 @@ Con magnetización normalizada y excitación ideal de 90°, comprobar los valore
 - [x] Revisar los intercambios disponibles de CEREBRO-FÍSICA, agrupar ejemplos repetidos y contrastar las ubicaciones con el Word. El [catálogo de experimentos](EXPERIMENTOS.md) recoge 33 propuestas con utilidad docente, dificultad y una prueba de referencia por actividad.
 - [x] Revisar el catálogo con el propietario y registrar su aprobación para el séptimo commit.
 - [x] Publicar el séptimo commit `59ce8ec` y comprobar el identificador de la rama en GitHub.
-- [ ] Revisar el orden de las siguientes actividades, con E02 (de la señal al espectro) y E03 (inversión y punto de anulación) como candidatas.
+- [x] Acordar con el autor el bloque E02–E11 y su inserción solo en el capítulo principal de cada actividad.
 
 ### E01 · Eco de espín y T2* · Octavo commit
 
@@ -123,6 +123,15 @@ Con magnetización normalizada y excitación ideal de 90°, comprobar los valore
 - [x] Verificar la copia de SQLite, aplicar 0005 y activar la ficha solo en local. Insertar en el capítulo 3 tras la figura (orden 225) y en el 8 antes de Turbo Spin Echo (orden 95).
 - [x] Comprobar la independencia de instancias, la convivencia con relajación, la navegación por teclado de los controles y las vistas a 320, 375 y 1280 px.
 - [x] Registrar la aprobación del autor tras revisar E01. Para repetir la comprobación en `/fisica-rm/laboratorio/eco-de-espin-t2/`, comparar las fases antes y después del pulso de 180° aplicado a los 40 ms y pulsar «Ver eco». Se espera un 44,9 % con pulso y un 10,2 % sin él. Con dispersión cero las señales deben coincidir.
+
+### E02–E11 · Noveno commit
+
+- [x] Publicar y verificar `844f134` en la rama `FISICA_RM` de GitHub.
+- [x] Revisar el Word y los pasajes disponibles de CEREBRO-FÍSICA. Acordar los valores de E02 y los modelos ideales con el autor.
+- [x] Separar cada módulo físico y su interfaz. Compartir la plantilla, el panel, las funciones de validación y la FFT para E02 y E07. Sin dependencias nuevas.
+- [x] Comprobar el respaldo local, aplicar 0006 y activar diez fichas en SQLite. Añadir diez bloques en los borradores 1, 2, 4, 5, 7, 9 y 10. Se conservan las asociaciones previas de E01 y relajación.
+- [x] Comprobar cálculos, permisos, carga de recursos, independencia de instancias y controles en móvil y escritorio.
+- [x] Registrar la aprobación del autor tras revisar las diez actividades de la [guía del catálogo](EXPERIMENTOS.md#guía-de-revisión-de-e02e11).
 
 La ampliación del laboratorio no modifica las fases de transferencia y validación.
 
@@ -155,7 +164,7 @@ git status --short --branch
 .\.venv\Scripts\python.exe -B -m django test --settings=Webb.settings_test --noinput
 
 # Comprobar el cálculo físico con Node sin instalar dependencias.
-node --test FISICARM/relajacion.test.mjs FISICARM/eco.test.mjs
+node --test FISICARM/relajacion.test.mjs FISICARM/eco.test.mjs FISICARM/practicas.test.mjs
 
 # Detectar si faltan migraciones sin generar archivos.
 .\.venv\Scripts\python.exe -B -m django makemigrations --check --dry-run --settings=Webb.settings_test
