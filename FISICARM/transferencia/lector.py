@@ -3,6 +3,7 @@
 import json
 import re
 import stat
+from io import BytesIO
 from pathlib import Path
 from uuid import UUID
 from zipfile import ZIP_STORED, ZipFile
@@ -100,11 +101,19 @@ def validar_relaciones(tablas, imagenes):
            "Imagen ausente o sin vínculo.")
 
 
-def leer_paquete(ruta):
-    """Devolver tablas indexadas por UUID solo si el paquete completo es coherente."""
+def cargar(ruta):
+    """Conservar los mismos bytes para validar, revisar y copiar, aunque cambie la ruta."""
     ruta = Path(ruta)
     exigir(ruta.is_file() and ruta.stat().st_size <= MAX_PAQUETE, "ZIP ausente o demasiado grande.")
-    with ZipFile(ruta) as archivo:
+    with ruta.open("rb") as origen:
+        datos = origen.read(MAX_PAQUETE + 1)
+    exigir(len(datos) <= MAX_PAQUETE, "ZIP demasiado grande.")
+    return datos
+
+
+def validar_paquete(paquete):
+    """Devolver tablas indexadas por UUID solo si el paquete completo es coherente."""
+    with ZipFile(BytesIO(paquete)) as archivo:
         nombres = set()
         for entrada in archivo.infolist():
             nombre = entrada.filename

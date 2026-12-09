@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Aplicación y recuperación de Física RM aprobadas
+
+- Se verificó el decimotercer commit `b93de02` en la rama remota `FISICA_RM`. El autor revisó y aprobó la [subfase 6.4](PLANS.md#cómo-revisar-64-sin-cambiar-la-sqlite-editorial).
+- Se incorporaron la migración 0009, la revisión vinculada al paquete y al destino, la escritura transaccional, los respaldos privados y la retirada de archivos nuevos tras un fallo controlado. La simulación sigue disponible antes de migrar.
+- En SQLite temporal se interrumpió la importación tras copiar las 11 imágenes de los capítulos 3 y 8. Se verificó la reversión y el reintento creó 2 borradores y 157 bloques, reutilizó 6 fichas y confirmó 165 huellas. Los 92 archivos comprobados en el origen permanecieron intactos.
+- Pasaron 69 pruebas Django y 51 de cálculo. La SQLite editorial y Azure no se migraron. Quedan pendientes 6.5 y las validaciones de la fase 7.
+
 ## 2026-12-09 · Simulación de importación aprobada
 
 - Se verificó en GitHub el duodécimo commit `effe0b4` de la rama `FISICA_RM`. La [subfase 6.3](PLANS.md#cómo-simular-una-importación) añade `importar_fisicarm --simular`. El comando comprueba el paquete, compara registros por UUID y avisa de conflictos sin aplicar cambios.

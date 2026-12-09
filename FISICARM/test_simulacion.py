@@ -16,7 +16,7 @@ from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from PIL import Image
 
-from .models import BloqueContenido, Capitulo, Experimento
+from .models import BaseTransferencia, BloqueContenido, Capitulo, Experimento
 from .transferencia.exportador import exportar
 from .transferencia.manifiesto import CAMPOS, cerrar_manifiesto, codificar, guardar, huella
 from .transferencia.simulacion import simular
@@ -115,11 +115,14 @@ class SimulacionTests(TestCase):
 
     def test_distingue_cambio_de_edicion_concurrente_con_base_de_ensayo(self):
         ruta = self.modificar(lambda t: t["capitulos"][0].update(titulo="Nueva versión"))
-        base = self.indice["registros"]
-        informe, _ = simular(ruta, base_confirmada=base)
+        BaseTransferencia.objects.create(
+            grupo="capitulos", uuid=self.a.uuid, operacion=uuid4(),
+            huella=self.indice["registros"]["capitulos"][str(self.a.uuid)],
+        )
+        informe, _ = simular(ruta)
         self.assertEqual(informe["capitulos"]["cambios"], [(str(self.a.uuid), "titulo")])
         Capitulo.objects.filter(pk=self.a.pk).update(titulo="Cambio independiente")
-        informe, _ = simular(ruta, base_confirmada=base)
+        informe, _ = simular(ruta)
         self.assertIn("destino modificado", informe["capitulos"]["conflictos"][0][1])
 
     def test_colisiones_de_slug_modulo_y_posicion_con_otros_uuid(self):
@@ -178,6 +181,6 @@ class SimulacionTests(TestCase):
         self.assertIn("sin base común", informe["bloques"]["conflictos"][0][1])
         self.rechazado(self.modificar(lambda t: t["bloques"][2].update(contenido="<p> </p>")))
 
-    def test_sin_modo_de_aplicacion(self):
-        with self.assertRaises(CommandError):
+    def test_aplicacion_exige_revision(self):
+        with self.assertRaisesMessage(CommandError, "Falta el código"):
             call_command("importar_fisicarm", str(self.zip), "--aplicar")

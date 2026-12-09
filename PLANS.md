@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo y las subfases 6.1 a 6.3. La relajación inicial se cuenta aparte. Faltan la aplicación de cambios y la recuperación. Antes de producción quedan también la validación de la fase 7 y la sustitución de CKEditor 4.17.1.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo y las subfases 6.1 a 6.4. La relajación inicial se cuenta aparte. Quedan la verificación integral de 6.5, la fase 7 y la sustitución de CKEditor 4.17.1 antes de producción.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -191,7 +191,7 @@ Los ZIP de `.local/transferencias/` están excluidos de Git y **no están cifrad
 
 #### Cómo simular una importación
 
-Desde `webpage`, seleccionar el paquete de los capítulos 3 y 8 generado anteriormente. El [comando](FISICARM/management/commands/importar_fisicarm.py) exige `--simular`. Se puede añadir `--detalle` para ver también los UUID de altas y coincidencias.
+Desde `webpage`, seleccionar el paquete de los capítulos 3 y 8 generado anteriormente. Usar el [comando](FISICARM/management/commands/importar_fisicarm.py) con `--simular` para consultar sin guardar. Se puede añadir `--detalle` para ver también los UUID de altas y coincidencias.
 
 ```powershell
 # Mostrar el paquete elegido antes de compararlo con la SQLite local.
@@ -205,14 +205,37 @@ $zip.FullName
 | SQLite recién migrada | 2 capítulos y 157 bloques | 6 fichas | 0 |
 | Copia de la SQLite de origen | 0 | 2 capítulos, 157 bloques y 6 fichas | 0 |
 
-Un UUID nuevo es un alta si no ocupa una clave ajena. Un registro idéntico es una coincidencia. Si el contenido difiere y no hay base común confirmada, el comando indica los campos en conflicto y termina con un código de error. Una edición posterior al ensayo puede cambiar estos resultados. La categoría de cambios se probó con una base de ensayo interna. La línea de comandos todavía no dispone de un historial confirmado y nunca acepta como tal las huellas que envía el propio paquete.
+Un UUID nuevo es un alta si no ocupa una clave ajena. Un registro idéntico es una coincidencia. Si el contenido difiere y no hay base común confirmada, el comando indica los campos en conflicto y termina con un código de error. Una edición posterior al ensayo puede cambiar estos resultados. La base común procede exclusivamente del historial confirmado en el destino.
 
-La vista previa admite el formato v1 generado por el exportador, con JSON canónico y entradas ZIP sin compresión. Como límites de lectura se han elegido 256 MiB por ZIP y 32 MiB por entrada. Un archivo fuera de esos límites se rechaza. No se extrae el ZIP, no hay opción de aplicar y el informe no se guarda en el destino. Las comprobaciones de integridad no sustituyen la verificación de procedencia.
+La vista previa admite el formato v1 generado por el exportador, con JSON canónico y entradas ZIP sin compresión. Como límites de lectura se han elegido 256 MiB por ZIP y 32 MiB por entrada. Un archivo fuera de esos límites se rechaza. La simulación no extrae el ZIP ni guarda el informe en el destino. Las comprobaciones de integridad no sustituyen la verificación de procedencia.
 
 **Tercer bloque · Aplicar y recuperar en aislamiento**
 
-- [ ] **6.4 Aplicar solo el informe revisado.** Volver a comprobar las huellas del paquete y del destino antes de escribir. Cancelar ante ediciones concurrentes. Crear contenido nuevo como borrador, conservar la visibilidad existente y bloquear cambios sobre contenido público hasta su revisión expresa. No borrar elementos por ausencia en el paquete. Guardar como base común las huellas de los registros aplicados solo al confirmar la importación.
-- [ ] Respaldar registros y archivos privados. Preparar las imágenes en una ubicación temporal y utilizar nombres nuevos para conservar los originales. Agrupar las escrituras de base de datos en una transacción y registrar qué archivos recuperar o retirar si falla el proceso. Simular fallos antes y después de copiar imágenes y comprobar la restauración.
+- [x] **6.4 Aplicar solo el informe revisado.** La [aplicación](FISICARM/transferencia/aplicacion.py) contrasta el código de revisión con el ZIP y el destino dentro de una transacción. Crea borradores, conserva los registros ausentes del paquete y bloquea cambios en capítulos públicos o programados, fichas públicas y fichas que afecten a capítulos públicos. No hay opción para saltar estos bloqueos.
+- [x] Respaldar registros y figuras, preparar imágenes temporales con nombres nuevos y confirmar las huellas de cada UUID en la misma transacción. Se probaron fallos antes y después de copiar las imágenes y se comprobó la recuperación.
+- [x] El autor revisó y aprobó el resultado de 6.4 antes del decimocuarto commit.
+
+#### Cómo revisar 6.4 sin cambiar la SQLite editorial
+
+Desde `webpage`, ejecutar las [pruebas de aplicación](FISICARM/test_aplicacion.py) sobre una base de ensayo desechable y carpetas temporales.
+
+```powershell
+# Incluye alta de borradores, conflictos, respaldo, fallos y reintento.
+.\.venv\Scripts\python.exe -B -m django test FISICARM.test_aplicacion --settings=Webb.settings_test --noinput -v 2
+```
+
+La [migración 0009](FISICARM/migrations/0009_base_transferencia.py) crea la tabla de huellas confirmadas. Solo se ejecutó en bases de ensayo. Sin esa tabla se puede simular, pero el comando avisa y no facilita código para aplicar.
+
+En un destino de ensayo ya migrado, revisar primero el informe de `--simular --detalle`. Solo si procede, el mismo comando admite `--aplicar --revision <código>` en lugar de `--simular`. El código vincula los bytes del ZIP, el destino, su estado editorial, el historial y el resultado revisado. No acredita la identidad del operador. Si se detectan diferencias, volver a simular y revisar antes de decidir. La primera confirmación registra también las coincidencias que aún no tienen base.
+
+#### Recuperación de una operación interrumpida
+
+Antes de cambiar registros, se crea una carpeta privada `.local/transferencias/respaldo-<UUID>/`. Contiene `registros.json` con el estado anterior del ámbito consultado, las figuras originales y `operacion.json` con las altas, las rutas antiguas y nuevas, la revisión y el identificador de operación. Mantener el respaldo fuera de Git y de rutas públicas. No es una copia completa del sitio.
+
+Ante una excepción controlada se revierte SQL, incluido el historial, y se retiran los archivos recién creados si se puede descartar que se confirmase la operación. Los originales nunca se sobrescriben. Tras una caída abrupta o una confirmación incierta, conservar los archivos y comprobar el UUID de operación en el historial y las referencias actuales de los bloques antes de intervenir. Una importación posterior puede haber reemplazado esas huellas. No restaurar el JSON a ciegas ni eliminar un archivo referenciado. La recuperación automática tras un corte del proceso y la validación en PostgreSQL no se han ensayado.
+
+#### Próxima comprobación
+
 - [ ] **6.5 Verificar el resultado.** Reimportar el mismo paquete sin duplicados ni cambios. Comparar el contenido y las vistas previas de ambos capítulos, comprobar que sus borradores siguen protegidos y verificar que las demás aplicaciones conservan sus registros. Documentar la recuperación y los resultados antes de pasar a la fase 7.
 
 Revisar el resultado de cada bloque con el autor. La publicación y el despliegue en la máquina virtual se decidirán por separado.

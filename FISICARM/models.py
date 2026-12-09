@@ -151,3 +151,17 @@ class BloqueContenido(models.Model):
                 name="fisicarm_experimento_segun_tipo",
             ),
         ]
+
+
+class BaseTransferencia(models.Model):
+    """Última versión editorial confirmada en este destino, incluso si luego se borra."""
+
+    grupo = models.CharField(max_length=20)
+    uuid = models.UUIDField()
+    huella = models.CharField(max_length=64)
+    operacion = models.UUIDField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["grupo", "uuid"], name="fisicarm_base_unica"),
+        ]
