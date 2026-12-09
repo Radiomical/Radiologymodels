@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Exportación selectiva de Física RM aprobada
+
+- Se implementaron 6.1 y 6.2 en la rama `FISICA_RM`. El comando `exportar_fisicarm` genera un ZIP de datos con manifiesto v1, relaciones por UUID, contenido editorial y figuras PNG o JPEG. Se adaptó el uso de SHA-256 de la herramienta de TC. El código de ejecución permanece en Django.
+- Se probó la [exportación](PLANS.md#cómo-repetir-la-exportación-local) en una copia aislada. El paquete del capítulo 3 contiene 33 bloques y el de los capítulos 3 y 8 contiene 157, con 6 fichas y 11 figuras. La ficha de eco de espín conserva sus dos vínculos.
+- Pasaron 49 pruebas de Django, incluidas 8 [pruebas del exportador](FISICARM/test_transferencia.py), y 51 de cálculo. Django no detectó cambios de modelo ni errores de configuración en pruebas.
+- El undécimo commit `d3444f5` está en GitHub. El autor revisó los paquetes y el código y aprobó las subfases 6.1 y 6.2. No se conectó con Azure ni se modificó producción.
+
 ## 2026-12-09 · E22–E33 aprobados y planificación de la fase 6
 
 - Se subieron los commits `642fccb` y `b69a8ae` a la rama `FISICA_RM` de GitHub.

@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo y se cierra la ampliación local de la fase 5. La relajación inicial se cuenta aparte. La fase 6 está planificada y pendiente de implementación. Antes de producción quedan también la validación de la fase 7 y la sustitución de CKEditor 4.17.1.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo y las subfases 6.1 y 6.2. La relajación inicial se cuenta aparte. Faltan la vista previa, la importación y la recuperación. Antes de producción quedan también la validación de la fase 7 y la sustitución de CKEditor 4.17.1.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -158,10 +158,30 @@ Con magnetización normalizada y excitación ideal de 90°, comprobar los valore
 
 **Primer bloque propuesto · Preparar el paquete**
 
-- [ ] **6.1 Definir el formato.** Crear un manifiesto JSON versionado con capítulos, bloques ordenados y fichas de experimentos. Relacionarlos por UUID estable, sin depender de las claves numéricas de cada base. Incluir para cada imagen su ruta relativa privada, tamaño y SHA-256. Calcular huellas reproducibles del contenido editorial y conservar la última base común para detectar ediciones posteriores.
-- [ ] **6.2 Exportar una selección.** Añadir un comando de Django que lea únicamente los capítulos indicados, sus bloques, las figuras referenciadas y las fichas utilizadas. Guardar el paquete fuera de Git y de las rutas públicas. Excluir usuarios, OTP, secretos, código ejecutable y datos de otras aplicaciones.
+- [x] **6.1 Definir el formato.** El [manifiesto v1](FISICARM/transferencia/manifiesto.py) identifica por UUID cada registro y conserva su SHA-256. Cada archivo de datos incluye ruta relativa, tamaño en bytes y SHA-256 en el manifiesto.
+- [x] **6.2 Exportar una selección.** El [comando de Django](FISICARM/management/commands/exportar_fisicarm.py) llama al [exportador](FISICARM/transferencia/exportador.py). Se incluyen solo los capítulos solicitados, sus bloques, fichas vinculadas y figuras. Quedan fuera los estados de publicación, usuarios, credenciales, código y demás aplicaciones.
 
-**Prueba de aceptación.** Exportar primero el capítulo 3 y después el 3 junto con el 8 en una copia de ensayo. El primer paquete debe excluir el 8 aunque ambos usen E01. El segundo debe contener una sola ficha de eco de espín con dos vínculos. Comparar orden, textos, fórmulas, leyendas y huellas de las imágenes con el origen. Repetir la exportación debe producir las mismas huellas sin modificar el origen.
+**Prueba de aceptación superada.** Se trabajó con una copia de SQLite en memoria configurada para solo lectura y copias temporales de las figuras. El capítulo 3 dio 33 bloques, 2 fichas y 2 imágenes. Los capítulos 3 y 8 dieron 157 bloques, 6 fichas y 11 imágenes. E01 se conserva una vez con dos vínculos. Se contrastaron orden, contenido, fórmulas, leyendas, relaciones y bytes de las imágenes. Invertir la selección produjo el mismo ZIP byte por byte. Las huellas de SQLite y las figuras originales se mantuvieron.
+
+#### Cómo repetir la exportación local
+
+Desde `webpage`, comprobar los ID locales en Admin. En este ensayo 3 y 8 son las claves de los capítulos en SQLite. El campo editorial de orden vale 30 y 80. La siguiente orden lee el contenido local y solo escribe el paquete privado.
+
+```powershell
+# Generar un ZIP nuevo sin sobrescribir las exportaciones anteriores.
+.\.venv\Scripts\python.exe -B -m django exportar_fisicarm --capitulos 3 8 --settings=Webb.settings_local
+
+# Localizar el último ZIP y comprobar su integridad interna.
+$zip = Get-ChildItem .\.local\transferencias\fisicarm-3-8-*.zip | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+.\.venv\Scripts\python.exe -m zipfile -t $zip.FullName
+Get-FileHash -Algorithm SHA256 $zip.FullName
+```
+
+En el ZIP, `capitulos.json`, `bloques.json` y `experimentos.json` contienen listas de registros en UTF-8. Cada bloque referencia a su capítulo y, si corresponde, a su experimento por UUID. El campo `imagen` apunta a `imagenes/<sha256>.png` o `.jpg`. La misma imagen solo se guarda una vez. Los campos opcionales de relación o imagen sin valor se representan con `null`.
+
+En `manifiesto.json`, `formato` vale `fisicarm`, `version` vale 1 y `registros` agrupa las huellas por colección y UUID. Se calcula cada huella sobre el JSON UTF-8 del registro con claves ordenadas, sin espacios de separación y sin escapar caracteres Unicode. La lista `archivos` cubre los tres JSON de datos y las imágenes. El manifiesto no se incluye a sí mismo.
+
+Los ZIP de `.local/transferencias/` están excluidos de Git y **no están cifrados**. Conservarlos en privado. La huella comprueba integridad al compararla con una referencia de confianza. No autentica al remitente. El registro de la última base común corresponderá al destino tras una importación exitosa en 6.4. Una exportación aislada nunca demuestra que el destino haya recibido los cambios.
 
 **Segundo bloque · Revisar el destino sin escribir**
 
@@ -170,7 +190,7 @@ Con magnetización normalizada y excitación ideal de 90°, comprobar los valore
 
 **Tercer bloque · Aplicar y recuperar en aislamiento**
 
-- [ ] **6.4 Aplicar solo el informe revisado.** Volver a comprobar las huellas del paquete y del destino antes de escribir. Cancelar ante ediciones concurrentes. Crear contenido nuevo como borrador, conservar la visibilidad existente y bloquear cambios sobre contenido público hasta su revisión expresa. No borrar elementos por ausencia en el paquete.
+- [ ] **6.4 Aplicar solo el informe revisado.** Volver a comprobar las huellas del paquete y del destino antes de escribir. Cancelar ante ediciones concurrentes. Crear contenido nuevo como borrador, conservar la visibilidad existente y bloquear cambios sobre contenido público hasta su revisión expresa. No borrar elementos por ausencia en el paquete. Guardar como base común las huellas de los registros aplicados solo al confirmar la importación.
 - [ ] Respaldar registros y archivos privados. Preparar las imágenes en una ubicación temporal y utilizar nombres nuevos para conservar los originales. Agrupar las escrituras de base de datos en una transacción y registrar qué archivos recuperar o retirar si falla el proceso. Simular fallos antes y después de copiar imágenes y comprobar la restauración.
 - [ ] **6.5 Verificar el resultado.** Reimportar el mismo paquete sin duplicados ni cambios. Comparar el contenido y las vistas previas de ambos capítulos, comprobar que sus borradores siguen protegidos y verificar que las demás aplicaciones conservan sus registros. Documentar la recuperación y los resultados antes de pasar a la fase 7.
 
