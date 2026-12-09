@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo y las subfases 6.1 y 6.2. La relajación inicial se cuenta aparte. Faltan la vista previa, la importación y la recuperación. Antes de producción quedan también la validación de la fase 7 y la sustitución de CKEditor 4.17.1.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo y las subfases 6.1 a 6.3. La relajación inicial se cuenta aparte. Faltan la aplicación de cambios y la recuperación. Antes de producción quedan también la validación de la fase 7 y la sustitución de CKEditor 4.17.1.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -185,8 +185,29 @@ Los ZIP de `.local/transferencias/` están excluidos de Git y **no están cifrad
 
 **Segundo bloque · Revisar el destino sin escribir**
 
-- [ ] **6.3 Generar una vista previa.** Informar de altas, coincidencias, cambios y conflictos por UUID. Reutilizar las fichas idénticas creadas por las migraciones. Separar el estado de publicación de los datos editoriales. Si el mismo UUID tiene contenido distinto y falta una base común, detener la actualización. Mostrar también los capítulos ajenos a la selección afectados por una ficha compartida.
-- [ ] Rechazar versiones incompatibles, UUID duplicados, colisiones de slug o módulo, relaciones rotas, módulos no registrados, HTML inseguro, rutas que escapen del paquete y archivos ausentes o alterados. Comprobar que la vista previa deja intactos registros y archivos del destino incluso con paquetes inválidos.
+- [x] **6.3 Generar una vista previa.** El [comparador](FISICARM/transferencia/simulacion.py) identifica altas, coincidencias, cambios y conflictos por UUID. Reconoce las fichas de las migraciones independientemente de su visibilidad. Avisa de fichas modificadas compartidas con otros capítulos, contenido público afectado y bloques adicionales que se conservarían.
+- [x] El [lector](FISICARM/transferencia/lector.py) verifica el ZIP en memoria antes de consultar el destino. Comprueba versión, rutas, tamaños, SHA-256, UUID, relaciones, módulos, HTML, MathML e imágenes. El comparador detecta colisiones de slug, módulo y posición. Se verificó la ausencia de escrituras también con paquetes inválidos.
+- [x] El autor revisó y aprobó el informe antes del decimotercer commit.
+
+#### Cómo simular una importación
+
+Desde `webpage`, seleccionar el paquete de los capítulos 3 y 8 generado anteriormente. El [comando](FISICARM/management/commands/importar_fisicarm.py) exige `--simular`. Se puede añadir `--detalle` para ver también los UUID de altas y coincidencias.
+
+```powershell
+# Mostrar el paquete elegido antes de compararlo con la SQLite local.
+$zip = Get-ChildItem .\.local\transferencias\fisicarm-3-8-*.zip | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$zip.FullName
+.\.venv\Scripts\python.exe -B -m django importar_fisicarm $zip.FullName --simular --settings=Webb.settings_local
+```
+
+| Destino de ensayo | Altas previstas | Coincidencias | Conflictos |
+|---|---|---|---|
+| SQLite recién migrada | 2 capítulos y 157 bloques | 6 fichas | 0 |
+| Copia de la SQLite de origen | 0 | 2 capítulos, 157 bloques y 6 fichas | 0 |
+
+Un UUID nuevo es un alta si no ocupa una clave ajena. Un registro idéntico es una coincidencia. Si el contenido difiere y no hay base común confirmada, el comando indica los campos en conflicto y termina con un código de error. Una edición posterior al ensayo puede cambiar estos resultados. La categoría de cambios se probó con una base de ensayo interna. La línea de comandos todavía no dispone de un historial confirmado y nunca acepta como tal las huellas que envía el propio paquete.
+
+La vista previa admite el formato v1 generado por el exportador, con JSON canónico y entradas ZIP sin compresión. Como límites de lectura se han elegido 256 MiB por ZIP y 32 MiB por entrada. Un archivo fuera de esos límites se rechaza. No se extrae el ZIP, no hay opción de aplicar y el informe no se guarda en el destino. Las comprobaciones de integridad no sustituyen la verificación de procedencia.
 
 **Tercer bloque · Aplicar y recuperar en aislamiento**
 

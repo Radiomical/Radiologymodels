@@ -15,7 +15,7 @@ from PIL import Image
 from ..lectura import validar_fragmento
 from ..models import BloqueContenido, Capitulo
 from ..modulos import resolver
-from .manifiesto import cerrar_manifiesto, guardar, huella
+from .manifiesto import cerrar_manifiesto, guardar, huella, registro
 
 
 def carpeta_privada():
@@ -31,8 +31,8 @@ def carpeta_privada():
     return destino
 
 
-def incluir_imagen(archivo, bloque, imagenes):
-    """Copiar los bytes originales una sola vez, aunque se repita la figura."""
+def leer_imagen(bloque):
+    """Leer una figura privada sin seguir enlaces fuera del almacén."""
     nombre = bloque.imagen.name
     partes = PurePosixPath(nombre).parts
     # El editor guarda figuras en fisicarm/ y el Word añade el UUID del capítulo.
@@ -45,7 +45,11 @@ def incluir_imagen(archivo, bloque, imagenes):
     ruta = raiz / nombre
     if ruta.resolve() != ruta or not ruta.is_file():
         raise ValueError(f"Figura ausente o fuera del almacén privado en el bloque {bloque.uuid}.")
-    datos = ruta.read_bytes()
+    return ruta.read_bytes()
+
+
+def nombre_imagen(datos):
+    """Verificar los píxeles y calcular el nombre portátil sin escribir la imagen."""
     with Image.open(BytesIO(datos), formats=("PNG", "JPEG")) as figura:
         extension = {"PNG": "png", "JPEG": "jpg"}[figura.format]
         figura.verify()
@@ -54,7 +58,13 @@ def incluir_imagen(archivo, bloque, imagenes):
         figura.load()
 
     # El nombre depende de los bytes y no de la ruta que asigne el destino.
-    relativa = f"imagenes/{huella(datos)}.{extension}"
+    return f"imagenes/{huella(datos)}.{extension}"
+
+
+def incluir_imagen(archivo, bloque, imagenes):
+    """Copiar los bytes originales una sola vez, aunque se repita la figura."""
+    datos = leer_imagen(bloque)
+    relativa = nombre_imagen(datos)
     if relativa not in imagenes:
         imagenes[relativa] = guardar(archivo, relativa, datos)
     return relativa
@@ -78,11 +88,7 @@ def escribir(archivo, capitulos):
     fichas, imagenes = {}, {}
     temas, bloques = [], []
     for cap in capitulos:
-        temas.append({
-            "uuid": str(cap.uuid), "titulo": cap.titulo, "slug": cap.slug,
-            "subtitulo": cap.subtitulo, "resumen": cap.resumen, "autor": cap.autor,
-            "fuente_editorial": cap.fuente_editorial, "orden": cap.orden,
-        })
+        temas.append(registro("capitulos", cap))
         for bloque in cap.bloques.all():
             # Comprobar el HTML y MathML sin volver a serializarlos. Así se
             # conserva incluso el espaciado de las fórmulas del documento.
@@ -99,16 +105,8 @@ def escribir(archivo, capitulos):
             if ficha and clave not in fichas:
                 if not resolver(ficha.modulo):
                     raise ValueError(f"Módulo no disponible para la ficha {clave}.")
-                fichas[clave] = {
-                    "uuid": clave, "nombre": ficha.nombre, "slug": ficha.slug,
-                    "descripcion": ficha.descripcion, "modulo": ficha.modulo,
-                }
-            bloques.append({
-                "uuid": str(bloque.uuid), "capitulo": str(cap.uuid), "orden": bloque.orden,
-                "tipo": bloque.tipo, "contenido": bloque.contenido, "imagen": imagen,
-                "texto_alternativo": bloque.texto_alternativo, "leyenda": bloque.leyenda,
-                "experimento": clave,
-            })
+                fichas[clave] = registro("experimentos", ficha)
+            bloques.append(registro("bloques", bloque, imagen))
     colecciones = {"capitulos": temas, "bloques": bloques, "experimentos": list(fichas.values())}
     return cerrar_manifiesto(archivo, colecciones, list(imagenes.values()))
 

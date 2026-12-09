@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Simulación de importación aprobada
+
+- Se verificó en GitHub el duodécimo commit `effe0b4` de la rama `FISICA_RM`. La [subfase 6.3](PLANS.md#cómo-simular-una-importación) añade `importar_fisicarm --simular`. El comando comprueba el paquete, compara registros por UUID y avisa de conflictos sin aplicar cambios.
+- El exportador y el simulador comparten los campos editoriales y el cálculo de las referencias de imagen. Los dos ZIP revisados se reprodujeron byte por byte. Una comprobación temporal de los 16 capítulos, 1088 bloques y 34 fichas permitió conservar los 12 separadores horizontales del Word.
+- Se probaron los dos paquetes en SQLite en memoria recién migrada y sobre una copia de la base local. Cada simulación realizó tres consultas SELECT. Se compararon el contenido de ambas bases de ensayo antes y después y las huellas de 92 archivos locales, sin diferencias.
+- Pasaron 60 pruebas de Django, incluidas 11 de [simulación](FISICARM/test_simulacion.py), y 51 de cálculo. No hay migraciones pendientes de generar. Quedan fuera de este bloque la aplicación de cambios, la recuperación y las pruebas con PostgreSQL y Azure.
+
 ## 2026-12-09 · Exportación selectiva de Física RM aprobada
 
 - Se implementaron 6.1 y 6.2 en la rama `FISICA_RM`. El comando `exportar_fisicarm` genera un ZIP de datos con manifiesto v1, relaciones por UUID, contenido editorial y figuras PNG o JPEG. Se adaptó el uso de SHA-256 de la herramienta de TC. El código de ejecución permanece en Django.

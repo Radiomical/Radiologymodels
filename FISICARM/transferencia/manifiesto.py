@@ -7,6 +7,24 @@ from zipfile import ZipInfo
 FORMATO = "fisicarm"
 VERSION = 1
 
+# La misma lista sirve para escribir el paquete, validar sus claves y calcular
+# la huella del destino. Nunca incluye el estado de publicación ni la PK local.
+CAMPOS = {
+    "capitulos": ("titulo", "slug", "subtitulo", "resumen", "autor", "fuente_editorial", "orden"),
+    "bloques": ("orden", "tipo", "contenido", "texto_alternativo", "leyenda"),
+    "experimentos": ("nombre", "slug", "descripcion", "modulo"),
+}
+
+
+def registro(grupo, objeto, imagen=None):
+    """Representación editorial v1 compartida por exportación y simulación."""
+    fila = {clave: getattr(objeto, clave) for clave in CAMPOS[grupo]}
+    fila["uuid"] = str(objeto.uuid)
+    if grupo == "bloques":
+        fila.update(capitulo=str(objeto.capitulo.uuid), imagen=imagen,
+                    experimento=str(objeto.experimento.uuid) if objeto.experimento_id else None)
+    return fila
+
 
 def codificar(datos):
     """JSON estable entre instalaciones, sin depender del orden de las claves."""
