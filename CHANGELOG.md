@@ -2,6 +2,12 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Tiptap en Física RM aprobado en local
+
+- Se verificó el vigesimotercer commit `3e164ed` en la rama remota `FISICA_RM`. El [piloto local](PLANS.md#piloto-local-de-tiptap-en-física-rm) incorpora Tiptap 3.35.2 autoalojado en texto, bibliografía, epígrafes y tablas. Las otras ocho aplicaciones conservan sus formularios y contenidos.
+- Se mantiene el HTML original sin cambios de edición, con área de texto de respaldo, pegado en texto plano y validación de fórmulas en Django. No hay migraciones. Se incluyen fuentes, dependencias fijadas, archivos estáticos y licencias.
+- Chrome revisó 902 bloques y Django validó 902 inserciones en memoria. Se ensayaron tres altas y cuatro ediciones con reapertura. Pasaron 82 pruebas Django locales y 52 numéricas. La réplica con Django 5.2 mantuvo la omisión histórica de Pensamiento sin imagen.
+
 ## 2026-12-09 · Auditoría de CKEditor 7.8.3 y elección de Tiptap
 
 - Se verificó el vigesimosegundo commit `951c959` en la rama remota `FISICA_RM`. La [auditoría del editor](PLANS.md#auditoría-del-editor-783) identifica 169 campos en ocho aplicaciones, 40 migraciones dependientes del paquete y 902 bloques que usan el widget local en Física RM.

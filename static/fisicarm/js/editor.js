@@ -17,31 +17,6 @@
         });
     }
 
-    const acciones = porId("acciones-tabla");
-    if (acciones && window.CKEDITOR) {
-        // CKEditor inicializa sus comandos después de cargar el iframe.
-        const conectar = editor => {
-            if (editor.name !== "id_contenido") return;
-            acciones.hidden = false;
-            for (const boton of acciones.querySelectorAll("button")) {
-                const nombre = boton.dataset.orden;
-                const actualizar = () => {
-                    boton.disabled = !editor.getCommand(nombre) ||
-                        !editor.getSelection()?.getStartElement()?.getAscendant("table", true);
-                };
-                editor.on("selectionChange", actualizar);
-                actualizar();
-                boton.onclick = () => {
-                    editor.focus();
-                    editor.execCommand(nombre);
-                    actualizar();
-                };
-            }
-        };
-        const editor = CKEDITOR.instances.id_contenido;
-        if (editor?.status === "ready") conectar(editor);
-        else CKEDITOR.on("instanceReady", evento => conectar(evento.editor));
-    }
 
     const panel = porId("editor-formula");
     if (!panel) return;

@@ -12,11 +12,11 @@ Seguir [AGENTS.md](AGENTS.md) y agrupar subtareas relacionadas en bloques con un
 
 ## Experiencia de edición acordada
 
-En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a cada bloque. CKEditor 4.17.1 se reutiliza en local para texto, epígrafes y tablas. Django valida el formato en el servidor al guardar y al leer. Antes de desplegar, elegir una versión con soporte de seguridad y repetir las pruebas de conservación del contenido.
+En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a cada bloque. Tiptap se usa en local para texto, epígrafes, referencias y tablas. Django valida el formato en el servidor al guardar y al leer. Imágenes, ecuaciones independientes y experimentos mantienen sus controles propios.
 
 ### Ejemplo de una sesión en Django Admin
 
-1. Abrir el capítulo «Relajación magnética» y escribir la introducción con CKEditor.
+1. Abrir el capítulo «Relajación magnética» y escribir la introducción con Tiptap.
 2. Pulsar «Añadir bloque», elegir «Experimento» y seleccionar «Relajación T1 y T2» por su nombre. El selector solo ofrecerá experimentos registrados. Si solo existe uno, proponerlo por defecto.
 3. Colocarlo entre dos explicaciones. Al principio bastará un campo de orden con posiciones espaciadas. Con textos en 10 y 30, el experimento irá en 20.
 4. Previsualizar, guardar y publicar. Volver a abrir el capítulo para comprobar que se mantiene el orden.
@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 y las comprobaciones hasta 7.8.2. La relajación inicial se cuenta aparte. Ha elegido Tiptap abierto y autoalojado. Falta probar la edición y ensayar la recuperación conjunta antes de desplegar.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 y las comprobaciones hasta 7.8.2. La relajación inicial se cuenta aparte. El autor ha aprobado Tiptap en Física RM local. Faltan la estrategia para las aplicaciones históricas y la recuperación conjunta antes de desplegar.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -283,7 +283,9 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
   - [ ] 7.8.3 Ensayar la transición de CKEditor a Tiptap.
     - [x] Auditar los usos, comprobar el formato de los contenidos locales y comparar alternativas.
     - [x] El autor eligió Tiptap autoalojado con extensiones abiertas y sin licencias de pago.
-    - [ ] Probar la edición real en una copia y verificar las aplicaciones históricas antes del despliegue.
+    - [x] Integrar Tiptap en Física RM y ensayar el alta, la edición y la reapertura en una copia.
+    - [x] El autor revisó el editor local antes del vigesimocuarto commit.
+    - [ ] Acordar la transición para las aplicaciones históricas y su verificación antes del despliegue.
 - [ ] 7.9 Ensayar el despliegue y la recuperación en la copia. Requerir una decisión separada antes de la fase 8 de integración y despliegue.
 
 #### Auditoría local 7.1
@@ -304,7 +306,7 @@ Las mediciones de generación excluyen red, descarga de imágenes y ejecución d
 
 **Decisiones antes de producción**
 
-- [ ] Por decisión del autor, conservar CKEditor 4.17.1 únicamente en el entorno local de Física RM. La opción `FISICARM_CKEDITOR_LOCAL` se activa en `Webb.settings_local` y se hereda en pruebas. En su ausencia se edita el código del bloque en un área de texto con validación del servidor. Las otras ocho aplicaciones que importan CKEditor conservan sus widgets. Elegir una versión con soporte, acordar la licencia y comprobar los artículos existentes. Véanse el [fin del soporte estándar de CKEditor 4](https://ckeditor.com/ckeditor-4/) y las [opciones de licencia de CKEditor 5](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-key-and-activation.html).
+- [ ] Tiptap sustituye al editor local de Física RM. Las otras ocho aplicaciones siguen dependiendo de CKEditor 4.17.1. Antes de desplegar, revisar su retirada y comprobar los artículos existentes. Véase la auditoría 7.8.3.
 - [ ] Planificar por separado la actualización del Django 4.2.11 fijado en las dependencias comunes. Según el [calendario oficial de Django](https://www.djangoproject.com/download/), la rama 4.2 terminó su soporte el 7 de abril de 2026. Comprobar la compatibilidad con OTP, el editor y las aplicaciones existentes antes de desplegar.
 
 #### Ensayo aislado 7.2
@@ -551,6 +553,28 @@ Solo TC, blog y cuestionario aportaron datos históricos en esta SQLite. En 91 r
 **Decisión del autor.** Comenzar con [Tiptap abierto](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md) autoalojado en Física RM. Conservar código privado, posibilidad de monetización y avisos de licencia. Mantener intactas las entradas de las ocho aplicaciones históricas. Una futura conversión se revisará artículo a artículo, con respaldo y vista previa antes de confirmar.
 
 Antes de desplegar, abrir, editar, guardar y reabrir en navegador tablas, listas, epígrafes, referencias y fórmulas. Adaptar únicamente las estructuras reconocidas de tablas, preservar los marcadores y mantener la validación del servidor. Comparar enlaces, estilos, imágenes y contenido con el original. Probar OTP y permisos, la vuelta al formulario anterior, las migraciones y la lectura pública.
+
+#### Piloto local de Tiptap en Física RM
+
+El [formulario](FISICARM/forms.py) carga Tiptap solo para contenido visual válido y cuando `FISICARM_TIPTAP_LOCAL` está activo. Se habilita en [desarrollo](Webb/settings_local.py) y en la [réplica integrada](scripts/replica/ajustes_ensayo.py). Sin JavaScript o con la opción desactivada queda el área de texto. Para volver a ella, desactivar esa opción y reiniciar Django. No cambiar las migraciones, las columnas ni los editores de las otras aplicaciones.
+
+Se eligió la [integración directa](frontend/fisicarm/editor.js) para controlar las tablas y los marcadores de MathML con el esquema existente. La barra admite formato, índices, listas, enlaces HTTP y HTTPS, niveles H2 a H4, filas y columnas, deshacer y rehacer. El pegado conserva el texto plano. El editor compara texto, intervalos con formato, enlaces y estructura antes de ocultar el código. Si el documento queda igual al inicial, envía el HTML original. Si cambia, se valida la nueva serialización en Django. Los marcadores como `[[F1]]` se restituyen en el servidor.
+
+Las versiones se fijan en [package.json](frontend/fisicarm/package.json) y [package-lock.json](frontend/fisicarm/package-lock.json). El [compilador](frontend/fisicarm/compilar.mjs) agrupa Tiptap 3.35.2 y sus extensiones con esbuild. Distribuir juntos `tiptap.min.js`, [estilos](static/fisicarm/editor/tiptap.css) y [licencias](static/fisicarm/editor/LICENCIAS.txt). El navegador no necesita un CDN. Node solo es necesario para recompilar y ejecutar las comprobaciones de navegador.
+
+```powershell
+# Desde webpage, solo al reconstruir el editor.
+npm --prefix frontend/fisicarm ci --ignore-scripts
+npm --prefix frontend/fisicarm run build
+npm --prefix frontend/fisicarm audit
+
+# Comprobar el editor distribuido con la SQLite y las herramientas de navegador de 7.4.
+.\.venv\Scripts\python.exe -B -m scripts.verificar_editor
+```
+
+El [ensayo de Django](scripts/verificar_editor.py) abre SQLite en modo lectura y copia los registros en memoria. [Chrome](scripts/verificar_editor.cjs) recibe formularios de una sesión OTP temporal y devuelve sus valores al cliente de Django. Se conservan capturas de los ejemplos sintéticos en `.local/editor-rm-…`. No se graban vistas privadas de los capítulos. Para revisar a mano, reiniciar el lanzador local, abrir «Leer capítulo» → «Editar bloques» → «Editar o mover» y comprobar la barra. Usar «Cancelar» para salir sin guardar. Probar altas en un borrador de ensayo.
+
+**Resultados del 9 de diciembre.** Los 902 bloques visuales conservaron su HTML al abrirlos sin cambios y aceptaron una inserción simulada con validación de servidor. Ninguno necesitó el modo de respaldo. Se guardaron y reabrieron tres altas y cuatro ediciones sintéticas con OTP. El hash de SQLite permaneció idéntico. En desarrollo pasaron 82 pruebas Django y 52 de cálculo. La réplica temporal se probó con los cambios locales superpuestos al commit 23, antes del ajuste final de estilos y del texto de ayuda. Pasaron 82 pruebas y se reprodujo la omisión de Pensamiento sin imagen. Coincidieron 83 estáticos y 1.138 huellas. Las 142 rutas privadas devolvieron 404. El lanzador habitual `--fisica` usa el código y los ajustes de edición de la revisión confirmada.
 
 ## Comandos de referencia para desarrollo local
 

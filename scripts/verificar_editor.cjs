@@ -1,0 +1,117 @@
+// Probar el JavaScript distribuido, sin exponer el administrador en un puerto.
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || '../.local/frontend-tools/node_modules/playwright-core');
+const {campos, paginas, admin} = JSON.parse(fs.readFileSync(0, 'utf8'));
+const origen = 'http://127.0.0.1:8397';
+
+async function revisar(browser) {
+  const page = await browser.newPage({serviceWorkers:'block', locale:'es-ES'});
+  const errores = [];
+  page.on('pageerror', e => errores.push(e.message));
+  page.setDefaultTimeout(5000);
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url()), ruta = url.pathname;
+    if (url.origin === origen && route.request().method() === 'GET') {
+      if (Object.hasOwn(paginas, ruta.slice(1))) return route.fulfill({body:paginas[ruta.slice(1)], contentType:'text/html; charset=utf-8'});
+      if (ruta.startsWith('/static/')) {
+        const raiz = path.resolve(ruta.startsWith('/static/admin/') ? admin : 'static');
+        const archivo = path.resolve(raiz, decodeURIComponent(ruta.slice(8)));
+        if (archivo.startsWith(raiz + path.sep) && fs.existsSync(archivo)) return route.fulfill({path:archivo});
+      }
+    }
+    errores.push('Petición inesperada de tipo ' + route.request().resourceType());
+    return route.abort();
+  });
+  const formularios = {};
+  const salida = fs.mkdtempSync(path.resolve('.local', 'editor-rm-'));
+  for (const [i, tipo] of Object.keys(paginas).entries()) {
+    await page.setViewportSize({width: i % 2 ? 390 : 1440, height: 900});
+    await page.goto(origen + '/' + tipo);
+    const area = page.locator('.rm-editor .tiptap');
+    await area.waitFor();
+    const boton = name => page.getByRole('button', {name, exact:true}).click();
+    await area.click();
+    if (tipo.startsWith('alta-')) {
+      if (tipo === 'alta-tabla') await area.locator('th').first().click();
+      await page.keyboard.type('Campo nuevo');
+    } else if (tipo === 'texto') {
+      await page.keyboard.press('End');
+      // Un pegado con formato ajeno debe conservar solo el texto, sin atributos ni imágenes.
+      await area.evaluate(elemento => {
+        const datos = new DataTransfer();
+        datos.setData('text/plain', ' y tiempo');
+        datos.setData('text/html', '<span style="color:red"> y tiempo</span><img src="/externa.png">');
+        elemento.dispatchEvent(new ClipboardEvent('paste', {clipboardData:datos, bubbles:true, cancelable:true}));
+      });
+      assert.equal(await area.locator('img, span[style]').count(), 0);
+      assert.match(await area.innerText(), /y tiempo/);
+      await boton('Negrita');
+      await page.keyboard.type(' RM');
+      await boton('Deshacer');
+      await boton('Rehacer');
+    } else if (tipo === 'epigrafe') await boton('H3');
+    else if (tipo === 'tabla') {
+      await area.locator('td').first().click();
+      await boton('Añadir fila debajo');
+      await boton('Añadir columna a la derecha');
+      assert.equal(await area.locator('td').count(), 4);
+    } else {
+      await page.keyboard.press('Control+a');
+      page.once('dialog', d => d.accept('https://example.org/fuente'));
+      await boton('Enlace');
+      await boton('Numeración');
+    }
+    // Guardar únicamente la zona sintética de edición, sin la cabecera de sesión.
+    await page.locator('.rm-editor').screenshot({path:path.join(salida, tipo + '.png')});
+    formularios[tipo] = await page.locator('.editor-rm form').evaluate(form => {
+      form.addEventListener('submit', e => e.preventDefault(), {once:true});
+      form.requestSubmit();
+      return Object.fromEntries([...new FormData(form)].filter(([,v]) => typeof v === 'string'));
+    });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), tipo);
+  }
+  assert.match(formularios.texto.contenido, /\[\[F1\]\] y tiempo<strong> RM<\/strong>/);
+  assert.match(formularios.epigrafe.contenido, /<h3>/);
+  assert.match(formularios['alta-tabla'].contenido, /<table>.*Campo nuevo/);
+  assert.match(formularios['alta-epigrafe'].contenido, /<h2>Campo nuevo<\/h2>/);
+  assert.match(formularios.bibliografia.contenido, /<ol>.*href="https:\/\/example.org\/fuente"/);
+
+  // Reutilizar el inicializador real sobre un formulario mínimo por bloque. Las firmas
+  // se comprueban antes de ocultar el área de texto. Destruir cada vista tras leerla.
+  await page.goto('about:blank');
+  await page.addScriptTag({path:'static/fisicarm/editor/tiptap.min.js'});
+  const {respaldo, editados} = await page.evaluate(bloques => {
+    const incidencias = {};
+    const editados = [];
+    for (const [tipo, html] of bloques) {
+      document.body.innerHTML = '<form class="editor-rm"><textarea></textarea></form>';
+      const campo = document.querySelector('textarea');
+      campo.dataset.tiptap = tipo;
+      campo.value = html;
+      document.dispatchEvent(new Event('DOMContentLoaded'));
+      campo.form.dispatchEvent(new Event('submit'));
+      if (campo.value !== html) throw new Error('Cambió un original sin editar');
+      if (!campo.hidden) incidencias[tipo] = (incidencias[tipo] || 0) + 1;
+      const editor = document.querySelector('.tiptap')?.editor;
+      if (editor) {
+        // Probar también el camino en el que sí se serializa el documento.
+        editor.commands.insertContentAt(editor.state.selection.from, 'Prueba ');
+        campo.form.dispatchEvent(new Event('submit'));
+        if (!campo.value.includes('Prueba ')) throw new Error('No se guardó la edición de prueba');
+        editados.push(campo.value);
+        editor.destroy();
+      }
+    }
+    return {respaldo:incidencias, editados};
+  }, campos);
+  assert.deepEqual(errores, []);
+  return {formularios, respaldo, editados, salida};
+}
+
+(async () => {
+  const browser = await chromium.launch({channel:'chrome', args:['--disable-background-networking']});
+  try { console.log(JSON.stringify(await revisar(browser))); }
+  finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

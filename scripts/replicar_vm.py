@@ -67,7 +67,9 @@ def preparar(destino, fisica=False):
     for nombre in ("cuestionario/test_regresion.py", "scripts/audit_static.py"):
         shutil.copyfile(RAIZ / nombre, destino / nombre)
     for nombre in ("ajustes_ensayo.py", "iniciar.py", "comprobar.py", "pruebas_vm.py"):
-        shutil.copyfile(CONFIG / nombre, destino / nombre)
+        # El interruptor del editor debe coincidir con los formularios del mismo commit.
+        config = destino / "scripts/replica" if fisica and nombre == "ajustes_ensayo.py" else CONFIG
+        shutil.copyfile(config / nombre, destino / nombre)
 
 
 def ensayar(docker, fuente, version, django="4.2.11", fisica=False):

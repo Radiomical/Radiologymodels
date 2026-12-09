@@ -204,14 +204,16 @@ class CapituloAdminTests(TestCase):
         self.assertRedirects(self.client.post(borrar, dict(datos, confirmar="on")), leer)
         self.assertSequenceEqual(cap.bloques.values_list("orden", flat=True), [10, 20])
 
-    def test_ckeditor_conserva_formulas_y_rechaza_html_peligroso(self):
+    def test_tiptap_conserva_formulas_y_rechaza_html_peligroso(self):
         self.acceder()
         cap = Capitulo.objects.create(titulo="Texto", slug="texto")
         formula = "<math><msub><mi>T</mi><mn>1</mn></msub></math>"
         bloque = cap.bloques.create(orden=10, tipo="texto", contenido=f"<p>{formula}</p>")
         url = reverse("admin:fisicarm_editar", args=[cap.pk, bloque.uuid])
         pagina = self.client.get(url)
-        self.assertContains(pagina, "ckeditor/ckeditor/ckeditor.js")
+        self.assertContains(pagina, "fisicarm/editor/tiptap.min.js", count=1)
+        self.assertContains(pagina, 'data-tiptap="texto"')
+        self.assertNotContains(pagina, "ckeditor/ckeditor/ckeditor.js")
         self.assertContains(pagina, "[[F1]]")
         datos = {"version": cap.actualizado.isoformat(), "posicion": 1}
         for html in ("<p>Sin marcador</p>", "<p>[[F1]][[F1]]</p>",
@@ -223,6 +225,7 @@ class CapituloAdminTests(TestCase):
                 respuesta = self.client.post(url, dict(datos, contenido=html))
                 self.assertIn("contenido", respuesta.context["form"].errors)
                 self.assertNotContains(respuesta, "ckeditor/ckeditor/ckeditor.js")
+                self.assertNotContains(respuesta, "tiptap.min.js")
         bloque.refresh_from_db()
         self.assertEqual(bloque.contenido, f"<p>{formula}</p>")
         html = '<p><strong>Tiempo</strong>&nbsp;[[F1]]</p><ul><li><a href="https://example.org/">Web</a></li></ul>'
@@ -230,15 +233,16 @@ class CapituloAdminTests(TestCase):
         bloque.refresh_from_db()
         self.assertEqual(bloque.contenido, html.replace("[[F1]]", formula))
 
-    def test_edicion_sin_ckeditor_local_conserva_el_mathml(self):
+    def test_edicion_sin_tiptap_local_conserva_el_mathml(self):
         self.acceder()
         cap = Capitulo.objects.create(titulo="Texto", slug="sin-editor")
         formula = "<math><mi>T</mi></math>"
         bloque = cap.bloques.create(orden=10, tipo="texto", contenido=f"<p>{formula}</p>")
         url = reverse("admin:fisicarm_editar", args=[cap.pk, bloque.uuid])
-        with self.settings(FISICARM_CKEDITOR_LOCAL=False):
+        with self.settings(FISICARM_TIPTAP_LOCAL=False):
             pagina = self.client.get(url)
             self.assertNotContains(pagina, "ckeditor.js")
+            self.assertNotContains(pagina, "tiptap.min.js")
             self.assertContains(pagina, "[[F1]]")
             datos = {"version": cap.actualizado.isoformat(), "posicion": 1,
                      "contenido": "<p>Texto [[F1]]</p>"}
@@ -724,5 +728,5 @@ class BibliotecaPublicaTests(TestCase):
         self.assertContains(respuesta, "<math><mi>T</mi></math>")
         self.assertNotContains(respuesta, "<script>alert(7)")
         self.assertContains(respuesta, "En este capítulo")
-        for dato in ("Notas internas", "ckeditor.js", "fisicarm/js/editor.js", "Vista previa privada"):
+        for dato in ("Notas internas", "ckeditor.js", "tiptap.min.js", "fisicarm/js/editor.js", "Vista previa privada"):
             self.assertNotContains(respuesta, dato)

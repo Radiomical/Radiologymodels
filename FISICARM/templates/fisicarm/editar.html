@@ -10,7 +10,7 @@
     .editor-rm { max-width: 54rem; margin: auto; overflow-wrap: anywhere; }
     .editor-rm img { max-width: 100%; max-height: 24rem; }
     .editor-rm .original { overflow-x: auto; padding: 1rem; background: var(--darkened-bg); }
-    .editor-rm .django-ckeditor-widget, .editor-rm textarea { width: 100%; box-sizing: border-box; }
+    .editor-rm textarea { width: 100%; box-sizing: border-box; }
     .editor-rm label { display: block; font-weight: bold; margin: 1rem 0 .5rem; }
     .editor-rm .acciones { margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; }
     .editor-rm input.borrar { background: var(--delete-button-bg); }
@@ -55,14 +55,6 @@
             {% endif %}
             {{ campo.label_tag }}{{ campo.errors }}{{ campo }}
             {% if campo.help_text %}<p class="help">{{ campo.help_text }}</p>{% endif %}
-            {% if campo.name == "contenido" and bloque.tipo == "tabla" %}
-                <div class="herramientas" id="acciones-tabla" hidden>
-                    <button type="button" data-orden="rowInsertAfter">Añadir fila debajo</button>
-                    <button type="button" data-orden="columnInsertAfter">Añadir columna a la derecha</button>
-                    <button type="button" data-orden="rowDelete">Eliminar fila</button>
-                    <button type="button" data-orden="columnDelete">Eliminar columna</button>
-                </div>
-            {% endif %}
         {% endfor %}
         <div class="acciones">
             {% if eliminar %}<input type="submit" class="borrar" value="Eliminar bloque">

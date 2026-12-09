@@ -3,7 +3,6 @@
 import re
 from uuid import uuid4
 
-from ckeditor.widgets import CKEditorWidget
 from django import forms
 from django.conf import settings
 from django.core.validators import MaxValueValidator
@@ -18,27 +17,19 @@ FORMULA = re.compile(r"<math\b[^>]*>.*?</math>", re.S)
 MARCADOR = re.compile(r"\[\[F([0-9]+)\]\]")
 
 
+class EditorTiptap(forms.Textarea):
+    """El área de texto sigue funcionando si no llega a cargarse el editor local."""
+
+    class Media:
+        css = {"all": ("fisicarm/editor/tiptap.css",)}
+        js = ("fisicarm/editor/tiptap.min.js",)
+
+
 def editor(tipo):
-    """La configuración pertenece a este widget y no altera los artículos de RM."""
-    if not getattr(settings, "FISICARM_CKEDITOR_LOCAL", False):
-        return forms.Textarea(attrs={"rows": 12})
-    widget = CKEditorWidget()
-    barra = [["Bold", "Italic", "Underline", "Subscript", "Superscript"],
-             ["Link", "Unlink"], ["Undo", "Redo"]]
-    if tipo == Tipo.EPIGRAFE:
-        barra.insert(0, ["Format"])
-    else:
-        barra.insert(1, ["NumberedList", "BulletedList"])
-    if tipo == Tipo.TABLA:
-        barra.append(["Table"])
-    widget.config.update({
-        "toolbar": barra, "width": "100%", "height": 170 if tipo == Tipo.EPIGRAFE else 310,
-        "format_tags": "h2;h3;h4", "entities": False, "forcePasteAsPlainText": True,
-        "allowedContent": "p br strong em u sub sup ul ol li h2 h3 h4 table tbody thead tr th td; a[!href]",
-        "removePlugins": "elementspath,forms,flash,iframe,image,showblocks",
-        "resize_enabled": False,
-    })
-    return widget
+    """El navegador edita HTML. Django sigue validando y restaurando el MathML."""
+    if getattr(settings, "FISICARM_TIPTAP_LOCAL", False):
+        return EditorTiptap(attrs={"data-tiptap": tipo, "rows": 12})
+    return forms.Textarea(attrs={"rows": 12})
 
 
 class BloqueForm(forms.Form):
@@ -96,7 +87,7 @@ class BloqueForm(forms.Form):
 
         original = bloque.contenido
         if original == "<p><hr/></p>":
-            # CKEditor transforma un separador aislado en párrafos vacíos.
+            # Un separador no necesita edición de texto.
             return
         # La bibliografía del Word llegó como texto. Cambiamos solo la categoría
         # elegida por el autor, sin deducir referencias a partir de sus enlaces.
@@ -112,13 +103,13 @@ class BloqueForm(forms.Form):
         else:
             if bloque.tipo == Tipo.EPIGRAFE:
                 original = original or "<h2></h2>"
-                ayuda = "Usa el menú de formato para elegir el nivel del epígrafe."
+                ayuda = "Elige H2, H3 o H4 para indicar el nivel del epígrafe."
             elif bloque.tipo == Tipo.TABLA:
                 ayuda = "Crea una tabla por bloque. Pulsa dentro de una celda para modificar filas y columnas."
             elif bloque.tipo == Tipo.BIBLIOGRAFIA:
                 ayuda = "Añade una referencia por párrafo o usa una lista numerada. Enlaza el DOI o la fuente con https://."
 
-            # Word incluye MathML que CKEditor 4 descartaría al abrir el bloque.
+            # El esquema de edición visual no incluye el MathML del Word.
             # Guardamos las fórmulas en el servidor y solo enviamos sus referencias.
             def sustituir(coincidencia):
                 clave = f"[[F{len(self.formulas) + 1}]]"
@@ -149,8 +140,8 @@ class BloqueForm(forms.Form):
         valor = self.cleaned_data["contenido"]
         tipo = self.bloque.tipo
         if tipo == Tipo.TABLA:
-            # Al insertar una tabla, CKEditor deja un párrafo para situar el
-            # cursor fuera de ella. Solo se descarta si está realmente vacío.
+            # Compatibilidad con el párrafo de salida que añadía CKEditor.
+            # Solo se descarta si está realmente vacío.
             valor = re.sub(r"(</table>)\s*<p>(?:\s|&nbsp;|<br\s*/?>)*</p>$", r"\1", valor)
         raiz = validar_fragmento(valor)
         if tipo != Tipo.ECUACION:
@@ -185,6 +176,6 @@ class BloqueForm(forms.Form):
     def clean(self):
         datos = super().clean()
         if "contenido" in self.errors:
-            # No reintroducir HTML rechazado en el iframe del editor.
+            # No reintroducir HTML rechazado en el editor visual.
             self.fields["contenido"].widget = forms.Textarea()
         return datos
