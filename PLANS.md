@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 y las comprobaciones 7.1 a 7.7. La relajación inicial se cuenta aparte. Se ha probado la extracción de la copia local. Falta ensayar la recuperación conjunta de archivos, configuración y base de datos antes de desplegar.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 y las comprobaciones hasta 7.8.2. La relajación inicial se cuenta aparte. Ha elegido Tiptap abierto y autoalojado. Falta probar la edición y ensayar la recuperación conjunta antes de desplegar.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -280,7 +280,10 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
   - [x] 7.8.1 Integrar la rama en la réplica con Python 3.12.16 y Django 5.2.20.
   - [x] 7.8.2 Comprobar la transferencia, la lectura, los permisos, OTP y el laboratorio.
   - [x] El autor revisó ambos ensayos antes del vigesimosegundo commit.
-  - [ ] 7.8.3 Decidir la licencia y ensayar la actualización de CKEditor.
+  - [ ] 7.8.3 Ensayar la transición de CKEditor a Tiptap.
+    - [x] Auditar los usos, comprobar el formato de los contenidos locales y comparar alternativas.
+    - [x] El autor eligió Tiptap autoalojado con extensiones abiertas y sin licencias de pago.
+    - [ ] Probar la edición real en una copia y verificar las aplicaciones históricas antes del despliegue.
 - [ ] 7.9 Ensayar el despliegue y la recuperación en la copia. Requerir una decisión separada antes de la fase 8 de integración y despliegue.
 
 #### Auditoría local 7.1
@@ -370,7 +373,7 @@ Evidencia local sin identificadores en `.local/auditoria-azure-73-20261209.json`
 
 Ante una reversión, impedir escrituras mientras se determina el último estado coherente. Si el esquema es compatible, volver al código, entorno y estáticos anteriores. Si no lo es, conservar el estado actual y ensayar la recuperación de la base y los medios del mismo intervalo en destinos separados. Revisar las escrituras posteriores al punto elegido antes de redirigir tráfico. Exigir comprobación del acceso OTP, recuentos, referencias de imágenes y navegación, y aprobación del responsable. No se ha restaurado ni modificado ningún recurso de Azure.
 
-**Secuencia de actualización. Las subfases 7.8.3 y 7.9 siguen pendientes de autorización**
+**Secuencia de actualización. Quedan pendientes las pruebas de edición de 7.8.3 y la autorización de 7.9**
 
 1. Identificar las diferencias del código desplegado respecto a GitHub y los procesos que usan el entorno, incluidos trabajos programados. Revisar Gunicorn, los dos paquetes que aportan `psycopg2`, las integraciones con Google y los módulos de datos y PDF. No retirar paquetes por su ausencia del entorno local. Comprobar la cobertura de seguridad de [Ubuntu 20.04](https://ubuntu.com/20-04).
 2. Reproducir la web actual en Linux aislado con PostgreSQL 18 temporal, datos sintéticos, almacenamiento separado y servicios externos simulados. Sin secretos, correo real ni acceso a la base activa. Comparar primero las aplicaciones existentes, con los recursos de diseño v1. La referencia local en 3.11.18 y Django 4.2.11 pasó 74 pruebas de Django (67 de Física RM y 7 generales) y 52 de cálculo. Las generales incluyen 17 rutas y seis vistas de artículos. No equivalen a probar todos los flujos de producción.
@@ -510,6 +513,44 @@ Abrir `web/index.html` e `informe.json` dentro de la carpeta `.local/fisica78-�
 **Límites.** La comprobación de OTP usa el cliente de Django. Chrome reproduce las respuestas de esa sesión sin credenciales ni acceso directo al servidor. Medir MathML y mover un control no equivale a revisar científicamente cada expresión ni a probar todos los parámetros. No se han cambiado la licencia, el editor de producción, los servicios externos ni Azure. La recuperación conjunta queda para 7.9.
 
 **Resultado del 9 de diciembre.** Se validaron 16 capítulos, 1.088 bloques, 89 figuras y 34 fichas. Coincidieron 1.138 huellas, la reexportación y las vistas con OTP. No cambiaron las 69 tablas ajenas durante la importación. Nginx sirvió los 80 estáticos y devolvió 404 en las 142 rutas privadas probadas sin autenticar. A cada ancho se midieron 418 elementos MathML y se probaron 35 paneles. Pasaron 17 comprobaciones HTTP generales y 20 de navegador público. En Django pasaron 82 pruebas y se reprodujo la omisión conocida de Pensamiento sin imagen.
+
+#### Auditoría del editor 7.8.3
+
+El 9 de diciembre de 2026 se inspeccionaron los modelos registrados en Django, los formularios de alta de Admin con permisos de superusuario y las migraciones versionadas. Se utilizó `Webb.settings_test` y una copia de SQLite en memoria abierta desde el original en modo de solo lectura. La huella SHA-256 del archivo original no cambió. No se consultaron los artículos de producción.
+
+| Aplicación | Modelos con RichTextField | Campos | Modelos registrados en Admin | Editores en formularios de alta | Migraciones con ckeditor.fields |
+|---|---:|---:|---:|---:|---:|
+| AVANCE | 8 | 15 | 8 | 15 | 1 |
+| MAS | 3 | 18 | 3 | 18 | 3 |
+| RM | 8 | 36 | 7 | 34 | 1 |
+| TC | 8 | 36 | 7 | 34 | 4 |
+| blog | 6 | 40 | 6 | 40 | 20 |
+| cuestionario | 2 | 2 | 2 | 2 | 2 |
+| medicina | 2 | 4 | 2 | 4 | 3 |
+| placa | 5 | 18 | 5 | 18 | 6 |
+| **Total** | **42** | **169** | **40** | **165** | **40** |
+
+El paquete local `django-ckeditor==6.2.0` incorpora CKEditor 4.17.1. El [mantenedor de la integración](https://pypi.org/project/django-ckeditor/) desaconseja su uso. Retirar ahora el paquete rompería las importaciones de modelos y migraciones históricas. Antes de retirarlo hay que probar tanto una instalación limpia como la actualización de una copia existente. Conservar las migraciones aprobadas.
+
+Solo TC, blog y cuestionario aportaron datos históricos en esta SQLite. En 91 registros se encontraron 303 valores HTML no vacíos, 49 etiquetas de imagen, 198 enlaces, tres tablas y 4.723 atributos de estilo. Son apariciones, no archivos únicos. Harán falta muestras representativas de las otras cinco aplicaciones. La [guía de migración](https://ckeditor.com/docs/ckeditor5/latest/updating/ckeditor4/migration-from-ckeditor-4.html) advierte de pérdidas si el nuevo editor no reconoce el formato de entrada.
+
+**Física RM.** El [formulario](FISICARM/forms.py) elige el widget sin requerir un cambio de columna. De 1.088 bloques, 902 utilizan el widget local (814 textos, 56 epígrafes y 32 tablas). Las 50 ecuaciones tienen área MathML propia. Las 89 imágenes, 35 relaciones con experimentos y 12 separadores siguen flujos independientes. Al desactivar la opción local se edita el código en un área de texto. El [JavaScript de tablas](static/fisicarm/js/editor.js) depende de la API de CKEditor 4 y requiere una adaptación específica.
+
+**Pruebas del servidor.** Se construyó un `BloqueForm` por bloque y se pasó el valor inicial a `clean_contenido` cuando existía ese campo. Los 952 resultados coincidieron exactamente con el original. Se restauraron 368 expresiones insertadas en 146 bloques y el validador rechazó eliminar el primer marcador de cada uno. Las 32 tablas originales pasaron. Al envolverlas en `<figure class="table">…</figure>`, formato [documentado por CKEditor 5](https://ckeditor.com/docs/ckeditor5/latest/features/tables/tables.html), las 32 fallaron. El [validador](FISICARM/lectura.py) exige una tabla directa. Se simuló el formato HTML sin cargar el editor nuevo.
+
+**Opciones consultadas el 9 de diciembre de 2026**
+
+| Opción | Coste de licencia y condiciones | Implicación para el proyecto |
+|---|---|---|
+| [CKEditor 5 por CDN](https://ckeditor.com/pricing/) | Plan comercial Free de 0 USD al mes, 1.000 inicializaciones mensuales y 60 USD por bloque adicional de 1.000 según tarifa | Requiere clave, conexión externa y control de consumo. [Cada instancia cuenta](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/usage-based-billing.html). Con ocho editores por formulario, 125 aperturas completas agotarían el cupo si todos se inicializan. |
+| [CKEditor 5 autoalojado GPL 2+](https://ckeditor.com/legal/ckeditor-licensing-options/) | Sin canon para las funciones abiertas si se cumplen las condiciones de la GPL | Permite servir los recursos localmente. No se encontró una licencia de proyecto que permita confirmar la compatibilidad. Verificarla antes de elegir esta opción. |
+| [CKEditor 5 autoalojado comercial](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-key-and-activation.html) | Presupuesto personalizado | Mantiene los recursos en el servidor propio. Confirmar las condiciones de activación y las comunicaciones externas de la oferta. |
+| [CKEditor 4 LTS](https://ckeditor.com/docs/ckeditor4/latest/support/licensing/extended-support-model.html) | Presupuesto comercial, soporte extendido hasta diciembre de 2029 | Puente temporal para los formularios históricos. La instalación actual no incluye ese soporte. |
+| [Tiptap de código abierto](https://tiptap.dev/docs/editor/getting-started/overview) | Núcleo MIT sin canon, extensiones avanzadas aparte | Alternativa autoalojada si se descartan el CDN y el coste comercial. Exige integrar la barra y comprobar su conversión de HTML. |
+
+**Decisión del autor.** Comenzar con [Tiptap abierto](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md) autoalojado en Física RM. Conservar código privado, posibilidad de monetización y avisos de licencia. Mantener intactas las entradas de las ocho aplicaciones históricas. Una futura conversión se revisará artículo a artículo, con respaldo y vista previa antes de confirmar.
+
+Antes de desplegar, abrir, editar, guardar y reabrir en navegador tablas, listas, epígrafes, referencias y fórmulas. Adaptar únicamente las estructuras reconocidas de tablas, preservar los marcadores y mantener la validación del servidor. Comparar enlaces, estilos, imágenes y contenido con el original. Probar OTP y permisos, la vuelta al formulario anterior, las migraciones y la lectura pública.
 
 ## Comandos de referencia para desarrollo local
 

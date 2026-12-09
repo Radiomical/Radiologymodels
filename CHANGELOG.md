@@ -2,6 +2,12 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Auditoría de CKEditor 7.8.3 y elección de Tiptap
+
+- Se verificó el vigesimosegundo commit `951c959` en la rama remota `FISICA_RM`. La [auditoría del editor](PLANS.md#auditoría-del-editor-783) identifica 169 campos en ocho aplicaciones, 40 migraciones dependientes del paquete y 902 bloques que usan el widget local en Física RM.
+- El validador conservó los 952 contenidos de formulario en memoria. Rechazó la pérdida simulada de un marcador en cada uno de los 146 bloques con fórmulas insertadas y el envoltorio de CKEditor 5 simulado en las 32 tablas.
+- El autor eligió Tiptap abierto y autoalojado para comenzar en Física RM. Se conservarán las entradas antiguas y se estudiará su conversión individual más adelante.
+
 ## 2026-12-09 · Integración 7.8.1 y comprobaciones 7.8.2 aprobadas
 
 - Se verificó el vigesimoprimer commit `280b0ef` en la rama remota `FISICA_RM`. El [ensayo integrado](PLANS.md#integración-y-verificación-de-física-rm-781-y-782) incorpora la rama a Python 3.12.16, Django 5.2.20 y PostgreSQL 18.6 con `--fisica`. La base editorial se copia en memoria y los medios de destino quedan fuera de Nginx.
