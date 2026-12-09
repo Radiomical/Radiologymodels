@@ -18,9 +18,36 @@ def salida(*orden):
     return sp.check_output(orden, timeout=30, stderr=sp.DEVNULL, stdin=sp.DEVNULL).decode(errors="replace")
 
 
-def accesos(lineas, inicio):
+def clasificar(ruta, panel):
+    """Devolver solo categorías o nombres del código, nunca valores de la petición."""
+    from urllib.parse import unquote
+    ruta = unquote(ruta.split("?", 1)[0])
+    if ruta.lower().startswith(panel.lower()):
+        resto = ruta[len(panel):].lower().split("/")
+        modelo = resto[1] if len(resto) > 1 and resto[0] == "fisicarm" else ""
+        accion = next((x for x in ("change", "delete", "add", "login", "history") if x in resto), "otra")
+        return "panel/" + (modelo if modelo in ("capitulo", "bloquecontenido", "experimento") else "otro") + "/" + accion
+    for prefijo in ("/fisica-rm/figuras/", "/fisica-rm/capitulos/", "/fisica-rm/laboratorio/",
+                    "/fisica-rm/", "/static/", "/img/", "/indice/"):
+        if ruta.startswith(prefijo):
+            return prefijo
+    if ruta == "/":
+        return "portada"
+    # Resolver no ejecuta la vista. No imprimir los argumentos capturados ni la URL.
+    from django.urls import Resolver404, resolve
+    try:
+        vista = resolve(ruta).func
+    except Resolver404:
+        return "sin vista Django"
+    except Exception:
+        return "no resuelta"
+    return vista.__module__ + "." + getattr(vista, "__name__", "vista")
+
+
+def accesos(lineas, inicio, panel=None):
     """Solo agrupar por familia HTTP y versión de sección. Ignorar direcciones y parámetros."""
     cuenta = Counter()
+    errores = []
     for linea in lineas:
         fecha = re.search(r"\[([^]]+)\]", linea)
         if not fecha:
@@ -38,7 +65,12 @@ def accesos(lineas, inicio):
             cuenta["rm"] += 1
         if m[2].startswith(("4", "5")):
             cuenta[m[2]] += 1
-    return dict(cuenta)
+        if panel and m[2].startswith("5") and len(errores) < 10:
+            partes = m[1].split()
+            metodo = partes[0] if partes and partes[0] in ("GET", "POST", "HEAD") else "otro"
+            grupo = clasificar(partes[1], panel) if len(partes) >= 2 else "desconocido"
+            errores.append([fecha[1], m[2], metodo, grupo])
+    return dict(cuenta, detalle_5xx=errores) if errores else dict(cuenta)
 
 
 def sistema():
@@ -66,7 +98,13 @@ def sistema():
             informe[servicio + "_alertas"] = None
     try:
         log = salida("sudo", "-n", "tail", "-n", "20000", "/var/log/nginx/access.log")
-        informe["accesos"] = accesos(log.splitlines(), INICIO)
+        # La ruta real del panel solo se usa dentro de la VM para clasificar la petición.
+        try:
+            panel = ruta_panel()
+        except Exception:
+            panel = None
+            informe["clasificacion_panel"] = "incompleta"
+        informe["accesos"] = accesos(log.splitlines(), INICIO, panel)
         log = salida("sudo", "-n", "tail", "-n", "5000", "/var/log/nginx/error.log")
         informe["nginx_errores"] = sum(l[:19] >= INICIO.strftime("%Y/%m/%d %H:%M:%S")
                                         and re.search(r"\[(error|crit|alert|emerg)\]", l) is not None
@@ -103,12 +141,19 @@ def correo(s):
         return type(error).__name__
 
 
-def sitio():
+def ruta_panel():
+    """Preparar Django en lectura antes de resolver la URL privada o consultar el contenido."""
     sys.path.insert(0, "/opt/radiologymodels")
     os.environ["DJANGO_SETTINGS_MODULE"] = "operacion_rm"
     os.environ["PGOPTIONS"] = "-c default_transaction_read_only=on -c statement_timeout=8000"
     import django
     django.setup()
+    from django.urls import reverse
+    return reverse("admin:index")
+
+
+def sitio():
+    ruta_panel()
     from django.conf import settings
     from django.db import connection
     from django.db.migrations.executor import MigrationExecutor
@@ -122,7 +167,7 @@ def sitio():
     motor = MigrationExecutor(connection)
     figuras = [b.imagen for b in BloqueContenido.objects.exclude(imagen="").only("imagen") if b.imagen]
     informe = dict(pendientes=len(motor.migration_plan(motor.loader.graph.leaf_nodes())),
-                   capitulos=Capitulo.objects.count(), visibles=Capitulo.objects.exclude(estado="borrador").count(),
+                   capitulos=Capitulo.objects.count(), visibles=Capitulo.objects.publicados().count(),
                    bloques=BloqueContenido.objects.count(), figuras=len(figuras),
                    figuras_ausentes=sum(not f.storage.exists(f.name) for f in figuras),
                    fichas=Experimento.objects.count(), publicadas=Experimento.objects.filter(publicado=True).count(),

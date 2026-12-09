@@ -813,8 +813,12 @@ Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La a
   - [x] **8.9.2** Medir memoria, carga, espacio, reinicios y estado de los servicios. Revisar registros, configuración de OTP y TLS de correo.
   - [x] **8.9.3** Verificar la copia posterior al cambio y la restauración de borradores y figuras en Docker.
   - [x] **8.9.4** Identificar y desactivar las dos tareas antiguas sin destino. Verificar el crontab restante y revisar las dependencias de la VM.
-  - [ ] **8.9.5** Comprobar la renovación de la hoja de estilos compartida en caché.
+  - [ ] **8.9.5** Comprobar la renovación de la hoja compartida. Pendiente de caducidad natural por decisión del propietario.
 - [ ] **8.10** Retirar el entorno antiguo solo tras confirmar estabilidad y recuperación alternativa.
+  - [x] **8.10.1** Comprobar el funcionamiento público y los registros tras la publicación. Revisión puntual, con una incidencia registrada.
+  - [ ] **8.10.2** Independizar los medios compartidos del proyecto anterior.
+  - [ ] **8.10.3** Adaptar y probar la recuperación con el contenido publicado y sin depender del entorno histórico.
+  - [ ] **8.10.4** Retirar gradualmente el servicio y el entorno antiguos tras revisar la estabilidad y el retorno.
 
 #### Preparación del intérprete · 8.5
 
@@ -952,6 +956,26 @@ La segunda lectura a las 20:10:47 de Madrid clasificó 213 respuestas desde la a
 A las 20:08 se inició una copia nueva con la web abierta. A las 20:10 se comprobó su restauración local sin red. Se verificaron 74 tablas, 133 migraciones, 11 aplicaciones, diez rutas y 1.233 referencias a medios sin ausencias. El contenido privado conservó 16 capítulos, 1.088 bloques, 89 figuras y 34 fichas. [Procedimiento y límites](scripts/RECUPERACION.md#observación-y-recuperación-tras-la-activación--89).
 
 La dirección habitual de la hoja de estilos compartida devolvió en Cloudflare una copia idéntica a la versión previa. La consulta con parámetro único coincidió con el nuevo paquete. Afecta al resaltado del menú y márgenes adaptables. No se purgó la caché. Para próximos cambios se propone versionar las URL de los recursos que cambien. Antes de retirar la instalación anterior, comprobar el ciclo de las 02:00 UTC y las dependencias de las dos tareas.
+
+#### Comprobación tras publicar · 8.9.5 y 8.10.1
+
+El commit 43 `3675c9e` quedó publicado en FISICA_RM. El 9 de diciembre, la URL habitual de `radiologymodels-v1.css` devolvió 10.768 bytes desde la caché. Con una clave nueva se recibieron los 11.611 bytes esperados y coincidió el SHA-256 del manifiesto. El propietario prefiere esperar. No se purgó Cloudflare. El valor observado de `max-age=14400` no permite fijar la hora de renovación de todos los nodos.
+
+Desde la raíz del proyecto en PowerShell, repetir el [control externo](scripts/comprobar_publicacion.py) cuando caduque la caché. Cerrar 8.9.5 cuando las dos respuestas coincidan con el manifiesto. Quitar `--solo-css` para repetir todo el recorrido de la publicación inicial. El script devuelve un estado de error mientras haya discrepancias.
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/comprobar_publicacion.py .local/candidato875-6f09ee4/manifiesto.json --solo-css
+```
+
+La portada, el índice, la biblioteca y el laboratorio enlazaban la hoja compartida. Se verificaron 15 páginas de capítulo, 34 de experimento, 88 figuras con respuesta de imagen y 37 CSS y JavaScript de Física RM enlazados directamente, idénticos al paquete. Esta comprobación HTTP no ejecuta los controles interactivos ni evalúa la exactitud científica.
+
+En la [auditoría de la VM](scripts/produccion/auditar_89.py) de las 20:42:47 de Madrid había 15 capítulos visibles de 15, 1.085 bloques, 88 figuras sin ausencias y 34 fichas publicadas. El autor retiró el capítulo de prueba. Sus tres bloques y una figura en SQLite explican la diferencia con la copia de borradores. Mantener la copia anterior. La verificación de recuperación de 8.10.3 debe contemplar estas diferencias y las 1.138 huellas de transferencia que siguen registradas.
+
+Nginx, Gunicorn nuevo y cron activos, sin reinicios automáticos ni alertas en la muestra. Gunicorn nuevo usaba 119 MiB. Quedaban 1.995 MiB de RAM y 42.190 MiB de disco. Cero migraciones pendientes y cero tareas web de las 02:00 UTC. Se confirmaron uso de OTP y TLS de correo. El servicio anterior continúa activo para el retorno.
+
+Desde la activación hasta las 20:43:37 se clasificaron 1.046 respuestas, incluidas las comprobaciones propias. Hubo 931 de tipo 2xx, 88 de tipo 3xx, 26 de tipo 4xx y un 500 en una petición GET a las 20:26:59. La ruta corresponde a [la vista de placa de abdomen](placa/views.py#L33). Con SQLite en memoria, consultar un identificador inexistente reproduce un 500 por `caso_placa_abdomen.DoesNotExist`. Falta confirmar la causa real. La última lectura registró también un error en el archivo de Nginx que no figuraba en la lectura de las 20:42:47, sin relación demostrada con aquel 500.
+
+**Pendiente antes de retirar el entorno anterior.** Revisar por separado el error de Nginx y la petición de placa. Se propone devolver 404 para casos inexistentes y comprobar los casos válidos, previa autorización. No se modificó esa aplicación.
 
 #### Organización y tareas obsoletas · 8.9.4
 

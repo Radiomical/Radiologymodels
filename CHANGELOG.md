@@ -2,6 +2,12 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Caché y estabilidad tras publicar Física RM · 8.9.5 y 8.10.1
+
+- Publicado el commit 43 `3675c9e` en FISICA_RM. Añadido el [control público](scripts/comprobar_publicacion.py) con comparación SHA-256. La hoja compartida sigue pendiente de caducidad natural. Sin purgas ni cambios de producción.
+- Verificadas 15 páginas de capítulo, 34 de experimento, 88 figuras y 37 recursos propios. La VM confirmó los recuentos editoriales y cero migraciones pendientes. Pasaron 38 pruebas de Django y [tres pruebas del control](scripts/probar_publicacion.py).
+- Ampliada la [auditoría](scripts/produccion/auditar_89.py) para contar capítulos según la fecha efectiva y clasificar hasta diez errores 5xx sin registrar URL ni parámetros. El único 500 observado corresponde a placa de abdomen. Quedan por aclarar su causa y un error de Nginx. Se conserva el entorno anterior.
+
 ## 2026-12-09 · Revisión de cron y organización de la VM
 
 - Publicado el commit 42 `65a5230` en FISICA_RM. Desactivadas dos órdenes de las 02:00 UTC que apuntaban a scripts ausentes. Se verificaron la conservación del resto del crontab y el estado activo de cron.
