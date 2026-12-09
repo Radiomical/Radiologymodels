@@ -1012,6 +1012,12 @@ Azure mostró un disco de sistema de 64 GB sin instantánea asociada y ningún a
 
 El paquete local contiene 1.569 archivos, sin contenidos de la VM. Se verificaron los bytes y la huella, y Django 5.2 pasó `check` con ajustes de ensayo en un contenedor sin red. Las nueve pruebas Linux de la conmutación simulan Nginx, systemd y HTTPS. El commit 31 agrupa las herramientas de 8.1–8.4 y sus pruebas. Los archivos privados permanecen fuera del repositorio. La puesta en marcha en Azure sigue pendiente.
 
+## Cierre documental del 9 de diciembre de 2026
+
+- [x] Integrar en main el trabajo hasta el commit 45 `9d6539d` y comprobar la coincidencia con FISICA_RM en GitHub.
+- [x] Entregar fuera del repositorio el informe Word y el registro Markdown de la revisión integrada. Separar la copia del Escritorio, la instalación histórica de la VM y los medios activos.
+- [ ] Propuesta pendiente de autorización. Antes de eliminar la instalación histórica, medir su espacio sin seguir enlaces, revisar archivos exclusivos, adaptar los inventarios y la extracción de copias, y ensayar la recuperación del estado publicado sin depender de la carpeta antigua. Mantener el mecanismo de retorno hasta disponer de una alternativa verificada.
+
 ## Comandos de referencia para desarrollo local
 
 Ejecutar desde `webpage` en PowerShell. La configuración de prueba utiliza SQLite en memoria.

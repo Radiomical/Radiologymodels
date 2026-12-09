@@ -2,6 +2,11 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Integración en main y documentación técnica
+
+- Publicado el commit 45 `9d6539d` e integrada FISICA_RM en main por avance directo. Ambas ramas conservan el mismo historial de 45 commits desde `c269782`.
+- Preparados fuera del repositorio el informe técnico editable y el registro Markdown con los 310 archivos afectados, 15 capítulos y 34 experimentos. Se documentan las dependencias de las copias y el retorno que impiden recomendar el borrado inmediato de la instalación anterior.
+
 ## 2026-12-09 · Continuidad de la web y organización de Media · 8.10
 
 - Publicado el commit 44 `11571e0` en FISICA_RM. El [diagnóstico de Nginx](scripts/produccion/revisar_810.py) identificó un fallo aislado de negociación TLS. Se dejó sin cambios la incidencia conocida de placa.
