@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Preparación privada y copias 8.7.5
+
+- Publicado el commit 38 `6f09ee4` en FISICA_RM. El nuevo paquete combina los 1.572 archivos probados con diez incorporaciones. Se conserva la instalación anterior.
+- Probadas dos instalaciones en Docker, el rechazo de cambios, los permisos por HTTPS y nueve casos de conmutación. Validada la candidata en la VM con 1.442 estáticos, OTP y edición en SQLite temporal. Nginx y Gunicorn originales conservaron sus procesos.
+- Renovadas y cotejadas las copias de 4.190 archivos web y 32 de configuración. Restauración aislada de PostgreSQL con 69 tablas, 105 migraciones y 93 tipos de contenido. Las copias se realizaron con la web abierta.
+- [Procedimiento de mantenimiento](scripts/RECUPERACION.md#preparación-de-la-ventana--875). Quedan pendientes la herencia de permisos de Media, las comprobaciones con los servicios instalados y la autorización de 8.8. No se ha migrado la base real ni abierto el tráfico a la candidata.
+
 ## 2026-12-09 · Compatibilidad de altas y permisos 8.7.4.1–8.7.4.2
 
 - Publicado el commit 36 `1d4ebfa` y corregida la activación de la prueba de retorno en `f1ec1a3`. main continúa en `1d00865`.

@@ -783,15 +783,22 @@ Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La a
   - [x] **8.5.3** Revisar y fijar las dependencias, probar el lote en Docker e instalarlo en el entorno paralelo. El propietario confirmó las 48 versiones y la continuidad de los procesos principales.
   - [x] **8.5.4** Ajustes y paquete comprobados en Docker. El propietario confirmó que la VM validó la unidad de Gunicorn sin instalarla y que los procesos originales siguieron sin cambios.
 - [x] **8.6** Instalar en paralelo y probar en privado las dos versiones, conmutación y recuperación.
-- [ ] **8.7** Acordar ventana de mantenimiento, renovar copias y validar migraciones, compatibilidad de retorno y transferencia de Física RM.
+- [x] **8.7** Acordar ventana de mantenimiento, renovar copias y validar migraciones, compatibilidad de retorno y transferencia de Física RM.
   - [x] **8.7.1** Restaurar la copia real cifrada en PostgreSQL local aislado.
   - [x] **8.7.2** Ensayar las migraciones y comprobar registros históricos, aplicaciones y referencias de medios.
   - [x] **8.7.3** Verificar transferencia privada, repetición y reexportación de Física RM.
   - [x] **8.7.4** Ensayo de retorno y preparación de Nginx completados. El paquete inicial fallaba al crear entradas antiguas. Véase la corrección de 8.7.4.1.
     - [x] **8.7.4.1** Altas compatibles en las 40 tablas con las migraciones adicionales ensayadas en local.
     - [x] **8.7.4.2** Escrituras de Dash comprobadas y permisos de Gunicorn y Nginx preparados y probados en Docker.
-  - [ ] **8.7.5** Acordar la ventana de mantenimiento y renovar copias.
+  - [x] **8.7.5** Preparación inmediata y renovación de copias el 9 de diciembre, sin cambiar el tráfico.
+    - [x] **8.7.5.1** Reconstruir el paquete de 1.582 archivos con las ocho migraciones de compatibilidad.
+    - [x] **8.7.5.2** Verificar la candidata privada en la VM, los 1.442 estáticos, las plantillas y los permisos actuales.
+    - [x] **8.7.5.3** Documentar la activación en lectura, el retorno y las condiciones para reabrir la edición.
+    - [x] **8.7.5.4** Iniciar la preparación a petición del propietario y renovar las tres copias. La web siguió abierta.
 - [ ] **8.8** Activar la nueva web únicamente con autorización y comprobaciones favorables.
+  - [ ] Confirmar vigencia de la ventana y de las copias con escrituras cerradas. Renovarlas si hay dudas. Confirmar por separado las operaciones sobre producción.
+  - [ ] Comprobar herencia de grupo en Media, los permisos de archivos nuevos, estáticos públicos, unidad efectiva, socket nuevo y certificados reales.
+  - [ ] Validar el perfil autorizado de escritura y la reapertura de edición, correo y tareas tras comprobar el sitio en lectura.
 - [ ] **8.9** Monitorizar errores, accesos, tareas, recursos y contenido.
 - [ ] **8.10** Retirar el entorno antiguo solo tras confirmar estabilidad y recuperación alternativa.
 
@@ -899,6 +906,12 @@ El commit 36 `1d4ebfa` y la corrección independiente `f1ec1a3` se verificaron e
 - El [perfil de almacenamiento](Webb/settings_archivos.py), el [complemento de Gunicorn](scripts/produccion/archivos.conf.in) y el [generador](scripts/produccion/sitios.py) separan los permisos públicos y privados. Los perfiles de Nginx permanecen separados.
 - [Ensayo de permisos](scripts/produccion/probar_permisos.py). Con dos identidades Linux en Docker se cotejaron 1.442 estáticos y se verificaron los modos, el socket, la lectura HTTPS del formulario y del archivo público y la protección de los privados. El ensayo usó permisos Linux y comprobó las rutas del complemento. No ejecutó systemd.
 - Antes de la activación falta empaquetar y verificar los archivos nuevos, comprobar el grupo de Media y los permisos efectivos de la VM, validar systemd y Nginx y decidir expresamente la apertura de escrituras. La configuración de PostgreSQL sigue en lectura. No se modificaron Azure, la VM, la base real ni el tráfico. La ventana y la renovación de copias pertenecen a 8.7.5.
+
+#### Preparación privada y copias · 8.7.5
+
+El 9 de diciembre de 2026 se inició la preparación inmediata. Las copias abarcan de 19:28:51 a 19:30:30 de Madrid. Los 90 minutos propuestos son un margen de planificación. La activación pública sigue pendiente de autorización. [Procedimiento y criterios de retorno](scripts/RECUPERACION.md#preparación-de-la-ventana--875).
+
+En la VM se validaron el paquete del commit 38, SQLite temporal, OTP, edición, 34 simuladores, unidad base y combinada y tres perfiles de Nginx con TLS temporal. Los procesos originales se mantuvieron. www-data puede leer los 1.361 medios, sin incidencias ni permisos de modificación, accede al socket antiguo y no lee los directorios privados comprobados. Media aún no cumple simultáneamente grupo www-data y setgid. Comprobar la herencia en subdirectorios existentes antes de admitir nuevas subidas. No se modificaron permisos ni servicios de producción.
 
 #### Protección local de la configuración · 8.1 y 8.2
 

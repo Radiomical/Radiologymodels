@@ -246,6 +246,46 @@ docker run --rm --network none --read-only --user 0:0 --tmpfs /tmp:rw,mode=1777 
 
 El ensayo crea únicamente en almacenamiento temporal sus usuarios de proceso, archivos y certificados ficticios. El directorio de trabajo se monta en partes de solo lectura. Se compara cada estático con la copia compartida, se comprueba la denegación de acceso a recursos privados y se llega por HTTPS al formulario de acceso de Django. En la VM quedan pendientes la validación del complemento con la unidad efectiva, nginx -t y las pruebas con las rutas y el certificado reales.
 
+## Preparación de la ventana · 8.7.5
+
+### Paquete y comprobación privada
+
+Desde PowerShell en `webpage`, asignar a `$usuario` el usuario Linux y a `$vm` el destino SSH conocido en formato usuario@servidor. Mantener el ZIP revisado de 8.5.4 y la carpeta de 8.6. Ejecutar solo la orden que corresponda.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m scripts.preparar_mantenimiento --local $usuario
+.\.venv\Scripts\python.exe -B -m scripts.preparar_mantenimiento --preparar $vm
+```
+
+El paquete de `.local/candidato875-6f09ee4` conserva los 1.572 archivos del ensayo y añade ocho migraciones, su función común y el perfil de archivos del commit 38. SHA-256 de `codigo.zip` para esa revisión y ese paquete de partida, `db17282af1b36bde8100663104efc067a105725f034cd8722cdeae1e2b4bdf11`. Las plantillas se adaptan al usuario y tienen huellas individuales en `manifiesto.json`. Mantener todo el lote fuera de Git.
+
+La preparación usa el entorno paralelo. Coteja la base de 8.6, ensaya las migraciones, OTP y Tiptap en SQLite temporal, compara los 1.442 estáticos y deja dos árboles privados bajo `~/webpage_nueva`, `codigo-6f09ee4` y `preparacion/6f09ee4`. Si encuentra diferencias, conservarlas y revisarlas. La prueba de Nginx usa TLS y sockets temporales. La comprobación de systemd analiza la unidad sola y combinada con el complemento. Ninguna instala servicios. El sondeo como www-data solo lee permisos y recuentos.
+
+Para repetir la prueba de instalación en Docker, asignar a `$base` la ruta absoluta de la carpeta que contiene el ZIP de 8.5.4.
+
+```powershell
+docker run --rm --network none --read-only --tmpfs /tmp:rw,mode=1777,size=1g -v "${base}:/base:ro" -v "${PWD}/.local/candidato875-6f09ee4:/lote:ro" -v "${PWD}/scripts/produccion:/pruebas:ro" --entrypoint python radiologymodels-ensayo:retorno874 -B /pruebas/probar_mantenimiento.py
+```
+
+### Renovar las copias
+
+Asignar a `$zip` la ruta del ZIP anterior de la web. Usar una consola interactiva y guardar la frase en el gestor de contraseñas.
+
+```powershell
+& 'C:\Program Files\Microsoft SDKs\Azure\CLI2\python.exe' -I -B .\scripts\renovar_copias.py $vm $zip
+```
+
+La carpeta nueva `../Mantenimiento-VM-AAAAMMDD-HHMMSS` debe contener `resumen.json` y tres subcarpetas, cada una con su informe y SHA-256. La configuración y PostgreSQL se cifran y se verifica la restauración local de la base. El ZIP de la web queda sin cifrar. Restringir el acceso al equipo y al disco. Solo se reutiliza el ZIP si el inventario SHA-256 completo coincide con la VM y se verifica de nuevo la copia. Las lecturas son sucesivas. Si faltan informes o hubo escrituras, repetir con la edición cerrada.
+
+### Secuencia de decisión para 8.8
+
+1. **Antes de tocar el sitio.** Obtener autorización de activación, comprobar tiempo disponible para volver, registrar la hora UTC, la configuración y el destino del enlace original. Comprobar el acceso SSH, el certificado y las respuestas actuales. Si falta tiempo, conservar la web original y renovar la ventana.
+2. **Cerrar escrituras.** Coordinar a los editores, revisar las dos tareas programadas y pausar las que escriban. Drenar operaciones en curso. Aplicar las restricciones de transición y verificar que no hay escrituras por otras vías. El filtro HTTP por sí solo no garantiza el bloqueo. Renovar las copias bajo esa protección si no se puede acreditar que siguen vigentes. Contrastar las tres huellas y el informe de restauración.
+3. **Preparar permisos y servicios.** Seguir la tabla de 8.7.4.2. Revisar grupo y herencia de Media, conservar los permisos previos y comprobar acceso a imágenes existentes y nuevas. Evitar cambios recursivos indiscriminados. Publicar solo los estáticos cotejados. Instalar los controles revisados como root según el contrato inferior. Verificar la unidad efectiva, el socket, la lectura por www-data y el aislamiento de borradores. Probar Nginx con las rutas y certificados reales antes de recargar.
+4. **Datos.** Contrastar el plan con las 28 migraciones ensayadas, incluida la excepción histórica de Dash. Cualquier diferencia obliga a parar. La ejecución en producción requiere un paso autorizado por separado y un contexto de escritura controlado. Mantener los trabajadores de la web en lectura. Verificar las 40 columnas, los registros históricos y las referencias. Simular la transferencia antes de importar como borradores y cotejar después los 16 capítulos, 89 figuras y 34 fichas. Si falla una migración, revisar el estado real antes de reintentar.
+5. **Cambio en lectura.** Verificar primero la anterior y probar la nueva por su socket. Solo entonces seguir las órdenes de conmutación de abajo. Comprobar portada, buscador, artículos, imágenes, laboratorio, cabeceras, huellas y registros. Los borradores deben seguir ocultos. Ante errores de lectura, 5xx o recursos de otra versión, volver a la anterior manteniendo la edición cerrada. Si hay exposición de información privada, aislar primero el acceso. Si el retorno falla, mantener el sitio en mantenimiento y preservar los datos.
+6. **Reapertura independiente.** Los dos perfiles Django incluyen `default_transaction_read_only=on`. El complemento de archivos por sí solo no permite guardar en PostgreSQL. Antes de abrir, preparar y ensayar un perfil de escritura autorizado, revisar correo y tareas, comprobar OTP, altas, imágenes y respaldos y verificar el sitio de operación. Reanudar una sola instancia de cada tarea. Si hubo escrituras nuevas, conservarlas y reconciliarlas antes de cualquier restauración. Evitar editar contenido Tiptap con el editor antiguo.
+
 ## Requisitos para habilitar la conmutación en 8.5–8.8
 
 - Conservar la instalación original y su entorno en la ruta actual. Instalar la candidata en un directorio independiente. Cada versión debe disponer de su propio Gunicorn, socket y árbol de estáticos. Mantener una sola instancia de cada tarea programada. Confirmar las rutas reales en la VM.

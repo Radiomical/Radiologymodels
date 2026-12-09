@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 # Python 3.8 de la VM recibe este programa por stdin. El ZIP sale por stdout
 # directamente hacia Windows, sin crear ficheros ni ejecutar Django en la VM.
-REMOTO = r'''
+INVENTARIO = r'''
 import hashlib, json, os, stat, sys, zipfile
 from pathlib import Path
 
@@ -51,7 +51,9 @@ if not all(any(n.startswith(c + "/") for n in antes) for c in ("Media", "static"
     raise RuntimeError("No hay archivos en Media o static.")
 print("Origen:", len(antes), "archivos,", sum(x[1] for x in antes.values()) // 2**20, "MiB", file=sys.stderr)
 huellas = {}
-with zipfile.ZipFile(sys.stdout.buffer, "w", allowZip64=True) as z:
+'''
+
+REMOTO = INVENTARIO + r'''with zipfile.ZipFile(sys.stdout.buffer, "w", allowZip64=True) as z:
     for nombre in antes:
         h = hashlib.sha256()
         ruta = base / nombre
