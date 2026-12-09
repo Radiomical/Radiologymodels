@@ -1,0 +1,5 @@
+# Solo el proyecto aleatorio de 7.9 habilita los controles internos.
+services:
+  web:
+    environment:
+      ENSAYO_79: "1"

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; script-src 'unsafe-inline'">
+<title>Ensayo de recuperación · RadiologyModels</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f9;color:#183346;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1220px;margin:auto;padding:28px 4%}header{border-top:5px solid #08786d;padding-top:16px}
+small{font-weight:650;letter-spacing:.07em;color:#006b62}h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:.35em 0;line-height:1.15}
+h2{font-size:1.25rem;margin:1.3em 0 .4em}p{max-width:85ch}section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+article{background:white;border:1px solid #d5e0e6;border-radius:8px;overflow:hidden;padding:15px}
+article h2{margin:0;color:#006b62}article p{margin:.5em 0}a{color:#145884}img{width:100%;display:block}
+figure{margin:1em 0 0;max-height:490px;overflow:auto;border:1px solid #e4ebef}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}select{font:inherit;padding:5px}
+footer{padding-top:12px}code{overflow-wrap:anywhere}details{margin-top:20px}
+@media(max-width:820px){section{grid-template-columns:1fr}}
+</style>
+<main>
+<header><small>RADIOLOGYMODELS · ENSAYO LOCAL 7.9</small>
+<h1>Recuperación verificada</h1>
+<p>Se restauró la versión anterior en una base y un volumen nuevos tras alterar un artículo y su imagen en la réplica actualizada. Coincidieron los datos de las {{ anterior.inventario.tablas }} tablas, las secuencias, los archivos, las {{ anterior.rutas|length }} respuestas HTTP comprobadas y las {{ anterior.capturas|length }} capturas de referencia.</p></header>
+<h2>Comparar las tres versiones</h2>
+<nav><label>Página <select id="pagina"><option value="inicio">Inicio</option><option value="indice">Índice</option><option value="buscadorrx">Buscador</option><option value="contacto">Contacto</option><option value="tirads">TI-RADS</option><option value="orads">O-RADS</option><option value="portal">Portal</option><option value="pensamiento">Pensamiento</option></select></label>
+<label>Pantalla <select id="ancho"><option value="1440">Escritorio</option><option value="390">Móvil</option></select></label></nav>
+<section>{% for nombre, datos in etapas %}
+<article><h2>{{ nombre|capfirst }}</h2>
+<p>Python {{ datos.python }} · Django {{ datos.django }}<br>{{ datos.inventario.static }} estáticos · {{ datos.inventario.Media }} medios públicos<br>{{ datos.pruebas.total }} pruebas · {{ datos.pruebas.omitidas|length }} omitida</p>
+<a href="{{ nombre }}/index.html">Ver todas las capturas</a>
+<figure><a href="{{ nombre }}/inicio-1440.png"><img data-etapa="{{ nombre }}" src="{{ nombre }}/inicio-1440.png" alt="Captura de la versión {{ nombre }}"></a></figure></article>
+{% endfor %}</section>
+<h2>Física de RM en la versión actualizada</h2>
+<p>{{ actualizada.fisica.capitulos }} capítulos en borrador, {{ actualizada.fisica.bloques }} bloques, {{ actualizada.fisica.imagenes }} figuras y {{ actualizada.fisica.modulos }} módulos. Se comprobó que las {{ actualizada.fisica.rutas_privadas }} rutas privadas devolvieran 404 sin autenticar. <a href="actualizada/fisica-1440.png">Ver la portada de Física RM</a>.</p>
+<footer><strong>Alcance del ensayo</strong>
+<p>La referencia usa datos sintéticos y diseño v1. La recuperación vuelve al momento anterior a la actualización. Los borradores importados después de ese momento permanecen en el origen local. Se mantiene la omisión conocida de Pensamiento sin imagen. No se ha probado la restauración de Azure.</p>
+<details><summary>Revisiones y evidencia</summary><p>Referencia <code>{{ referencia }}</code><br>Candidata <code>{{ candidata }}</code></p><a href="informe.json">Consultar huellas y resultados</a></details></footer></main>
+<script>
+function actualizar(){
+  for(const img of document.querySelectorAll('img')){
+    const ruta=img.dataset.etapa+'/'+document.querySelector('#pagina').value+'-'+document.querySelector('#ancho').value+'.png';
+    img.src=ruta;img.parentElement.href=ruta;img.closest('figure').scrollTop=0;
+  }
+}
+document.querySelectorAll('select').forEach(n=>n.addEventListener('change',actualizar));
+</script>
+</html>

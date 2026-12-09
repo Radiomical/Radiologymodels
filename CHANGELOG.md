@@ -2,7 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
-## 2026-12-09 · Extensión de Tiptap y retirada de CKEditor en réplica pendientes de revisión
+## 2026-12-09 · Ensayo conjunto 7.9 pendiente de revisión
+
+- Se publicó y verificó el commit 29 `2c3ef98` en `FISICA_RM`. El [ensayo 7.9](PLANS.md#ensayo-conjunto-de-despliegue-y-recuperación-79) queda para el commit 30.
+- Se actualizó una reproducción de la web histórica a Python 3.12.16 y Django 5.2.20 en una base restaurada, sin CKEditor 4. Se validaron la transferencia de 16 capítulos y 89 figuras y el acceso privado. Pasaron 98 pruebas y se omitió el caso conocido de Pensamiento sin imagen.
+- Tras alterar un artículo sintético y su imagen se restauró la versión anterior en una tercera réplica. Coincidieron 69 tablas, 376 filas, secuencias, 2.609 estáticos, dos medios, 16 rutas y 18 capturas. Se añadió un informe interactivo local. No se tocó producción ni se inició la fase 8.
+
+## 2026-12-09 · Extensión de Tiptap y retirada de CKEditor en réplica aprobadas
 
 - Publicado y verificado el commit 28 `d64b137` en `FISICA_RM`. El [bloque hasta 7.8.3.6](PLANS.md#extensión-local-y-ensayo-sin-ckeditor-783551-a-7836) se deja para el commit 29.
 - Se activaron en local 40 formularios de ocho aplicaciones con 165 editores. Ocho migraciones añaden el origen a 39 modelos. Se verificaron la copia SQLite y los valores anteriores de 72 tablas. Las 91 entradas históricas siguen protegidas.

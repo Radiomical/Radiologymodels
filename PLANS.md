@@ -299,8 +299,10 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
     - [x] 7.8.3.5.5.1 Activar altas y reaperturas locales en TC y el blog, con históricos protegidos.
     - [x] 7.8.3.5.5.2 Adaptar respaldos y formatos. Extender las altas locales a los demás formularios registrados.
     - [x] 7.8.3.6 Ensayar la retirada de CKEditor 4 en la réplica con Django 5.2.
-    - [ ] Revisión del autor antes del commit 29. Decidir por separado la retirada definitiva y el tratamiento del HTML no compatible.
-- [ ] 7.9 Ensayar el despliegue y la recuperación en la copia. Requerir una decisión separada antes de la fase 8 de integración y despliegue.
+    - [x] Revisión del autor y publicación del commit 29 en FISICA_RM.
+    - [ ] Decidir por separado la retirada definitiva y el tratamiento del HTML no compatible.
+- [x] 7.9 Ensayar el despliegue y la recuperación en la copia.
+- [ ] Revisar el ensayo antes del commit 30. La fase 8, la fusión y el despliegue requieren una decisión separada.
 
 #### Auditoría local 7.1
 
@@ -389,7 +391,7 @@ Evidencia local sin identificadores en `.local/auditoria-azure-73-20261209.json`
 
 Ante una reversión, impedir escrituras mientras se determina el último estado coherente. Si el esquema es compatible, volver al código, entorno y estáticos anteriores. Si no lo es, conservar el estado actual y ensayar la recuperación de la base y los medios del mismo intervalo en destinos separados. Revisar las escrituras posteriores al punto elegido antes de redirigir tráfico. Exigir comprobación del acceso OTP, recuentos, referencias de imágenes y navegación, y aprobación del responsable. No se ha restaurado ni modificado ningún recurso de Azure.
 
-**Secuencia de actualización. Quedan pendientes la transición de los formularios históricos, la retirada del editor anterior y la autorización de 7.9**
+**Secuencia de actualización planteada en 7.3.** Véanse los resultados locales de 7.8 y 7.9 y los límites para producción.
 
 1. Identificar las diferencias del código desplegado respecto a GitHub y los procesos que usan el entorno, incluidos trabajos programados. Revisar Gunicorn, los dos paquetes que aportan `psycopg2`, las integraciones con Google y los módulos de datos y PDF. No retirar paquetes por su ausencia del entorno local. Comprobar la cobertura de seguridad de [Ubuntu 20.04](https://ubuntu.com/20-04).
 2. Reproducir la web actual en Linux aislado con PostgreSQL 18 temporal, datos sintéticos, almacenamiento separado y servicios externos simulados. Sin secretos, correo real ni acceso a la base activa. Comparar primero las aplicaciones existentes, con los recursos de diseño v1. La referencia local en 3.11.18 y Django 4.2.11 pasó 74 pruebas de Django (67 de Física RM y 7 generales) y 52 de cálculo. Las generales incluyen 17 rutas y seis vistas de artículos. No equivalen a probar todos los flujos de producción.
@@ -733,6 +735,36 @@ La auditoría contabilizó 169 campos en 42 modelos y 165 editores en 40 formula
 4. En registros históricos mostrar el contenido para consulta sin cargarlo en Tiptap. Para cambiar metadatos usar una lista explícita de campos por modelo. Probar aparte la sustitución de imágenes. Mantener la edición histórica excepcional en el entorno local aislado mientras se decide la retirada de CKEditor 4.
 5. Para una conversión voluntaria, conservar una copia privada de todos los campos originales y sus huellas. Comparar vistas y recursos lado a lado. Rechazar cambios concurrentes, exigir confirmación y guardar el contenido y su origen en una transacción. Ensayar la restauración antes de permitir conversiones. No aceptar una conversión parcial con una sola marca por entrada.
 6. Verificar la lectura pública, los permisos, la conservación de archivos y la vuelta atrás en SQLite y PostgreSQL desechables. Mantener las 40 migraciones históricas que importan `ckeditor.fields` hasta ensayar su compatibilidad en 7.8.3.6. No retirar el paquete ni actualizar en masa el resto de aplicaciones.
+
+#### Ensayo conjunto de despliegue y recuperación 7.9
+
+El commit 29 `2c3ef98` se verificó en GitHub. Este bloque se detiene antes de la fase 8. El 9 de diciembre de 2026 se ejecutaron tres proyectos independientes de Docker Desktop con PostgreSQL 18.6, Gunicorn 20.1.0, Nginx y red interna sin puertos publicados. La referencia reconstruye la revisión `c269782` con diseño v1. No es una imagen del disco de Azure.
+
+**Repetición desde webpage.** Se necesitan las imágenes locales de 7.5 y 7.8, el paquete de diseño v1, la SQLite editorial con sus figuras privadas y el navegador de 7.4. Cerrar la edición mientras se compara el origen. El código candidato sale de HEAD. La prueba conserva en memoria el volcado y el ZIP sintéticos solo hasta terminar.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m scripts.ensayar_recuperacion
+```
+
+[El lanzador](scripts/ensayar_recuperacion.py) imprime el directorio de resultados bajo `.local`. Abrir `index.html`, elegir página y pantalla y comparar las tres columnas. Cada galería incluye las capturas completas. [La plantilla](scripts/replica/informe_recuperacion.html) enlaza el resumen y las huellas en `informe.json`. Evidencia local de esta ejecución en `.local/recuperacion79-glnn7mks/`. No se incluyen las vistas privadas de los borradores.
+
+1. **Referencia.** [El comprobador interno](scripts/replica/recuperacion.py) necesita el [interruptor del ensayo](scripts/replica/recuperacion.yaml) y valida base, usuario, host, versión y directorio. Crea un artículo de TC con HTML histórico y una imagen de control. Verifica ambos por Nginx y calcula huellas de columnas, filas, secuencias y archivos. Se detienen el proxy y la aplicación antes de tomar `pg_dump -Fc` y la copia de Media y static.
+2. **Actualización.** Se comprueban las huellas de las copias. Se carga el volcado con `pg_restore --single-transaction --exit-on-error` en una base vacía, se recupera Media y se regeneran los estáticos mediante collectstatic para evitar arrastrar CKEditor. Se aplican las migraciones, se comprueba la protección del artículo y se ejecutan las pruebas y la transferencia de Física RM. La SQLite original y los medios privados conservan sus huellas.
+3. **Fallo y regreso.** Se altera el texto del artículo sintético y su PNG únicamente en la candidata. El ensayo exige detectar cambios en la tabla prevista y en la imagen. Se reconstruye el entorno anterior con otra base y otro volumen, se restauran ambas partes de la copia y se repiten las comprobaciones. La recuperación también se intenta ante un error previo de la candidata, propagando ese error. Esta rama adicional se probó con un fallo simulado del lanzador.
+
+| Medida | Anterior | Actualizada | Recuperada |
+|---|---:|---:|---:|
+| Python / Django | 3.8.10 / 4.2.11 | 3.12.16 / 5.2.20 | 3.8.10 / 4.2.11 |
+| Pruebas superadas / omitidas | 15 / 1 | 98 / 1 | 15 / 1 |
+| Rutas HTTP generales | 16 | 17 | 16 |
+| Comprobaciones de navegador a 390 y 1440 px | 16 | 20 | 16 |
+| Capturas, incluidos avisos de cookies | 18 | 22 | 18 |
+| Archivos estáticos / medios públicos | 2.609 / 2 | 1.439 / 2 | 2.609 / 2 |
+| Duración local de la etapa, incluida limpieza | 38,3 s | 91,9 s | 37,8 s |
+
+La omisión corresponde al caso conocido de Pensamiento sin imagen en v1. La versión actualizada recibió 16 capítulos, 1.088 bloques, 89 figuras y 34 módulos. Se verificaron 1.138 huellas, la reexportación, la segunda aplicación sin cambios, 70 tablas ajenas intactas durante la transferencia, 83 estáticos y 142 respuestas 404 sin autenticar. En cada ancho se midieron 418 elementos MathML y se probaron 35 paneles. No se publicó contenido. Tras restaurar coincidieron las 69 tablas y sus 376 filas, las secuencias, los archivos, las versiones de los servicios comprobados, la huella del árbol de código, las respuestas HTTP normalizadas y las 18 capturas. Se retiraron los proyectos, redes y volúmenes del ensayo.
+
+**Límites antes de producción.** Los tiempos corresponden al equipo local y a datos sintéticos. No estiman la interrupción de la web real. Una vuelta atrás de este tipo excluye las escrituras posteriores al punto de copia. Antes de un cambio real hay que definir cómo detener o reconciliar esas escrituras, comprobar la recuperación de PostgreSQL de Azure junto a los medios del mismo momento y conservar el código, el entorno, los permisos, la configuración, las tareas y los secretos de la VM por un canal privado. Incluir MediaPrivada y los respaldos externos si existen. La prueba no acredita la restauración de esos recursos reales, la entrega de correo ni las integraciones externas. No se modificaron Azure, la VM, main ni la SQLite editorial.
 
 ## Comandos de referencia para desarrollo local
 
