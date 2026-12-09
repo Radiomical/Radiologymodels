@@ -286,6 +286,43 @@ La carpeta nueva `../Mantenimiento-VM-AAAAMMDD-HHMMSS` debe contener `resumen.js
 5. **Cambio en lectura.** Verificar primero la anterior y probar la nueva por su socket. Solo entonces seguir las órdenes de conmutación de abajo. Comprobar portada, buscador, artículos, imágenes, laboratorio, cabeceras, huellas y registros. Los borradores deben seguir ocultos. Ante errores de lectura, 5xx o recursos de otra versión, volver a la anterior manteniendo la edición cerrada. Si hay exposición de información privada, aislar primero el acceso. Si el retorno falla, mantener el sitio en mantenimiento y preservar los datos.
 6. **Reapertura independiente.** Los dos perfiles Django incluyen `default_transaction_read_only=on`. El complemento de archivos por sí solo no permite guardar en PostgreSQL. Antes de abrir, preparar y ensayar un perfil de escritura autorizado, revisar correo y tareas, comprobar OTP, altas, imágenes y respaldos y verificar el sitio de operación. Reanudar una sola instancia de cada tarea. Si hubo escrituras nuevas, conservarlas y reconciliarlas antes de cualquier restauración. Evitar editar contenido Tiptap con el editor antiguo.
 
+## Gunicorn privado y estáticos · 8.8.1
+
+El sitio original sigue atendiendo las peticiones. El servicio adicional usa un trabajador y un socket Unix. Su configuración de Django sigue en lectura. Nginx no apunta a este socket y el servicio carece de habilitación al arrancar. No se aplica el complemento de escritura.
+
+### Repetir las pruebas locales
+
+Desde PowerShell en `webpage`, usar el mismo usuario de Linux con el que se preparó el lote. La primera orden solo reconstruye el inventario en Docker. La segunda prueba los permisos, un fallo controlado y el socket con servicios reales dentro del contenedor. Las llamadas a systemd del ensayo se simulan.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m scripts.instalar_gunicorn_vm --local $usuario
+$lote=(Resolve-Path .local/candidato875-6f09ee4).Path
+docker run --rm --network none --read-only --user 0:0 --tmpfs /tmp:rw,mode=1777 --tmpfs /home --tmpfs /var/www --tmpfs /run -v "${lote}:/lote:ro" -v "${PWD}/scripts/produccion:/pruebas:ro" -v "${PWD}/scripts/ensayar_vm.py:/pruebas_host/ensayar_vm.py:ro" -v "${PWD}/Webb/settings_archivos.py:/perfil.py:ro" -e PYTHONPATH=/pruebas_host --entrypoint python radiologymodels-ensayo:retorno874 -B /pruebas/probar_881.py
+```
+
+Solo durante la instalación autorizada, con `$vm` definido como usuario@servidor, se usa `--instalar $vm` en lugar de `--local $usuario`. Requiere SSH con clave de host conocida y sudo no interactivo. Si ya hay una unidad, directorio público o socket, se detiene. No repetir como método de verificación.
+
+- El lanzador genera de nuevo los SHA-256 con el ZIP de 8.7.5. El instalador compara código y estáticos, comprueba la unidad preparada y fija directamente la ruta del certificado de confianza. Así systemd no necesita leer un archivo de entorno modificable por el usuario.
+- La copia de estáticos se prepara en un directorio temporal de `/var/www`. Solo se incorporan los ficheros inventariados. La unidad se crea en exclusiva y se recarga el catálogo de systemd sin recargar Nginx. La prueba comprueba los permisos, el aislamiento y una redirección 301 del nuevo socket antes de ejecutar vistas de Django. La portada y los dos estáticos se comprueban por HTTPS en la web original.
+- La única modificación de permisos sobre la instalación anterior afecta a la raíz de `Media`. Se conserva su propietario, se cambia el grupo del propietario por www-data y el modo 0775 por 2750. El bit setgid hace que los nuevos hijos directos hereden el grupo. El proceso de Gunicorn tiene grupo www-data. Los permisos de las 17 subcarpetas y los archivos preexistentes permanecen intactos. Verificar una subida real en una carpeta existente y una nueva al autorizar la edición.
+
+### Verificar sin modificar la VM
+
+```bash
+systemctl is-active nginx gunicorn gunicorn-rm
+systemctl show gunicorn-rm -p User -p Group -p UnitFileState -p ProtectSystem -p ReadWritePaths
+stat -c '%n %U %G %a' ~/webpage/Media /var/www/radiologymodels-rm/static /run/gunicorn-rm/web.sock
+sudo -n -u www-data curl -q --noproxy '*' -sSI --max-time 8 --unix-socket /run/gunicorn-rm/web.sock http://radiologymodels.com/ | head -n 1
+```
+
+Se esperan tres servicios activos, unidad estática, escritura limitada al directorio del socket en el árbol protegido, modos 2750, 750 y 770 respectivamente y HTTP 301. Tras un reinicio de la VM, comprobar el estado de la unidad privada antes de continuar.
+
+### Volver al estado previo a 8.8.1
+
+Si falla la prueba durante la instalación, se intenta recuperar el grupo y modo iniciales y retirar solo la unidad y la copia nuevas. Ante interrupción o error de recuperación, revisar las rutas antes de actuar. Con una instalación completada y mientras Nginx siga apuntando exclusivamente al servicio original, basta detener `gunicorn-rm.service` para dejar de consumir recursos. Confirmar que la web antigua funciona antes de retirar nada.
+
+Para deshacer también los permisos, comprobar que el propietario sigue siendo el usuario original, que no hay enlaces, que el grupo y modo siguen en www-data y 2750 y que ninguna subida posterior depende de ellos. Restituir únicamente el grupo primario original y el modo 0775 de la raíz, en ese orden. Conservar las copias y apartar la unidad y los estáticos nuevos solo tras comprobar identidad y dependencias. Recargar el catálogo de systemd y verificar nuevamente el HTTPS original. Si ya se ha cambiado el tráfico, aplicar primero el procedimiento de retorno de la sección siguiente.
+
 ## Requisitos para habilitar la conmutación en 8.5–8.8
 
 - Conservar la instalación original y su entorno en la ruta actual. Instalar la candidata en un directorio independiente. Cada versión debe disponer de su propio Gunicorn, socket y árbol de estáticos. Mantener una sola instancia de cada tarea programada. Confirmar las rutas reales en la VM.

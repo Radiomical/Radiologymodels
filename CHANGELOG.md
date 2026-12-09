@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Gunicorn privado y estáticos 8.8.1
+
+- Publicado el commit 39 `c05b1dc` en FISICA_RM. El instalador comprueba el código de la candidata, reconstruye el inventario de 1.442 estáticos en Docker y evita sustituir instalaciones existentes.
+- El ensayo aislado rechazó un enlace y una huella incorrecta. Ante un fallo simulado recuperó grupo, modo, unidad y directorio de estáticos. Gunicorn respondió por su socket con una redirección HTTPS.
+- La VM confirmó el nuevo Gunicorn privado activo sin arranque automático, el socket 301 y la lectura de 1.361 medios y 1.442 estáticos. Se ajustó solo la raíz de Media. Continúan los servicios originales con HTTPS 200. Sin cambio de tráfico ni migraciones reales.
+- [Procedimiento de instalación, verificación y retorno](scripts/RECUPERACION.md#gunicorn-privado-y-estáticos--881).
+
 ## 2026-12-09 · Preparación privada y copias 8.7.5
 
 - Publicado el commit 38 `6f09ee4` en FISICA_RM. El nuevo paquete combina los 1.572 archivos probados con diez incorporaciones. Se conserva la instalación anterior.

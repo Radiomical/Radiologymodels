@@ -796,9 +796,11 @@ Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La a
     - [x] **8.7.5.3** Documentar la activación en lectura, el retorno y las condiciones para reabrir la edición.
     - [x] **8.7.5.4** Iniciar la preparación a petición del propietario y renovar las tres copias. La web siguió abierta.
 - [ ] **8.8** Activar la nueva web únicamente con autorización y comprobaciones favorables.
-  - [ ] Confirmar vigencia de la ventana y de las copias con escrituras cerradas. Renovarlas si hay dudas. Confirmar por separado las operaciones sobre producción.
-  - [ ] Comprobar herencia de grupo en Media, los permisos de archivos nuevos, estáticos públicos, unidad efectiva, socket nuevo y certificados reales.
-  - [ ] Validar el perfil autorizado de escritura y la reapertura de edición, correo y tareas tras comprobar el sitio en lectura.
+  - [x] **8.8.1** Preparar la raíz de Media, los estáticos separados y el servicio Gunicorn privado. Verificar el socket y la continuidad de la web anterior.
+  - [ ] **8.8.2** Confirmar la ventana, cerrar escrituras y comprobar vigencia de las copias. Renovarlas si hay dudas.
+  - [ ] **8.8.3** Revisar el plan de migraciones y transferir los borradores con autorización específica para la base real.
+  - [ ] **8.8.4** Validar certificados y configuración real de Nginx. Activar en lectura tras verificar el retorno.
+  - [ ] **8.8.5** Validar el perfil autorizado de escritura, las subidas nuevas, edición, correo y tareas tras comprobar el sitio en lectura.
 - [ ] **8.9** Monitorizar errores, accesos, tareas, recursos y contenido.
 - [ ] **8.10** Retirar el entorno antiguo solo tras confirmar estabilidad y recuperación alternativa.
 
@@ -912,6 +914,12 @@ El commit 36 `1d4ebfa` y la corrección independiente `f1ec1a3` se verificaron e
 El 9 de diciembre de 2026 se inició la preparación inmediata. Las copias abarcan de 19:28:51 a 19:30:30 de Madrid. Los 90 minutos propuestos son un margen de planificación. La activación pública sigue pendiente de autorización. [Procedimiento y criterios de retorno](scripts/RECUPERACION.md#preparación-de-la-ventana--875).
 
 En la VM se validaron el paquete del commit 38, SQLite temporal, OTP, edición, 34 simuladores, unidad base y combinada y tres perfiles de Nginx con TLS temporal. Los procesos originales se mantuvieron. www-data puede leer los 1.361 medios, sin incidencias ni permisos de modificación, accede al socket antiguo y no lee los directorios privados comprobados. Media aún no cumple simultáneamente grupo www-data y setgid. Comprobar la herencia en subdirectorios existentes antes de admitir nuevas subidas. No se modificaron permisos ni servicios de producción.
+
+#### Servicio privado y estáticos · 8.8.1
+
+La VM verificó la instalación de la candidata de 8.7.5. El nuevo servicio arrancó en privado con la unidad base en lectura y sin habilitarse al reiniciar. Su socket devolvió 301. El usuario de Nginx leyó 1.361 medios y 1.442 estáticos sin poder modificarlos ni acceder al código o a la configuración privada. El grupo www-data y el modo 2750 se aplicaron únicamente a la raíz de Media. No hubo escritura de imágenes de prueba en producción.
+
+Los PID originales permanecieron estables y se obtuvo HTTPS 200 en la portada, JavaScript y CSS anteriores. Siguen pendientes la ventana con escrituras cerradas, migraciones, transferencia, conmutación y comprobación de altas reales. [Verificación y retorno](scripts/RECUPERACION.md#gunicorn-privado-y-estáticos--881).
 
 #### Protección local de la configuración · 8.1 y 8.2
 
