@@ -1,3 +1,4 @@
+from Webb.origen import EntradaConOrigen
 from cgitb import strong
 from os import link
 from unicodedata import name
@@ -15,7 +16,7 @@ from TC.models import *
                # {% endfor %}
 
 #--------------------------- categorias patologia abdomen-----------------------------
-class Post(models.Model):
+class Post(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -59,7 +60,7 @@ class Post(models.Model):
           return self.title
 
 #---------------------------  patologia pediatria-----------------------------
-class pediatria(models.Model):
+class pediatria(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -101,7 +102,7 @@ class pediatria(models.Model):
     def __str__(self):
           return self.title
 #----------------------------------patologia músculo--------------------------------------------------
-class musculo(models.Model):
+class musculo(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -146,7 +147,7 @@ class musculo(models.Model):
          
 
 #---------------------------------- patolOgia otros--------------------------------------------------#
-class otros(models.Model):
+class otros(EntradaConOrigen):
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
 
@@ -189,7 +190,7 @@ class otros(models.Model):
           return self.title
 #----------------------------------Física--------------------------------------------------#
 
-class fisica(models.Model):
+class fisica(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -230,7 +231,7 @@ class fisica(models.Model):
           return self.title
 
 #----------------------------------casos--------------------------------------------------#
-class caso(models.Model):
+class caso(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")

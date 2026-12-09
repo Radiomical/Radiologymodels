@@ -1,9 +1,10 @@
+from Webb.edicion import EntradaAdmin
 from django.contrib import admin
 from .models import rmabdomen, rmtorax,  rmneuro,  rmotros,  fisicarm,  casorm,  novedadesrm,  signosrm
 
 # Register your models here.
 #----------------------------------Categorias abdomen--------------------------------------------------# 
-class rmabdomenAdmin(admin.ModelAdmin):
+class rmabdomenAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -16,7 +17,7 @@ class rmabdomenAdmin(admin.ModelAdmin):
 
  
         #----------------------------------Categorias patologia neuro--------------------------------------------------#
-class rmneurorAdmin(admin.ModelAdmin):
+class rmneurorAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -28,7 +29,7 @@ class rmneurorAdmin(admin.ModelAdmin):
     #para cambiar el nombre de post categories y que te aparezca en el panel de administrador es la ultima linea de la def .
  
  #----------------------------------Categorias patologia otros--------------------------------------------------#     
-class rmotrosAdmin(admin.ModelAdmin):
+class rmotrosAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -41,7 +42,7 @@ class rmotrosAdmin(admin.ModelAdmin):
 
  
 #----------------------------------Categorias patologia torax--------------------------------------------------# 
-class rmtoraxAdmin(admin.ModelAdmin):
+class rmtoraxAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -55,7 +56,7 @@ class rmtoraxAdmin(admin.ModelAdmin):
  
 #----------------------------------fisica--------------------------------------------------#
 
-class fisicarmAdmin(admin.ModelAdmin):
+class fisicarmAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -65,7 +66,7 @@ class fisicarmAdmin(admin.ModelAdmin):
 
  
 #----------------------------------casos--------------------------------------------------#
-class casormAdmin(admin.ModelAdmin):
+class casormAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -88,7 +89,7 @@ class novedadesrmAdmin(admin.ModelAdmin):
 
 
 #----------------------------------signos--------------------------------------------------#
-class signosrmAdmin(admin.ModelAdmin):
+class signosrmAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')

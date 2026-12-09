@@ -1,9 +1,30 @@
 // Formularios locales de Física RM y Física TC. La lectura pública no carga este módulo.
-import { Editor } from '@tiptap/core';
+import { Editor, Mark, Extension } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import { Table, TableRow, TableHeader, TableCell } from '@tiptap/extension-table';
+
+// Los formatos de artículos se mantienen separados del esquema de bloques de RM.
+function formato(nombre, propiedad) {
+  return Mark.create({
+    name: nombre,
+    addAttributes: () => ({valor: {default:null, rendered:false}}),
+    parseHTML: () => [{tag:'span[style]', getAttrs: n => {
+      const valor = n.style.getPropertyValue(propiedad);
+      return valor ? {valor} : false;
+    }}],
+    renderHTML: ({mark}) => ['span', {style:propiedad + ':' + mark.attrs.valor}, 0],
+  });
+}
+
+const sangria = Extension.create({
+  name: 'sangria',
+  addGlobalAttributes: () => [{types:['paragraph'], attributes:{margen:{
+    default:null, parseHTML:n => n.style.marginLeft || null,
+    renderHTML:attrs => attrs.margen ? {style:'margin-left:' + attrs.margen} : {},
+  }}}],
+});
 
 function extensiones(tipo) {
   const epigrafe = tipo === 'epigrafe';
@@ -16,6 +37,7 @@ function extensiones(tipo) {
         HTMLAttributes: {target: null, rel: null, class: null} },
     }), Subscript, Superscript,
   ];
+  if (tipo === 'tc') lista.push(formato('colorArticulo','color'), formato('tamanoArticulo','font-size'), sangria);
   if (tipo === 'tabla' || tipo === 'tc') {
     // El servidor admite una tabla sencilla, sin colgroup, estilos ni celdas combinadas.
     lista.push(Table.extend({renderHTML: () => ['table', ['tbody', 0]]}), TableRow,
@@ -43,6 +65,10 @@ function firma(html) {
     const texto = lector.currentNode;
     const marcas = [];
     for (let n = texto.parentElement; n !== doc.body; n = n.parentElement) {
+      // Comparar valores CSS normalizados por el navegador, incluida la notación RGB.
+      for (const propiedad of ['color', 'fontSize', 'marginLeft']) {
+        if (n.style[propiedad]) marcas.push(propiedad + ':' + n.style[propiedad]);
+      }
       if (n.localName === 'a') marcas.push('a:' + n.getAttribute('href'));
       else if (['strong', 'u', 'em', 'sup', 'sub'].includes(n.localName)) marcas.push(n.localName);
     }
@@ -138,6 +164,24 @@ function iniciar(campo) {
   if (tipo === 'tc') {
     // La plantilla pública utiliza H3 para el título de cada sección.
     boton('H4', () => editor.chain().focus().toggleHeading({level:4}).run(), 'heading', {level:4});
+    function selector(nombre, opciones, cambiar) {
+      const lista = nodo('select');
+      lista.setAttribute('aria-label', nombre);
+      lista.add(new Option(nombre, ''));
+      for (const [titulo, valor] of opciones) lista.add(new Option(titulo, valor));
+      lista.onchange = () => { cambiar(lista.value); lista.selectedIndex = 0; };
+      barra.append(lista);
+    }
+    const marca = nombre => valor => {
+      const cadena = editor.chain().focus();
+      if (valor) cadena.setMark(nombre, {valor}).run();
+      else cadena.unsetMark(nombre).run();
+    };
+    selector('Color', [['Normal',''], ['Azul','#2980b9'], ['Rojo','#c0392b'], ['Verde','#27ae60'],
+      ['Violeta','#8e44ad']], marca('colorArticulo'));
+    selector('Tamaño', [['Normal',''], ...[12,14,16,18,20,24].map(n => [n + ' px', n + 'px'])], marca('tamanoArticulo'));
+    selector('Sangría', [['Ninguna',''], ['1 nivel','40px'], ['2 niveles','80px'], ['3 niveles','120px']],
+      valor => editor.chain().focus().updateAttributes('paragraph', {margen:valor || null}).run());
     boton('Insertar tabla', () => {
       if (!editor.isActive('table')) editor.chain().focus().insertTable({rows:2, cols:2}).run();
     });

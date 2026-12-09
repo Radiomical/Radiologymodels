@@ -1,44 +1,19 @@
-"""Evaluación 7.8.3.5.5. Formularios temporales, SQLite en memoria y resultados agregados."""
+"""Evaluación 7.8.3.5.5. Formularios activos, SQLite en memoria y resultados agregados."""
 from collections import Counter
-from contextlib import closing, contextmanager
+from contextlib import closing
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import sqlite3
 import subprocess
-from unittest.mock import patch
 
 import django
 from bs4 import BeautifulSoup
 
 
-@contextmanager
-def prototipo(gestor, nombres):
-    """Sustituir solo en este proceso los campos de texto del Admin real de cada modelo."""
-    from django import forms
-    from FISICARM.forms import EditorTiptap
-    from TC.forms import validar_texto_tc
-
-    original = gestor.formfield_for_dbfield
-
-    class TextoEnsayo(forms.CharField):
-        def clean(self, value):
-            return validar_texto_tc(super().clean(value) or "")
-
-    def construir(campo, request, **kwargs):
-        if campo.name in nombres:
-            return TextoEnsayo(label=campo.verbose_name, required=not campo.blank,
-                               widget=EditorTiptap(attrs={"data-tiptap": "tc"}))
-        return original(campo, request, **kwargs)
-
-    with patch.object(gestor, "formfield_for_dbfield", construir):
-        yield
-
-
 def alta(cliente, modelo, nombres, enviados=None):
     """Renderizar los campos, después enviar la edición de Chrome y comprobar la reapertura."""
-    from django.contrib import admin
     from django.db import transaction
     from django.urls import reverse
     from FISICARM.transferencia.lector import exigir
@@ -46,7 +21,7 @@ def alta(cliente, modelo, nombres, enviados=None):
     meta = modelo._meta
     prefijo = f"admin:{meta.app_label}_{meta.model_name}_"
     url = reverse(prefijo + "add")
-    with prototipo(admin.site._registry[modelo], nombres), transaction.atomic():
+    with transaction.atomic():
         if enviados is None:
             respuesta = cliente.get(url)
             exigir(respuesta.status_code == 200, f"No se pudo abrir {meta.label}.")
@@ -72,6 +47,7 @@ def alta(cliente, modelo, nombres, enviados=None):
             errores = BeautifulSoup(respuesta.content, "html.parser").select(".errors [name]")
             raise RuntimeError(f"Alta rechazada en {meta.label}: {[e['name'] for e in errores]}")
         obj = modelo.objects.get(title=datos["title"])
+        exigir(obj.editor_origen == "tiptap", f"Origen incorrecto en {meta.label}.")
         cambio = reverse(prefijo + "change", args=[obj.pk])
         pagina = BeautifulSoup(cliente.get(cambio).content, "html.parser")
         for nombre in nombres:
@@ -93,7 +69,8 @@ def examinar(obj, nombres, fila, propuestas):
     """Clasificar el registro completo. Ningún campo omitido cuenta como convertido."""
     from django.core.exceptions import ValidationError
     from django.db.models import FileField
-    from TC.conversion import adaptar, MAX_ARCHIVOS
+    from TC.conversion import adaptar
+    from Webb.respaldos import MAX_ARCHIVOS
 
     fila["entradas"] += 1
     incidencias = set()
@@ -163,8 +140,51 @@ def ensayar_fila(obj, indices, textos, incidencias, estados, fila):
     fila["compatibles"] += 1
     if "avisos" not in incidencias:
         fila["sin_avisos"] += 1
-    if not incidencias & {"grandes", "ausentes", "adicionales", "relaciones"}:
-        fila["con_recursos"] += 1
+    if "ausentes" not in incidencias:
+        from tempfile import TemporaryDirectory
+        from django.test import override_settings
+        from TC.conversion import instantanea
+        from Webb.respaldos import respaldar
+        # Cada artículo se prueba por separado y las copias de ensayo se descartan.
+        with TemporaryDirectory() as carpeta, override_settings(RESPALDOS_ARTICULOS=carpeta):
+            copia = instantanea(obj)
+            respaldar(obj, copia["archivos"])
+            respaldar(obj, copia["archivos"], solo_verificar=True)
+            exigir(copia == instantanea(obj), "Los archivos o vínculos han cambiado.")
+            fila["con_recursos"] += 1
+
+
+def comprobar_historico(cliente, obj, nombres, fila):
+    """Enviar cambios manipulados y verificar texto, archivos y relaciones en la copia."""
+    from django.db import transaction
+    from django.urls import reverse
+    from FISICARM.transferencia.lector import exigir
+    from TC.conversion import campos
+    from Webb.respaldos import relaciones
+
+    meta = obj._meta
+    url = reverse(f"admin:{meta.app_label}_{meta.model_name}_change", args=[obj.pk])
+    pagina = cliente.get(url)
+    exigir(pagina.status_code == 200 and b"ckeditor.js" not in pagina.content
+           and b"tiptap.min.js" not in pagina.content, f"Editor activo en histórico de {meta.label}.")
+    formulario = BeautifulSoup(pagina.content, "html.parser")
+    datos = {n["name"]: n.get("value", "") for n in formulario.select("input[type=text][name]")}
+    version = formulario.select_one("[name=version_tc]")
+    if version:
+        datos["version_tc"] = version["value"]
+    datos.update({k: "Cambio no autorizado" for k in nombres})
+    datos.update(title="Control de conservación", editor_origen="tiptap", categories=[],
+                 **{"imagen1-clear": "on", "video-clear": "on"})
+    antes, vinculos = campos(obj), relaciones(obj)
+    with transaction.atomic():
+        exigir(cliente.post(url, datos).status_code == 302, f"No se pudo editar el título en {meta.label}.")
+        editado = type(obj).objects.get(pk=obj.pk)
+        despues = campos(editado)
+        exigir(editado.title == datos["title"] and relaciones(editado) == vinculos and
+               all(antes[k] == despues[k] for k in antes if k not in ("title", "updated")),
+               f"Se alteró el histórico de {meta.label}.")
+        transaction.set_rollback(True)
+    fila["protegidas"] += 1
 
 
 def evaluar(raiz):
@@ -190,6 +210,10 @@ def evaluar(raiz):
             formularios.append(alta(cliente, modelo, nombres))
             altas.append((modelo, nombres))
         for obj in modelo.objects.all().iterator():
+            if getattr(obj, "editor_origen", None) == "tiptap":
+                continue
+            if fila["admin"]:
+                comprobar_historico(cliente, obj, nombres, fila)
             entradas.append((fila, examinar(obj, nombres, fila, propuestas)))
 
     datos = json.dumps(dict(formularios=formularios, propuestas=propuestas)).encode()
@@ -226,7 +250,7 @@ def informe(raiz, resumen, total):
     plantilla = Template(Path(__file__).with_name("informe_editores.html").read_text(encoding="utf8"))
     html = plantilla.render(Context({"filas": filas, "total": total, "fecha": localdate().isoformat(),
                                     "apps": sorted({k.split(".")[0] for k in resumen})}))
-    (raiz / ".local/compatibilidad-tiptap.html").write_text(html, encoding="utf8")
+    (raiz / ".local/compatibilidad-tiptap-actual.html").write_text(html, encoding="utf8")
 
 
 def main():
@@ -246,6 +270,9 @@ def main():
     try:
         with closing(sqlite3.connect(origen.as_uri() + "?mode=ro", uri=True)) as fuente:
             fuente.backup(db)
+        # Actualizar solo la copia cuando el original todavía usa el esquema anterior.
+        from django.core.management import call_command
+        call_command("migrate", interactive=False, verbosity=0)
         resumen = evaluar(raiz)
     finally:
         connection.close()

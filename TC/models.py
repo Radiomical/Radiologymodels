@@ -1,3 +1,4 @@
+from Webb.origen import EntradaConOrigen
 from cgitb import strong
 from http.client import LineTooLong
 from os import link
@@ -13,7 +14,7 @@ from django.views.generic import ListView
 
 # Create your models here.
 #--------------------------- categorias patologia abdomen-----------------------------
-class tcabdomen(models.Model):
+class tcabdomen(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -62,7 +63,7 @@ class tcabdomen(models.Model):
 
  #---------------------------  patologia torax-----------------------------
 
-class tctorax(models.Model):
+class tctorax(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -109,7 +110,7 @@ class tctorax(models.Model):
 
 
 #---------------------------  patologia neuro----------------------------
-class tcneuro(models.Model):
+class tcneuro(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -153,7 +154,7 @@ class tcneuro(models.Model):
 
 
 #----------------------------------patologia otros--------------------------------------------------
-class tcotros(models.Model):
+class tcotros(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -303,7 +304,7 @@ class RespaldoFisicaTC(models.Model):
 
 
 #----------------------------------casos--------------------------------------------------#
-class casotc(models.Model):
+class casotc(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -358,7 +359,7 @@ class casotc(models.Model):
 
 
 
-class signostc(models.Model):
+class signostc(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")

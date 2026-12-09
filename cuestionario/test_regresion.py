@@ -130,7 +130,12 @@ class EdicionTests(TestCase):
         })
         self.assertRedirects(respuesta, alta)
         formulario = self.client.get(alta)
-        self.assertContains(formulario, "ckeditor/ckeditor/ckeditor.js")
+        from django.conf import settings
+        if "cuestionario" in getattr(settings, "APPS_TIPTAP", ()):
+            self.assertContains(formulario, "fisicarm/editor/tiptap.min.js")
+            self.assertNotContains(formulario, "ckeditor.js")
+        else:
+            self.assertContains(formulario, "ckeditor/ckeditor/ckeditor.js")
         datos = {"title": "Caso de prueba", "subtitulo": "Ejemplo", "published_0": "2022-01-01",
                  "published_1": "12:00:00", "clinica": "<p>Texto <strong>inicial</strong></p>",
                  **{f"datosimagen{i}": str(i) for i in range(1, 5)}}

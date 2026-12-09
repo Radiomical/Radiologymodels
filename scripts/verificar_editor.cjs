@@ -63,6 +63,12 @@ async function revisar(browser) {
         assert.equal(await cajas.last().locator('.tiptap').textContent(), '');
         await page.keyboard.press('Control+y');
         await cajas.first().getByText('H4', {exact:true}).click();
+        const segundo = cajas.last().locator('.tiptap');
+        await segundo.evaluate(n => n.editor.commands.selectAll());
+        await cajas.last().getByLabel('Color').selectOption('#2980b9');
+        await cajas.last().getByLabel('Tamaño').selectOption('18px');
+        await cajas.last().getByLabel('Sangría').selectOption('40px');
+        await segundo.evaluate(n => n.editor.commands.focus('end'));
         await cajas.last().getByText('Insertar tabla', {exact:true}).click();
         await cajas.last().locator('th').first().click();
         await page.keyboard.type('Dato');
@@ -73,6 +79,7 @@ async function revisar(browser) {
           Object.fromEntries([...new FormData(form)].filter(([,v]) => typeof v === 'string')));
         Object.assign(formularios.tc, {title:'Ensayo aislado TC', subtitulo:'TC', title2:'A', title3:'B'});
         assert.equal(formularios.tc.contenido2, '<h4>Primero</h4>');
+        for (const estilo of ['color:', '18px', '40px']) assert.ok(formularios.tc.contenido3.includes(estilo), estilo);
         assert.match(formularios.tc.contenido3, /Segundo.*<table>.*Dato/);
       }
       continue;

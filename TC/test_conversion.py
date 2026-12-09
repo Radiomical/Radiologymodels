@@ -38,7 +38,7 @@ class ConversionTC(TestCase):
         self.assertContains(pagina, "<h4>Uno</h4>")
         self.assertFalse(RespaldoFisicaTC.objects.exists())
         self.confirmar()
-        self.assertEqual(self.obj.contenido2, "<h4>Uno</h4><p>Texto</p>")
+        self.assertEqual(self.obj.contenido2, '<h4>Uno</h4><p><span style="color:#2980b9">Texto</span></p>')
         self.assertEqual(self.obj.contenido3, self.segundo)
         self.assertEqual(self.obj.editor_origen, "tiptap")
         self.assertEqual(self.editor.post(self.editar, {"version_tc": version}).status_code, 409)

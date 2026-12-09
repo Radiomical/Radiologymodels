@@ -1,5 +1,4 @@
 """Conversión por entrada. El navegador nunca proporciona el HTML que se guardará."""
-import base64
 import hashlib
 import json
 import re
@@ -11,13 +10,15 @@ from django.db import models
 from django.utils.safestring import mark_safe
 
 from FISICARM.lectura import validar_url
-from .forms import TEXTOS, validar_texto_tc
+from Webb.respaldos import inventariar, relaciones, respaldar
+from .forms import TEXTOS, estilo_articulo, validar_texto_tc
 from .models import RespaldoFisicaTC
 
 
 # Solo se previsualizan formatos conocidos. No se permiten URL de CSS ni contenido activo.
-ESTILO = re.compile(r"color:#[0-9a-f]{6}|font-size:[1-9][0-9]?(?:pt|px)|font-family:Arial|margin-left:40px", re.I)
-MAX_ARCHIVOS = 16 * 1024 * 1024
+ESTILO = re.compile(r'font-family:(?:Arial|Calibri|Roboto|Avenir)(?:, ?"?(?:sans-serif)"?)?|'
+                    r'text-align:(?:center|justify|left|right)|background-color:#[0-9a-f]{6}|list-style-type:disc', re.I)
+
 
 
 def huella(datos):
@@ -39,26 +40,13 @@ def campos(obj):
 
 
 def instantanea(obj):
-    """Los archivos pequeños se incluyen en la misma transacción, fuera de Media pública."""
+    """Conservar la estructura de las copias anteriores de Física TC."""
     valores = campos(obj)
-    archivos = {}
-    disponible = MAX_ARCHIVOS
-    for nombre in ("imagen1", "imagen2", "imagen3", "imagen4", "video"):
-        recurso = getattr(obj, nombre)
-        if not recurso:
-            continue
-        try:
-            with recurso.storage.open(recurso.name, "rb") as fichero:
-                contenido = fichero.read(disponible + 1)
-        except (OSError, ValueError) as error:
-            raise ValidationError("No se pudo leer un archivo asociado. Revisa los recursos.") from error
-        disponible -= len(contenido)
-        if disponible < 0:
-            raise ValidationError("Los archivos superan 16 MiB. Se necesita un respaldo específico.")
-        archivos[nombre] = {"ruta": recurso.name, "bytes": len(contenido),
-                            "sha256": hashlib.sha256(contenido).hexdigest(),
-                            "base64": base64.b64encode(contenido).decode("ascii")}
-    return {"campos": valores, "huellas": {k: huella(v) for k, v in valores.items()}, "archivos": archivos}
+    datos = {"campos": valores, "huellas": {k: huella(v) for k, v in valores.items()},
+             "archivos": inventariar(obj)}
+    if obj._meta.many_to_many:
+        datos["relaciones"] = relaciones(obj)
+    return datos
 
 
 def adaptar(html):
@@ -72,18 +60,18 @@ def adaptar(html):
             if type(nodo) is not NavigableString:
                 raise ValidationError("El texto contiene instrucciones o comentarios no compatibles.")
             continue
-        if nodo.name not in "p h3 h4 span strong em u sub sup a ul ol li br table tbody tr th td".split():
+        if nodo.name not in "p h3 h4 span strong em i b u sub sup a ul ol li br table tbody tr th td".split():
             raise ValidationError("Hay elementos no compatibles. Se mantiene la entrada protegida.")
         for clave, valor in nodo.attrs.items():
             if clave == "href" and nodo.name == "a":
                 validar_url(valor)
-            elif clave == "style" and nodo.name in ("p", "span"):
+            elif clave == "style" and nodo.name in ("p", "span", "li"):
                 if valor == "display:none" and not nodo.get_text(strip=True) and not nodo.find(True):
                     cambios.add("Se omite un espacio oculto vacío.")
                 elif ESTILO.fullmatch(valor):
                     cambios.add("Se retira el estilo " + valor + ".")
                 else:
-                    raise ValidationError("Hay estilos sin revisar. No se puede convertir esta entrada.")
+                    nodo["style"] = estilo_articulo(nodo.name, valor)
             else:
                 raise ValidationError("El contenido tiene atributos no compatibles.")
     # Solo se marca como seguro el árbol reconstruido con etiquetas y atributos validados.
@@ -93,8 +81,11 @@ def adaptar(html):
         if nodo.get("style") == "display:none":
             nodo.decompose()
             continue
-        nodo.attrs.pop("style", None)
-        if nodo.name == "span":
+        if ESTILO.fullmatch(nodo.get("style", "")):
+            nodo.attrs.pop("style", None)
+        if nodo.name in ("i", "b"):
+            nodo.name = {"i": "em", "b": "strong"}[nodo.name]
+        if nodo.name == "span" and "style" not in nodo.attrs:
             nodo.unwrap()
         elif nodo.name == "h3":
             nodo.name = "h4"
@@ -117,6 +108,7 @@ def preparar(obj):
             raise ValidationError("No se encontró una copia íntegra de esta entrada.")
         if copia.datos["archivos"] != actual["archivos"]:
             raise ValidationError("Han cambiado los archivos. Revisa el respaldo antes de restaurar.")
+        respaldar(obj, actual["archivos"], solo_verificar=True)
         fuente = copia.datos["campos"]
     elif obj.editor_origen == "historico":
         fuente = actual["campos"]
@@ -151,6 +143,7 @@ def preparar(obj):
 def aplicar(obj, plan):
     """La vista mantiene el bloqueo y la transacción hasta registrar también la operación."""
     datos = plan["actual"]
+    respaldar(obj, datos["archivos"])
     RespaldoFisicaTC.objects.create(entrada=obj, operacion=plan["accion"], datos=datos, huella=huella(datos))
     for nombre, texto in plan["textos"].items():
         setattr(obj, nombre, texto)

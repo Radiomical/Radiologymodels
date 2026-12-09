@@ -1,0 +1,5 @@
+services:
+  web:
+    image: radiologymodels-ensayo:sin-editor
+    environment:
+      DJANGO_SETTINGS_MODULE: ajustes_sin_editor

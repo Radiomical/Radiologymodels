@@ -2,7 +2,14 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
-## 2026-12-09 · Evaluación de Tiptap por aplicación pendiente de revisión
+## 2026-12-09 · Extensión de Tiptap y retirada de CKEditor en réplica pendientes de revisión
+
+- Publicado y verificado el commit 28 `d64b137` en `FISICA_RM`. El [bloque hasta 7.8.3.6](PLANS.md#extensión-local-y-ensayo-sin-ckeditor-783551-a-7836) se deja para el commit 29.
+- Se activaron en local 40 formularios de ocho aplicaciones con 165 editores. Ocho migraciones añaden el origen a 39 modelos. Se verificaron la copia SQLite y los valores anteriores de 72 tablas. Las 91 entradas históricas siguen protegidas.
+- Se añadieron color, tamaño y sangría, comprobación de relaciones y archivos adicionales y respaldo privado por bloques. En memoria pasaron la evaluación completa 41 de 91 entradas, frente a las 29 iniciales. La conversión voluntaria sigue limitada a Física TC.
+- Pasaron 98 pruebas en cada motor habitual. En la réplica de Django 5.2 sin paquetes ni estáticos de CKEditor pasaron 98 y se omitió el caso conocido de Pensamiento sin imagen. Sin desinstalación en el entorno habitual, despliegue ni cambios en Azure.
+
+## 2026-12-09 · Evaluación de Tiptap por aplicación aprobada
 
 - Se publicó y verificó el commit 27 `bf2c548` en `FISICA_RM`. La [evaluación 7.8.3.5.5](PLANS.md#evaluación-de-la-extensión-por-modelo-78355) queda pendiente del commit 28.
 - Se probaron 165 campos en 40 formularios temporales con altas y reaperturas sintéticas. De 91 entradas históricas, 32 pasaron la adaptación de todos sus textos y 29 también los controles de recursos y relaciones. Se generó un informe local filtrable por aplicación.

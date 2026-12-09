@@ -1,10 +1,11 @@
+from Webb.edicion import EntradaAdmin
 from django.contrib import admin
 from .models import caso_placa, caso_placa_abdomen, caso_placa_musculo, tecnica, signo_placa
 
 # Register your models here.
 # -------------------------------caso placa torax----------------------
 
-class caso_placaAdmin(admin.ModelAdmin):
+class caso_placaAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -14,7 +15,7 @@ class caso_placaAdmin(admin.ModelAdmin):
 
 
 #----------------------------------casos placa abdomen--------------------------------------------------#
-class caso_placa_abdomenAdmin(admin.ModelAdmin):
+class caso_placa_abdomenAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -24,7 +25,7 @@ class caso_placa_abdomenAdmin(admin.ModelAdmin):
 
 #----------------------------------casos placa musculo--------------------------------------------------#
 
-class caso_placa_musculoAdmin(admin.ModelAdmin):
+class caso_placa_musculoAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -33,7 +34,7 @@ class caso_placa_musculoAdmin(admin.ModelAdmin):
     list_filter= ('title','published')
 
         #----------------------------------tecnica y otros--------------------------------------------------#
-class tecnicaAdmin(admin.ModelAdmin):
+class tecnicaAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -41,7 +42,7 @@ class tecnicaAdmin(admin.ModelAdmin):
     date_hierarchy= ('published')
     list_filter= ('title','published')
 #----------------------------------signos--------------------------------------------------#
-class signo_placaAdmin(admin.ModelAdmin):
+class signo_placaAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')

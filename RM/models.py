@@ -1,3 +1,4 @@
+from Webb.origen import EntradaConOrigen
 from cgitb import strong
 from http.client import LineTooLong
 from os import link
@@ -13,7 +14,7 @@ from TC.models import *
 
 # Create your models here.
 #--------------------------- categorias patologia abdomen-----------------------------
-class rmabdomen(models.Model):
+class rmabdomen(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -62,7 +63,7 @@ class rmabdomen(models.Model):
  
  #---------------------------  patologia torax-----------------------------
 
-class rmtorax(models.Model):
+class rmtorax(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -109,7 +110,7 @@ class rmtorax(models.Model):
 
  
 #---------------------------  patologia neuro----------------------------
-class rmneuro(models.Model):
+class rmneuro(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -153,7 +154,7 @@ class rmneuro(models.Model):
 
  
 #----------------------------------patologia otros--------------------------------------------------
-class rmotros(models.Model):
+class rmotros(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -242,7 +243,7 @@ class novedadesrm(models.Model):
  
 #----------------------------------Física--------------------------------------------------#
 
-class fisicarm(models.Model):
+class fisicarm(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -285,7 +286,7 @@ class fisicarm(models.Model):
  
 
 #----------------------------------casos--------------------------------------------------#
-class casorm(models.Model):
+class casorm(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -339,7 +340,7 @@ class casorm(models.Model):
 
 
 
-class signosrm(models.Model):
+class signosrm(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")

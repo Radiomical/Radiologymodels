@@ -1,8 +1,9 @@
+from Webb.edicion import EntradaAdmin
 from django.contrib import admin
 from .models import model_telemando, model_intervencion, model_sesiones
 # Register your models here.
 #----------------------------------Categorias telemando-------------------------------------------------# 
-class model_telemandoAdmin(admin.ModelAdmin):
+class model_telemandoAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -13,7 +14,7 @@ class model_telemandoAdmin(admin.ModelAdmin):
     #recorre en forma de lista(gracias a la coma y el join) esto permite accedel al campo manytomany .
     #para cambiar el nombre de post categories y que te aparezca en el panel de administrador es la ultima linea de la def .
         #----------------------------------Categorias intervencion--------------------------------------------------#
-class model_intervencionAdmin(admin.ModelAdmin):
+class model_intervencionAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -24,7 +25,7 @@ class model_intervencionAdmin(admin.ModelAdmin):
     #recorre en forma de lista(gracias a la coma y el join) esto permite accedel al campo manytomany .
 
 #----------------------------------Categorias sesiones-------------------------------------------------
-class model_sesionesAdmin(admin.ModelAdmin):
+class model_sesionesAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')

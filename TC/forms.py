@@ -1,4 +1,5 @@
 """Edición local de Física de TC. El origen se determina siempre en el servidor."""
+import re
 from xml.etree import ElementTree as ET
 
 from django import forms
@@ -14,12 +15,34 @@ METADATOS = (
 TEXTOS = ("contenido2", "contenido3")
 
 
+def estilo_articulo(etiqueta, valor):
+    """Una propiedad por elemento. Prohibir selectores, recursos y CSS arbitrario."""
+    valor = valor.strip().rstrip(";").strip().lower()
+    propiedad, _, dato = valor.partition(":")
+    dato = dato.strip()
+    if etiqueta == "p" and propiedad == "margin-left" and dato in ("40px", "80px", "120px"):
+        return "margin-left:" + dato
+    if etiqueta == "span" and propiedad == "font-size" and re.fullmatch(r"[1-9][0-9]?(?:[.][0-9]{1,4})?(px|pt)", dato):
+        if 8 <= float(dato[:-2]) <= 36:
+            return "font-size:" + dato
+    if etiqueta == "span" and propiedad == "color":
+        if re.fullmatch("#[0-9a-f]{6}", dato):
+            return "color:" + dato
+        # Chrome puede devolver el mismo hexadecimal como tres componentes RGB.
+        rgb = re.fullmatch(r"rgb[(]([0-9]{1,3}), *([0-9]{1,3}), *([0-9]{1,3})[)]", dato)
+        if rgb and max(map(int, rgb.groups())) <= 255:
+            return "color:#" + bytes(map(int, rgb.groups())).hex()
+    raise forms.ValidationError("Estilo no admitido por el editor.")
+
+
 def validar_texto_tc(html):
     """Reconstruir solo el HTML de TC que la plantilla pública mostrará con safe."""
-    raiz = validar_fragmento(html)
+    raiz = validar_fragmento(html, validar_estilo=estilo_articulo)
     permitidas = set("p h4 strong em u br a sub sup ul ol li table tbody tr th td".split())
     for nodo in raiz.iter():
         if nodo is raiz:
+            continue
+        if nodo.tag in ("span", "p") and set(nodo.attrib) == {"style"}:
             continue
         if nodo.tag not in permitidas or set(nodo.attrib) - ({"href"} if nodo.tag == "a" else set()):
             raise forms.ValidationError("Usa los formatos de la barra y los campos separados de imagen.")

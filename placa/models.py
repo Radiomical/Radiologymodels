@@ -1,3 +1,4 @@
+from Webb.origen import EntradaConOrigen
 from cgitb import strong
 from os import link
 from unicodedata import name
@@ -9,7 +10,7 @@ from django.views.generic import ListView
 from TC.models import *
 
 # --------------------------- casos torax--------------------------------------------
-class caso_placa(models.Model):
+class caso_placa(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -55,7 +56,7 @@ class caso_placa(models.Model):
     def __str__(self):
           return self.title
 # --------------------------- casos abdomen--------------------------------------------
-class caso_placa_abdomen(models.Model):
+class caso_placa_abdomen(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -101,7 +102,7 @@ class caso_placa_abdomen(models.Model):
     def __str__(self):
           return self.title
 # --------------------------- casos musculo--------------------------------------------
-class caso_placa_musculo(models.Model):
+class caso_placa_musculo(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -147,7 +148,7 @@ class caso_placa_musculo(models.Model):
     def __str__(self):
           return self.title
 # --------------------------- tecnica--------------------------------------------
-class tecnica(models.Model):
+class tecnica(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -186,7 +187,7 @@ class tecnica(models.Model):
           return self.title
 # --------------------------- signos placa--------------------------------------------
 
-class signo_placa(models.Model):
+class signo_placa(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")

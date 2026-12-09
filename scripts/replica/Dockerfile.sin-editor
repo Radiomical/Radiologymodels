@@ -1,0 +1,5 @@
+# Solo para el ensayo aislado. La imagen de referencia sigue disponible para volver atrás.
+FROM radiologymodels-ensayo:django52
+USER root
+RUN python -m pip uninstall -y django-ckeditor django-js-asset && python -m pip check
+USER 65534:65534

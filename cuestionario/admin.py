@@ -1,3 +1,4 @@
+from Webb.edicion import EntradaAdmin
 from django.contrib import admin
 from cuestionario.models import Cliente
 from cuestionario.models import TiposPersonalidades, Resultadosbusquedas, Categoriaresultadosbusqueda, Informepredefinido
@@ -9,7 +10,7 @@ admin.site.register(TiposPersonalidades)
 
 
 #----------------------------------Categorias abdomen--------------------------------------------------# 
-class ResultadosbusquedasAdmin(admin.ModelAdmin):
+class ResultadosbusquedasAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -21,7 +22,7 @@ class CategoriaresultadosbusquedaAdmin(admin.ModelAdmin):
  
     search_fields=('title',  )
 
-class InformepredefinidoAdmin(admin.ModelAdmin):
+class InformepredefinidoAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')

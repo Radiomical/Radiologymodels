@@ -1,3 +1,4 @@
+from Webb.edicion import EntradaAdmin
 from django import forms
 from django.conf import settings
 from django.contrib import admin
@@ -18,7 +19,7 @@ from .models import tcabdomen,  tctorax, tcneuro,  tcotros,  fisicatc,  casotc, 
 
 # Register your models here.
 #----------------------------------Categorias abdomen--------------------------------------------------# 
-class tcabdomenAdmin(admin.ModelAdmin):
+class tcabdomenAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -31,7 +32,7 @@ class tcabdomenAdmin(admin.ModelAdmin):
 
  
         #----------------------------------Categorias patologia neuro--------------------------------------------------#
-class tcneurorAdmin(admin.ModelAdmin):
+class tcneurorAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -44,7 +45,7 @@ class tcneurorAdmin(admin.ModelAdmin):
 
  
  #----------------------------------Categorias patologia otros--------------------------------------------------#     
-class tcotrosAdmin(admin.ModelAdmin):
+class tcotrosAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -57,7 +58,7 @@ class tcotrosAdmin(admin.ModelAdmin):
 
  
 #----------------------------------Categorias patologia torax--------------------------------------------------# 
-class tctoraxAdmin(admin.ModelAdmin):
+class tctoraxAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -139,7 +140,12 @@ class fisicatcAdmin(admin.ModelAdmin):
                         contexto["error"] = "Falta confirmación o la revisión ha cambiado o caducado. Vuelve a comparar."
                         estado = 409
                     else:
-                        conversion.aplicar(obj, plan)
+                        try:
+                            conversion.aplicar(obj, plan)
+                        except ValidationError as error:
+                            transaction.set_rollback(True)
+                            contexto["error"] = " ".join(error.messages)
+                            return TemplateResponse(request, "admin/tc/fisicatc/comparar.html", contexto, status=409)
                         self.log_change(request, obj, "Copia privada y operación de Física TC: " + plan["accion"])
                         self.message_user(request, "Copia guardada y ambos textos actualizados.")
                         return HttpResponseRedirect(volver)
@@ -211,7 +217,7 @@ class fisicatcAdmin(admin.ModelAdmin):
 
  
 #----------------------------------casos--------------------------------------------------#
-class casotcAdmin(admin.ModelAdmin):
+class casotcAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -232,7 +238,7 @@ class novedadestcAdmin(admin.ModelAdmin):
  
 
 #----------------------------------signos--------------------------------------------------#
-class signostcAdmin(admin.ModelAdmin):
+class signostcAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')

@@ -22,7 +22,7 @@ td:before{content:attr(data-titulo);font-weight:600;margin-right:10px}td{padding
 @media print{nav{display:none}tr{break-inside:avoid}*{color:black!important;background:white!important}}
 </style>
 <main>
-<header><small>RADIOLOGYMODELS · 7.8.3.5.5 · {{ fecha }}</small>
+<header><small>RADIOLOGYMODELS · 7.8.3.5.5.2 · {{ fecha }}</small>
 <h1>Compatibilidad de Tiptap</h1>
 <p>El ensayo distingue la creación de artículos de la conversión de textos antiguos. Las pruebas se hicieron en una copia temporal. Ningún artículo original se convirtió.</p></header>
 <section>
@@ -31,7 +31,7 @@ td:before{content:attr(data-titulo);font-weight:600;margin-right:10px}td{padding
 <div><strong>{{ total.con_recursos }} de {{ total.entradas }}</strong>pasan además el control de recursos y relaciones</div>
 </section>
 <h2>Resultados por modelo</h2>
-<p>«Textos» cuenta campos editables frente a los que tienen contenido. «Entradas» exige que pasen todos los textos del artículo. «Con recursos» excluye además archivos ausentes, campos de archivo adicionales, relaciones con datos y conjuntos de más de 16 MiB.</p>
+<p>«Textos» cuenta campos editables frente a los que tienen contenido. «Entradas» exige que pasen todos los textos del artículo. «Con recursos» exige comprobar también la instantánea, los archivos y los vínculos. Los archivos que superan el presupuesto de 16 MiB se respaldan por separado.</p>
 <nav><label>Aplicación <select id="app"><option value="">Todas</option>{% for app in apps %}<option>{{ app }}</option>{% endfor %}</select></label>
 <label><input type="checkbox" id="muestras"> Solo con entradas locales</label>
 <output aria-live="polite">{{ filas|length }} modelos</output></nav>
@@ -45,7 +45,7 @@ td:before{content:attr(data-titulo);font-weight:600;margin-right:10px}td{padding
 <td data-titulo="Observaciones">{{ notas }}</td></tr>{% endfor %}</tbody></table>
 <footer><h2>Cómo interpretar el ensayo</h2>
 <p>Los indicadores superiores siempre resumen el conjunto completo. Las observaciones pueden coincidir en una misma entrada. Una adaptación admite cambios de formato y requiere revisión visual. «Sin muestras» indica que no hay artículos locales para comprobar la conversión.</p>
-<p>Se compararon texto y enlaces, se editó y deshizo en Chrome y se ensayó la recuperación de los campos en memoria. Solo se consultaron las rutas y tamaños de los archivos. Este informe no certifica el diseño público, una copia de los archivos ni un despliegue.</p></footer>
+<p>Se compararon texto y enlaces, se editó y deshizo en Chrome y se ensayó la recuperación de los campos en memoria. Se probaron copias temporales de los recursos de artículos compatibles. Este informe no certifica el diseño público ni un despliegue.</p></footer>
 </main>
 <script>
 const app=document.querySelector('#app'), muestras=document.querySelector('#muestras');

@@ -1,8 +1,9 @@
+from Webb.edicion import EntradaAdmin
 from django.contrib import admin
 from .models import Post, fisica, caso, musculo, otros, pediatria 
 # Register your models here.
 #----------------------------------Categorias abdomen--------------------------------------------------# 
-class PostAdmin(admin.ModelAdmin):
+class PostAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -15,7 +16,7 @@ class PostAdmin(admin.ModelAdmin):
 
 
  #----------------------------------Categorias patologia pediatria--------------------------------------------------#     
-class pediatriaAdmin(admin.ModelAdmin):
+class pediatriaAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -27,7 +28,7 @@ class pediatriaAdmin(admin.ModelAdmin):
     #para cambiar el nombre de post categories y que te aparezca en el panel de administrador es la ultima linea de la def .
 
 #----------------------------------Categorias patologia musculo--------------------------------------------------# 
-class musculoAdmin(admin.ModelAdmin):
+class musculoAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -52,7 +53,7 @@ class otroAdmin(admin.ModelAdmin):
 
     
 #----------------------------------otra patologia--------------------------------------------------#
-class otrosAdmin(admin.ModelAdmin):
+class otrosAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -63,7 +64,7 @@ class otrosAdmin(admin.ModelAdmin):
 
 #----------------------------------fisica--------------------------------------------------#
 
-class fisicaAdmin(admin.ModelAdmin):
+class fisicaAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')
@@ -73,7 +74,7 @@ class fisicaAdmin(admin.ModelAdmin):
 
 
 #----------------------------------casos--------------------------------------------------#
-class casoAdmin(admin.ModelAdmin):
+class casoAdmin(EntradaAdmin):
     readonly_fields= ('created','updated')
     list_display=('title','published')
     ordering= ( 'published','created')

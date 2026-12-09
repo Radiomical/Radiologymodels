@@ -8,6 +8,9 @@ SECRET_KEY = get_random_secret_key()
 DEBUG = True
 # Los pilotos se activan por separado y solo en desarrollo y pruebas.
 TC_TIPTAP_LOCAL = True
+RESPALDOS_ARTICULOS = BASE_DIR / ".local" / "respaldos-articulos"
+# Cada aplicación puede volver al formulario anterior de forma independiente.
+APPS_TIPTAP = ("TC", "blog", "cuestionario", "RM", "placa", "medicina", "MAS", "AVANCE")
 FISICARM_TIPTAP_LOCAL = True
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 

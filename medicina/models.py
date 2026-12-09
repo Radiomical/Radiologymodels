@@ -1,3 +1,4 @@
+from Webb.origen import EntradaConOrigen
 from cgitb import strong
 from os import link
 from unicodedata import name
@@ -8,7 +9,7 @@ from ckeditor.fields import RichTextField
 from django.views.generic import ListView
 
 # ---------------------------------------------------------medicina otros aspectos------------------------------
-class medicina(models.Model):
+class medicina(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -48,7 +49,7 @@ class medicina(models.Model):
     def __str__(self):
           return self.title
 # ---------------------------------------------------------medicina anatomia------------------------------
-class medicina_anatomia(models.Model):
+class medicina_anatomia(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")

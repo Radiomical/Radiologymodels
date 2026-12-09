@@ -1,3 +1,4 @@
+from Webb.origen import EntradaConOrigen
 from django.db import models
 from cgitb import strong
 from os import link
@@ -26,7 +27,7 @@ class cuestionario:
     #variable de Antonio es C
     # para borrar una variable en table es variable= Cliente.objects.get (su id de la tabla de base de datos+enter+variable.delete())
 #--------------------- BUSQUEDA CASOS------------------------------
-class Resultadosbusquedas(models.Model):
+class Resultadosbusquedas(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -76,7 +77,7 @@ class Categoriaresultadosbusqueda(models.Model):
     def __str__(self):
         return self.title
 
-class Informepredefinido(models.Model):
+class Informepredefinido(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
      

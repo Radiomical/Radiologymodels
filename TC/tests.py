@@ -81,4 +81,8 @@ class EdicionFisicaTC(TestCase):
     def test_sin_piloto(self):
         pagina = self.editor.get(self.alta)
         self.assertNotContains(pagina, "tiptap.min.js")
-        self.assertContains(pagina, "ckeditor.js")
+        from django.conf import settings
+        if "ckeditor" in settings.INSTALLED_APPS:
+            self.assertContains(pagina, "ckeditor.js")
+        else:
+            self.assertNotContains(pagina, "ckeditor.js")

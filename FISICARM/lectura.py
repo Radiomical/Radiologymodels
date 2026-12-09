@@ -16,7 +16,7 @@ ETIQUETAS = frozenset(
 validar_url = URLValidator(schemes=["https", "http"])
 
 
-def validar_fragmento(fragmento):
+def validar_fragmento(fragmento, *, validar_estilo=None):
     """Admite varios párrafos de CKEditor y el MathML procedente del Word."""
     # El contenedor permite varios nodos hermanos. No aceptamos declaraciones XML,
     # entidades externas ni instrucciones de procesamiento del texto recibido.
@@ -36,6 +36,10 @@ def validar_fragmento(fragmento):
             raise ValidationError("El contenido tiene demasiados niveles de anidamiento.")
         pendientes.extend((hijo, nivel + 1) for hijo in nodo)
         if nodo is raiz:
+            continue
+        # El perfil opcional de artículos valida su CSS por separado. RM sigue sin admitirlo.
+        if validar_estilo and nodo.tag in ("span", "p") and set(nodo.attrib) == {"style"}:
+            nodo.attrib["style"] = validar_estilo(nodo.tag, nodo.attrib["style"])
             continue
         if nodo.tag not in ETIQUETAS:
             raise ValidationError("Hay etiquetas que no se admiten en este bloque.")

@@ -295,10 +295,11 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
     - [x] 7.8.3.5.4 Implementar y ensayar la conversión voluntaria con copia, comparación y restauración en Física TC.
     - [x] Revisar la comparación y los límites de restauración y publicar el commit 27.
     - [x] 7.8.3.5.5 Evaluar la extensión por modelo y aplicación con muestras propias.
-    - [ ] Revisar el informe y decidir el alcance de la activación antes del commit 28.
-    - [ ] Propuesta 7.8.3.5.5.1 Extender altas y reaperturas de Tiptap al resto de TC y después al blog, con históricos protegidos.
-    - [ ] Propuesta 7.8.3.5.5.2 Adaptar el respaldo de archivos y relaciones y evaluar formatos pendientes antes de habilitar otras conversiones.
-    - [ ] 7.8.3.6 Ensayar la retirada segura de CKEditor 4 tras validar la transición.
+    - [x] Aprobar el informe y publicar el commit 28 en FISICA_RM.
+    - [x] 7.8.3.5.5.1 Activar altas y reaperturas locales en TC y el blog, con históricos protegidos.
+    - [x] 7.8.3.5.5.2 Adaptar respaldos y formatos. Extender las altas locales a los demás formularios registrados.
+    - [x] 7.8.3.6 Ensayar la retirada de CKEditor 4 en la réplica con Django 5.2.
+    - [ ] Revisión del autor antes del commit 29. Decidir por separado la retirada definitiva y el tratamiento del HTML no compatible.
 - [ ] 7.9 Ensayar el despliegue y la recuperación en la copia. Requerir una decisión separada antes de la fase 8 de integración y despliegue.
 
 #### Auditoría local 7.1
@@ -628,9 +629,48 @@ El commit 26 `75b361c` está en GitHub. El autor aprobó el bloque en el commit 
 
 **Pruebas del 9 de diciembre.** Repetir los comandos de comprobación, pruebas, navegador y PostgreSQL del piloto anterior con el controlador local de 7.2. Pasaron 94 pruebas por motor. [Los casos de conversión](TC/test_conversion.py) comprueban permisos, confirmación, firma, cambios concurrentes, respaldo manipulado, recursos, nulos y reversión ante un fallo simulado. [El verificador](scripts/verificar_tc.py) convirtió y restauró las cinco entradas dentro de una copia en memoria. Coincidieron nueve huellas y se conservaron 15 enlaces. Chrome editó las nueve propuestas, comprobó la comparación sintética a 390 y 1440 px y se validaron 902 bloques de RM. Sin despliegue, conversión masiva ni extensión a otras aplicaciones.
 
+#### Extensión local y ensayo sin CKEditor 7.8.3.5.5.1 a 7.8.3.6
+
+El commit 28 `d64b137` está en GitHub. Este bloque del 9 de diciembre de 2026 queda pendiente de revisión antes del commit 29. Se detiene antes de 7.9.
+
+**Formularios.** [EntradaConOrigen](Webb/origen.py) declara una columna no editable. [EntradaAdmin](Webb/edicion.py) elige Tiptap en las altas y en las reaperturas con procedencia conocida. En las entradas históricas y de origen desconocido solo admite metadatos de una lista explícita y guarda únicamente los modificados y la fecha de edición, cuando existe. Los archivos y las relaciones no entran en ese formulario. Física TC conserva su tratamiento específico. Las novedades de TC y RM siguen sin registrar en Admin. [La configuración local](Webb/settings_local.py) activa las ocho aplicaciones. No se han alterado los ajustes de producción.
+
+Se modificaron models.py y admin.py de TC, blog, cuestionario, RM, placa, medicina, MAS y AVANCE. Las ocho migraciones de origen añaden la columna a 39 modelos. Física TC ya la tenía. Se aplicaron exclusivamente esas migraciones en SQLite local tras comprobar `.local/antes-editores-20261209-165751.sqlite3`. Coincidieron los valores previos de 1.525 filas en 72 tablas de datos. Se comprobaron integridad y claves externas. Las 91 entradas siguen marcadas como históricas. Queda pendiente en SQLite la migración previa `FISICARM.0009_base_transferencia`, fuera de esta intervención. Una reversión de las columnas de procedencia requiere conservar antes las marcas de las altas nuevas.
+
+**Formatos y respaldos.** [El editor de artículos](frontend/fisicarm/editor.js) añade color, tamaño y sangría. [El formulario](TC/forms.py) limita los estilos permitidos, sin ampliar el perfil de bloques de Física RM. [La conversión](TC/conversion.py) admite también cursiva y negrita de etiquetas antiguas. Los estilos descartados se avisan y los no reconocidos impiden la conversión. [El respaldo](Webb/respaldos.py) descubre todos los campos de archivo y guarda las claves de las relaciones. Los primeros 16 MiB disponibles se usan para archivos completos en la instantánea. Los que no caben se copian por bloques bajo `.local/respaldos-articulos` con SHA-256. La revisión no escribe archivos. Hay que respaldar también esa carpeta cuando contenga datos. Tras un fallo de la transacción puede quedar una copia íntegra reutilizable. No hay purga automática.
+
+**Resultados comparables.** El informe original corresponde al commit 28. El [verificador actualizado](scripts/evaluar_editores.py) ya utiliza los formularios activos y genera `.local/compatibilidad-tiptap-actual.html`. La prueba incluye un POST manipulado por histórico, una copia temporal de recursos para los candidatos y la recuperación exacta de los campos en memoria.
+
+| Prueba | Antes | Ahora |
+|---|---:|---:|
+| Campos con edición visual tras adaptar | 192 de 303 | 212 de 303 |
+| Entradas con todos sus textos compatibles | 32 de 91 | 41 de 91 |
+| Entradas que también pasan recursos y vínculos | 29 de 91 | 41 de 91 |
+| Candidatas en TC / blog / cuestionario con recursos | 14 / 11 / 4 | 22 / 15 / 4 |
+
+Los 40 formularios y sus 165 editores pasaron alta y reapertura con datos sintéticos. Se conservaron los 91 históricos ante envíos manipulados. El cambio de criterios de respaldo explica parte de la mejora. En 15 artículos hay imágenes incrustadas. Solo Física TC ofrece conversión voluntaria en Admin. Se mantienen pendientes muestras históricas representativas de las otras cinco aplicaciones que carecen de artículos en local. Ninguna conversión de ensayo se conservó. El navegador comprobó la barra de artículos a 390 y 1440 px, la edición de las nueve propuestas de Física TC y 902 bloques de Física RM.
+
+**Retirada en réplica.** [El ensayo](scripts/ensayar_sin_ckeditor.py) parte de la imagen de Django 5.2 de 7.8, de la revisión confirmada y de los archivos explícitos en revisión. Usa las plantillas v1, red interna y PostgreSQL desechable. [La imagen derivada](scripts/replica/Dockerfile.sin-editor) desinstala django-ckeditor y django-js-asset. [El adaptador](scripts/replica/campo_historico.py) conserva la ruta de importación de RichTextField mediante TextField sin widget. Solo se instala en la copia de Docker. No se reescribieron migraciones antiguas. Se verificaron migraciones desde cero, ausencia de cambios de esquema pendientes y ausencia de paquetes y estáticos de CKEditor. Django 5.2.20 con PostgreSQL 18.6 ejecutó 99 pruebas, 98 correctas y la omisión conocida de Pensamiento sin imagen en el diseño v1. El contenedor y los volúmenes del ensayo se retiraron. El entorno de trabajo sigue teniendo las dependencias originales. No se debe desinstalar CKEditor allí sin resolver primero la compatibilidad de las importaciones y la configuración.
+
+**Comprobación manual.** Reiniciar el lanzador local. Con OTP abrir Añadir en TC abdomen y en el blog. Escribir textos distintos y aplicar color, tamaño y sangría. Cancelar para no publicar una prueba local. En una histórica comprobar la consulta sin editor y salir sin guardar. Solo en Física TC se ofrece comparar la conversión. Revisar el informe filtrando por aplicación.
+
+**Repetición desde webpage** con Docker Desktop, la imagen de 7.8 y las herramientas de navegador de 7.4. Las 98 pruebas ordinarias pasaron en SQLite y en PostgreSQL 18.6. El ensayo de transferencia confirmó 1.138 huellas, 83 estáticos, 34 módulos y 70 tablas externas intactas.
+
+```powershell
+npm.cmd --prefix frontend/fisicarm run build
+.\.venv\Scripts\python.exe -B manage.py check --settings=Webb.settings_local
+.\.venv\Scripts\python.exe -B manage.py makemigrations --dry-run --check --settings=Webb.settings_test
+.\.venv\Scripts\python.exe -B manage.py test --settings=Webb.settings_test --noinput
+.\.venv\Scripts\python.exe -B -m scripts.verificar_editor
+.\.venv\Scripts\python.exe -B -m scripts.evaluar_editores
+.\.venv\Scripts\python.exe -B -m scripts.ensayar_sin_ckeditor
+# Con el PYTHONPATH temporal indicado en 7.2
+.\.venv\Scripts\python.exe -B -m scripts.verificar_postgresql --version-pg 18.6
+```
+
 #### Evaluación de la extensión por modelo 7.8.3.5.5
 
-El commit 27 `bf2c548` está en GitHub. Este ensayo local evalúa el perfil de Física TC sin activar editores adicionales, cambiar esquemas ni convertir artículos reales. Las cifras del 9 de diciembre solo representan los registros disponibles en la SQLite local. Los artículos de RM de la tabla pertenecen a la aplicación histórica RM, independiente de FISICARM.
+El commit 27 `bf2c548` está en GitHub. Este ensayo inicial del commit 28 evaluó el perfil de Física TC sin activar editores adicionales, cambiar esquemas ni convertir artículos reales. Las cifras del 9 de diciembre solo representan los registros disponibles en la SQLite local. Los artículos de RM de la tabla pertenecen a la aplicación histórica RM, independiente de FISICARM.
 
 | Aplicación | Modelos | Formularios probados | Campos de alta | Textos editables / con contenido | Entradas con todos los textos / total | También pasan recursos y relaciones |
 |---|---:|---:|---:|---:|---:|---:|
@@ -648,7 +688,7 @@ El commit 27 `bf2c548` está en GitHub. Este ensayo local evalúa el perfil de F
 
 ```powershell
 .\.venv\Scripts\python.exe -B -m scripts.evaluar_editores
-Start-Process .\.local\compatibilidad-tiptap.html
+Start-Process .\.local\compatibilidad-tiptap-actual.html
 .\.venv\Scripts\python.exe -B manage.py test --settings=Webb.settings_test --noinput
 ```
 

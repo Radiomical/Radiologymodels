@@ -1,3 +1,4 @@
+from Webb.origen import EntradaConOrigen
 from cgitb import strong
 from os import link
 from unicodedata import name
@@ -8,7 +9,7 @@ from ckeditor.fields import RichTextField
 from django.views.generic import ListView
 # Create your models here.
 #--------------------------- categorias telemando-----------------------------
-class model_telemando(models.Model):
+class model_telemando(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -50,7 +51,7 @@ class model_telemando(models.Model):
 
  #---------------------------  intervencion----------------------------
 
-class model_intervencion(models.Model):
+class model_intervencion(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")
@@ -92,7 +93,7 @@ class model_intervencion(models.Model):
     def __str__(self):
           return self.title
 #---------------------------  sesiones----------------------------
-class model_sesiones(models.Model):
+class model_sesiones(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")

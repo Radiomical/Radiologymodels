@@ -21,7 +21,7 @@ def revisar_historicos(cliente):
     exigir(connection.vendor == "sqlite" and connection.connection.execute(
         "PRAGMA database_list").fetchall()[0] == (0, "main", ""), "Se necesita la copia en memoria.")
     antes = huellas()
-    call_command("migrate", "TC", "0014", verbosity=0, interactive=False)
+    call_command("migrate", "TC", verbosity=0, interactive=False)
     exigir(antes == huellas(), "La migración alteró los textos.")
     campos_tc = []
     registros = valores = 0
@@ -70,8 +70,10 @@ def revisar_alta(cliente, datos):
     url = reverse("admin:TC_fisicatc_change", args=[obj.pk])
     pagina = BeautifulSoup(cliente.get(url).content, "html.parser")
     publica = cliente.get(reverse("TC:fisicatc", args=[obj.pk])).content.decode()
+    from TC.forms import validar_texto_tc
     for nombre in TEXTOS:
+        esperado = validar_texto_tc(datos[nombre])
         campo = pagina.select_one(f"textarea[data-tiptap][name={nombre}]")
-        exigir(campo.text.strip() == datos[nombre] and datos[nombre] in publica,
+        exigir(campo.text.strip() == esperado and esperado in publica,
                "El texto de TC no coincide al reabrir o leer.")
     print("TC. Alta, reapertura y lectura pública correctas.")

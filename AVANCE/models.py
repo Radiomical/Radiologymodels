@@ -1,3 +1,4 @@
+from Webb.origen import EntradaConOrigen
 from django.db import models
 from cgitb import strong
 from os import link
@@ -8,7 +9,7 @@ from ckeditor.fields import RichTextField
 from django.views.generic import ListView
 
 # Create your models here.
-class entrada_IA(models.Model):
+class entrada_IA(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     imagen= models.ImageField(verbose_name="Imagen_entrada", upload_to="AVANCE", null=True, blank= True)
@@ -37,7 +38,7 @@ class entrada_IA(models.Model):
           return self.title
     
 
-class Herramienta_IA(models.Model):
+class Herramienta_IA(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     description= models.CharField(max_length=150, verbose_name="Descripción", default= "Descrúbelo")
@@ -66,7 +67,7 @@ class Herramienta_IA(models.Model):
     def __str__(self):
           return self.title    
     
-class Noticia_IA(models.Model):
+class Noticia_IA(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     description= models.CharField(max_length=150, verbose_name="Descripción", default= "Descrúbelo")
@@ -96,7 +97,7 @@ class Noticia_IA(models.Model):
           return self.title      
     
  
-class Proyecto_IA(models.Model):
+class Proyecto_IA(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
      
@@ -125,7 +126,7 @@ class Proyecto_IA(models.Model):
           return self.title       
 
 #------------------------------------------------------- PENSAMIENTOS-------------------------------------------------------
-class Escrito_Pensamiento(models.Model):
+class Escrito_Pensamiento(EntradaConOrigen):
 
     title= models.CharField(max_length=100, verbose_name="Título")
     imagen= models.ImageField(verbose_name="imgescrito1", upload_to="AVANCE", null=True, blank= True)
@@ -154,7 +155,7 @@ class Escrito_Pensamiento(models.Model):
     def __str__(self):
         return self.title
     
-class Frase_Pensamiento(models.Model):
+class Frase_Pensamiento(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     description= models.CharField(max_length=150, verbose_name="Descripción", default= "Descrúbelo")
@@ -173,7 +174,7 @@ class Frase_Pensamiento(models.Model):
     def __str__(self):
           return self.title      
 #----------------------------------------------------NEUROCIENCIA-------------------------------------------------------
-class entrada_Neuro(models.Model):
+class entrada_Neuro(EntradaConOrigen):
 
     title= models.CharField(max_length=100, verbose_name="Título")
     imagen= models.ImageField(verbose_name="entrada_Neuro", upload_to="AVANCE", null=True, blank= True)
@@ -201,7 +202,7 @@ class entrada_Neuro(models.Model):
     def __str__(self):
         return self.title
     
-class Noticia_Neuro(models.Model):
+class Noticia_Neuro(EntradaConOrigen):
     
     title= models.CharField(max_length=100, verbose_name="Título")
     description= models.CharField(max_length=150, verbose_name="Descripción", default= "Descrúbelo")
