@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Ensayo privado de las dos versiones 8.6
+
+- Publicado y comprobado el commit 33 `ffaad00` en FISICA_RM. main sigue en `1d00865`.
+- Instalados en paralelo 1.572 archivos de código y recursos de origen y 1.442 estáticos recopilados. Se usaron Nginx y Gunicorn privados, SQLite temporal y un túnel SSH. Sin cambios en la web pública, Ubuntu ni PostgreSQL de producción.
+- Verificados el acceso con OTP, el guardado de texto, 34 simuladores visibles, la navegación móvil y de escritorio y el retorno a la original a través del proxy privado. Medidas y límites en [PLANS.md](PLANS.md).
+- Ajustado el cierre del cliente SSH tras detectar una conexión pendiente del navegador. Se verificó el puerto libre y se probó la corrección con procesos locales. [Instrucciones para repetir el ensayo](scripts/RECUPERACION.md).
+
 ## 2026-12-09 · Preparación de la candidata 8.5.4
 
 - Publicado y comprobado el commit 32 `9deafd0` en FISICA_RM. main no cambió.

@@ -782,7 +782,7 @@ Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La a
   - [x] **8.5.2** El propietario confirmó «Entorno paralelo verificado» en la VM. El instalador comprobó Python 3.12.16, el entorno nuevo, las raíces TLS y la continuidad del Python anterior y de los procesos principales de Nginx y Gunicorn.
   - [x] **8.5.3** Revisar y fijar las dependencias, probar el lote en Docker e instalarlo en el entorno paralelo. El propietario confirmó las 48 versiones y la continuidad de los procesos principales.
   - [x] **8.5.4** Ajustes y paquete comprobados en Docker. El propietario confirmó que la VM validó la unidad de Gunicorn sin instalarla y que los procesos originales siguieron sin cambios.
-- [ ] **8.6** Instalar en paralelo y probar en privado las dos versiones, conmutación y recuperación.
+- [x] **8.6** Instalar en paralelo y probar en privado las dos versiones, conmutación y recuperación.
 - [ ] **8.7** Acordar ventana de mantenimiento, renovar copias y validar migraciones, compatibilidad de retorno y transferencia de Física RM.
 - [ ] **8.8** Activar la nueva web únicamente con autorización y comprobaciones favorables.
 - [ ] **8.9** Monitorizar errores, accesos, tareas, recursos y contenido.
@@ -817,7 +817,30 @@ El preparador SSH contrastó la zona privada de Azure, el servidor oficial y la 
 
 El ensayo del ZIP sin red cargó 20 aplicaciones y leyó 124 migraciones sin ejecutar ninguna. Se comprobó el rechazo de permisos inseguros, destinos distintos y solapamiento de directorios. Se recogieron los estáticos en el entorno temporal y se probó el formulario del administrador a través del socket Unix, con redirección HTTP y rechazo de un dominio ajeno. Sigue abierto el aviso security.W004 sobre HSTS. No se conectó el candidato a PostgreSQL de producción ni se instaló el código en la VM.
 
-Antes de la prueba privada de 8.6, revisar el acceso de Nginx a los estáticos, HTTPS, el aislamiento de las escrituras y las integraciones externas. No habilitar cron, correo ni el portal con datos reales durante el ensayo. La prueba de OTP y edición necesita una base aislada con escritura. Las migraciones en producción se reservan para 8.7. El commit 33 queda pendiente de revisión.
+El commit 33 `ffaad00` se publicó y verificó en FISICA_RM. main sigue en `1d00865`.
+
+#### Ensayo privado y recuperación · 8.6
+
+El 9 de diciembre se instaló en la VM el mismo ZIP privado de 8.5.4. [El lanzador](scripts/ensayar_vm.py) comprueba su huella y abre el túnel. [El supervisor](scripts/produccion/previa.py) coteja el contenido, alterna las configuraciones del proxy de ensayo y comprueba la continuidad de los servicios originales. [Los ajustes](scripts/produccion/ajustes_previa.py) y [los datos sintéticos](scripts/produccion/datos_previa.py) aíslan las escrituras. La unidad de producción queda sin instalar. No se modificaron Ubuntu, el enrutamiento público ni PostgreSQL.
+
+- [x] **8.6.1** Verificados 1.572 archivos del paquete en `~/webpage_nueva/codigo`.
+- [x] **8.6.2** Recopilados y cotejados 1.442 estáticos. Se contrastaron los bytes servidos de JS, CSS, Tiptap y una imagen de prueba. Las rutas privadas devolvieron 404. Host ajeno y POST se rechazaron.
+- [x] **8.6.3** Segundo Gunicorn con un trabajador y Nginx privado por sockets Unix. HTTPS interno con certificado temporal. SQLite desechable para migraciones, rechazo sin OTP, acceso con OTP y guardado de un bloque de texto.
+- [x] **8.6.4** [Chrome por SSH](scripts/verificar_previa.cjs) recorrió seis páginas a 390 y 1440 px, sin desbordamiento horizontal ni excepciones de página. El control de tiempo cambió Mz del 10,5 % al 96,4 % en ambos tamaños. Se abrieron los 34 paneles del laboratorio a 1440 px. No se probaron todas las combinaciones de parámetros.
+- [x] **8.6.5** Secuencia privada anterior → nueva → anterior → nueva → anterior, con parada y arranque de la candidata. El propietario confirmó el cierre y el retorno. Los PID principales originales se conservaron. Una conexión del navegador mantuvo el cliente SSH en espera tras el retorno. Se cerró únicamente ese cliente y se comprobó que el puerto 8765 quedó libre. Se ensayó la corrección del lanzador en Windows con dos procesos locales, normal y retenido, sin repetir la conexión a la VM.
+
+| Proceso en la VM | RSS en MiB | CPU durante las consultas, % de un núcleo |
+|---|---:|---:|
+| Gunicorn nuevo | 105 | 88,6 |
+| Nginx privado | 9 | 5,5 |
+| Gunicorn original | 440 | 0,0 |
+| Nginx original | 44 | 0,0 |
+
+Quedaban 1.985 MiB disponibles. RSS puede contar memoria compartida varias veces. Las consultas se dirigieron a la candidata. La muestra no permite comparar rendimiento ni estimar capacidad concurrente.
+
+[Docker sin red](scripts/produccion/probar_previa.py) con [Nginx aislado](scripts/produccion/Dockerfile.previa) verificó el rechazo de un ZIP truncado, dos recorridos, la limpieza temporal y la conservación de cambios en destino. La respuesta anterior se simuló en Docker. En la VM se consultó la portada real con su CSS y JS por HTTPS local.
+
+**Pendiente de revisión para el commit 34.** Seguir la [guía de recuperación](scripts/RECUPERACION.md). Antes de publicar faltan el acceso mínimo del Nginx público a los recursos, la configuración definitiva de HTTPS y HSTS y la prueba de las dos versiones contra una copia del esquema migrado con sus medios. Revisar roles, tareas e integraciones y renovar copias en una ventana acordada. El retorno privado no demuestra la reversibilidad de escrituras de producción.
 
 #### Protección local de la configuración · 8.1 y 8.2
 

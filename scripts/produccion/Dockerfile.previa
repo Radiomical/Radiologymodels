@@ -1,0 +1,7 @@
+# Usar el binario de Nginx aislado de las bibliotecas de Ubuntu.
+FROM nginx:stable-alpine AS proxy
+FROM radiologymodels-ensayo:produccion853
+COPY --from=proxy /usr/sbin/nginx /opt/proxy/nginx
+COPY --from=proxy /lib/ /opt/proxy/lib/
+COPY --from=proxy /usr/lib/ /opt/proxy/usr/lib/
+COPY --from=proxy /etc/nginx/mime.types /etc/nginx/mime.types

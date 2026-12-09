@@ -116,7 +116,35 @@ La carpeta pública de medios sigue siendo la de la instalación original. El pe
 
 La comprobación manual por SSH se limita a `systemd-analyze --man=no verify ~/webpage_nueva/preparacion/gunicorn-rm.service`, `stat -c '%a %n' ~/webpage_nueva/privado{,/conexion.json}` y `systemctl is-active nginx gunicorn`. El comando de validación examina la unidad sin arrancarla.
 
-Antes de la prueba de 8.6, revisar el acceso de Nginx únicamente a los estáticos recopilados, sustituir la cabecera X-Forwarded-Proto por el esquema real del proxy de confianza y definir cómo probar HTTPS de forma privada. Mantener cerradas las rutas de código y secretos. Las carpetas 0700 no deben abrirse en bloque. El aviso security.W004 queda para la decisión de HSTS antes de la publicación. Revisar por separado las integraciones externas, las tareas programadas y los permisos de escritura antes de habilitarlos.
+## Ensayo privado y retorno · 8.6
+
+El lanzador requiere el ZIP privado original de 8.5.4 bajo `.local/candidato854-*/codigo.zip`. Conservarlo junto a su huella fuera de Git. Regenerarlo puede cambiar los metadatos de compresión. Una huella distinta requiere una nueva revisión. El supervisor comprueba el SHA-256 antes de extraer y vuelve a cotejar los archivos instalados. Si detecta un cambio, se detiene y conserva el destino.
+
+Desde PowerShell en `webpage`, con la clave del servidor SSH ya verificada, sustituir el destino por el usuario y el servidor propios.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m scripts.ensayar_vm usuario@servidor
+```
+
+1. Solo se instala bajo `~/webpage_nueva`. La carpeta `codigo/static` es fuente de recursos y `publico/static` contiene la recopilación. Se mantienen los permisos privados del directorio superior. El Nginx de ensayo corre como el propietario. Falta preparar el acceso mínimo del Nginx público a los recursos antes de la activación.
+2. El proceso de Django usa una configuración temporal con SQLite, una imagen inventada y un capítulo de demostración. Prueba el rechazo sin OTP, inicia sesión con un segundo factor temporal, guarda un bloque mediante Django Admin y elimina la cuenta sintética. Se deshabilitan el correo y las conexiones salientes de Django. Los formularios del navegador quedan bloqueados.
+3. Un Nginx independiente usa sockets Unix en directorios privados. La prueba HTTPS valida un certificado temporal de localhost. Para consultar la versión anterior, el proxy solo admite la portada, el JS y el CSS del diseño, con validación del certificado real por loopback. Se alternan las configuraciones privadas y se detiene y vuelve a arrancar el Gunicorn de ensayo. El Nginx y el Gunicorn originales deben seguir activos y conservar sus PID.
+4. Esperar a «Vista privada verificada». Abrir [Física RM](http://127.0.0.1:8765/fisica-rm/), entrar en el laboratorio y mover el control de tiempo de Relajación. El navegador usa HTTP de bucle local sobre SSH. No introducir contraseñas. Para repetir la comprobación de Chrome en otra terminal desde `webpage`, ejecutar `node scripts/verificar_previa.cjs` con las herramientas locales de 7.4.
+5. Pulsar Intro en la consola del lanzador. A los 30 minutos de la apertura también finaliza el supervisor. Esperar «Ensayo cerrado. Retorno verificado.» y comprobar que el puerto local se ha cerrado. Se conservan el código y los estáticos. Los procesos de ensayo, el certificado y SQLite son temporales. Si hay una interrupción anómala, revisar el socket y los procesos antes de repetir. No borrar archivos de la instalación anterior ni reiniciar sus servicios.
+
+### Repetición aislada en Docker
+
+Usar la imagen de 8.5.3, el ZIP revisado y un certificado local desechable fuera de Git. Ejecutar en PowerShell desde `webpage`. La respuesta de la versión anterior se simula dentro del contenedor. El resto del recorrido privado usa Nginx, Gunicorn y Django reales.
+
+```powershell
+docker build --network none -t radiologymodels-ensayo:previa86 -f scripts/produccion/Dockerfile.previa scripts/produccion
+$lote = (Get-ChildItem .local -Filter 'candidato854-*' -Directory | Where-Object { (Get-FileHash (Join-Path $_.FullName 'codigo.zip')).Hash -eq '033ad8b4f3ab73d77e92085c84b17422fc57d11184c2fcadc7f359ff401ff5dc' } | Select-Object -First 1).FullName
+$cert = (New-Item -ItemType Directory -Path ".local/cert86-$([guid]::NewGuid())").FullName
+& 'C:\Program Files\Git\usr\bin\openssl.exe' req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost' -keyout "$cert/key.pem" -out "$cert/cert.pem"
+docker run --rm --network none --read-only --tmpfs /tmp:rw,mode=1777,size=768m -v "${cert}:/cert:ro" -v "${lote}:/lote:ro" -v "${PWD}/scripts/produccion:/pruebas:ro" --entrypoint python radiologymodels-ensayo:previa86 -B /pruebas/probar_previa.py
+```
+
+El ensayo no activa la unidad de systemd ni prueba la conmutación pública. Las condiciones siguientes continúan vigentes.
 
 ## Requisitos para habilitar la conmutación en 8.5–8.8
 
