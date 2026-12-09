@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Verificación integral de la transferencia aprobada
+
+- Se verificó el decimocuarto commit `df2dd7d` en la rama remota `FISICA_RM`. El autor aprobó la [subfase 6.5](PLANS.md#verificación-integral-de-la-transferencia) y cerró la fase 6.
+- Se añadió un [ensayo reproducible](scripts/verificar_transferencia.py) de exportación, aplicación, segunda aplicación y reexportación. Los 16 artículos, 89 figuras y módulos coincidieron tras comprobar las diferencias de visibilidad previstas. El ZIP reexportado era idéntico al original.
+- Se verificó la integridad de SQLite y de sus relaciones. La segunda aplicación conservó la base y los archivos sin crear otro respaldo. En una réplica adicional permanecieron intactas 504 filas de 69 tablas de otras aplicaciones, incluidas las 58 entradas de TC.
+- Se añadieron dos [pruebas de regresión](FISICARM/test_aplicacion.py) sobre reimportación, compatibilidad con RM y protección OTP. Pasaron 71 pruebas Django y 51 de cálculo. La base editorial sigue sin migrar. PostgreSQL y el despliegue no formaron parte del ensayo.
+
 ## 2026-12-09 · Aplicación y recuperación de Física RM aprobadas
 
 - Se verificó el decimotercer commit `b93de02` en la rama remota `FISICA_RM`. El autor revisó y aprobó la [subfase 6.4](PLANS.md#cómo-revisar-64-sin-cambiar-la-sqlite-editorial).

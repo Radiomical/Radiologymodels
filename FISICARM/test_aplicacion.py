@@ -8,11 +8,15 @@ from unittest.mock import patch
 from uuid import uuid4
 from zipfile import ZipFile
 
+from django.contrib.auth import get_user_model
 from django.core.files.storage import FileSystemStorage
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TransactionTestCase
+from django.urls import reverse
 from PIL import Image
+
+from RM.models import fisicarm
 
 from .models import BaseTransferencia, BloqueContenido, Capitulo, Experimento
 from .transferencia import aplicacion
@@ -85,6 +89,40 @@ class AplicacionTests(TransactionTestCase):
         self.assertEqual(BaseTransferencia.objects.count(), 4)
         self.assertEqual(str(BloqueContenido.objects.get(uuid=self.vinculo).experimento.uuid), self.ficha)
         self.assertFalse(any(self.revision().pendientes.values()))
+
+    def test_segunda_aplicacion_no_reescribe_filas_archivos_ni_respaldo(self):
+        anterior = fisicarm.objects.create(title="Entrada histórica de RM")
+        original = fisicarm.objects.values().get(pk=anterior.pk)
+        self.aplicar()
+        self.assertEqual(fisicarm.objects.values().get(pk=anterior.pk), original)
+        antes = self.estado()
+        archivos = {p: p.read_bytes() for p in self.raiz.rglob("*") if p.is_file()}
+        salida = StringIO()
+        call_command("importar_fisicarm", str(self.zip), "--aplicar", "--revision",
+                     self.revision().codigo, stdout=salida)
+        self.assertIn("Sin cambios", salida.getvalue())
+        self.assertEqual(self.estado(), antes)
+        self.assertEqual({p: p.read_bytes() for p in self.raiz.rglob("*") if p.is_file()}, archivos)
+        self.assertEqual(fisicarm.objects.values().get(pk=anterior.pk), original)
+
+    def test_borradores_importados_exigen_otp_incluso_para_la_imagen(self):
+        self.aplicar()
+        cap = Capitulo.objects.get(uuid=self.cap)
+        for ruta, argumento in (("capitulo", cap.slug), ("figura", self.figura),
+                                ("experimento", "eco-sintetico")):
+            url = reverse("fisicarm:" + ruta, args=[argumento])
+            self.assertEqual(self.client.get(url).status_code, 404)
+        # La primera ronda es anónima. En la segunda hay sesión de superusuario
+        # pero falta el segundo factor, que también protege la figura por UUID.
+        for con_sesion in (False, True):
+            if con_sesion:
+                editor = get_user_model().objects.create_superuser(username="prueba_traslado")
+                self.client.force_login(editor)
+            for ruta, argumento in (("previa", cap.pk), ("figura", self.figura)):
+                url = reverse("admin:fisicarm_" + ruta, args=[argumento])
+                respuesta = self.client.get(url)
+                self.assertEqual(respuesta.status_code, 302)
+                self.assertTrue(respuesta.url.startswith(reverse("admin:login")))
 
     def test_actualizacion_respalda_registros_y_figura_anterior_sin_borrar_extras(self):
         self.aplicar()

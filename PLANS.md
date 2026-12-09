@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo y las subfases 6.1 a 6.4. La relajación inicial se cuenta aparte. Quedan la verificación integral de 6.5, la fase 7 y la sustitución de CKEditor 4.17.1 antes de producción.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo y la fase 6 completa, verificada en SQLite aislada. La relajación inicial se cuenta aparte. Quedan la fase 7 y la sustitución de CKEditor 4.17.1 antes de producción.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -234,9 +234,30 @@ Antes de cambiar registros, se crea una carpeta privada `.local/transferencias/r
 
 Ante una excepción controlada se revierte SQL, incluido el historial, y se retiran los archivos recién creados si se puede descartar que se confirmase la operación. Los originales nunca se sobrescriben. Tras una caída abrupta o una confirmación incierta, conservar los archivos y comprobar el UUID de operación en el historial y las referencias actuales de los bloques antes de intervenir. Una importación posterior puede haber reemplazado esas huellas. No restaurar el JSON a ciegas ni eliminar un archivo referenciado. La recuperación automática tras un corte del proceso y la validación en PostgreSQL no se han ensayado.
 
-#### Próxima comprobación
+#### Verificación integral de la transferencia
 
-- [ ] **6.5 Verificar el resultado.** Reimportar el mismo paquete sin duplicados ni cambios. Comparar el contenido y las vistas previas de ambos capítulos, comprobar que sus borradores siguen protegidos y verificar que las demás aplicaciones conservan sus registros. Documentar la recuperación y los resultados antes de pasar a la fase 7.
+- [x] **6.5 Verificar el resultado.** Se importaron y reimportaron los 16 capítulos, incluidos el 3 y el 8. Se contrastaron el paquete reexportado, las vistas privadas, los permisos, los archivos y los registros de otras aplicaciones. El procedimiento de recuperación se describe en el apartado anterior.
+- [x] El autor revisó y aprobó el ensayo integral antes del decimoquinto commit.
+
+Desde `webpage`, ejecutar el [ensayo integral](scripts/verificar_transferencia.py) con el entorno del proyecto. Requiere la SQLite editorial local, sus figuras y una biblioteca de capítulos en borrador. El script usa `Webb.settings_test`, abre el fichero SQLite de origen en modo de lectura y trabaja sobre copias en memoria. Los usuarios de prueba, las sesiones OTP y el destino son desechables. No se conserva el ZIP del ensayo.
+
+```powershell
+# Comparar las respuestas de Django, las figuras y las dos aplicaciones del paquete.
+.\.venv\Scripts\python.exe -B -m scripts.verificar_transferencia
+```
+
+| Comprobación | Resultado del 9 de diciembre |
+|---|---|
+| Registros editoriales | 16 capítulos, 1088 bloques y 34 fichas, con 1138 huellas confirmadas |
+| Desglose de bloques | 826 de texto, 56 epígrafes, 89 figuras, 32 tablas, 50 ecuaciones y 35 vínculos a experimentos |
+| Segunda aplicación tras una nueva simulación | La instantánea SQLite y el inventario de archivos y respaldos permanecieron idénticos |
+| Reexportación | Mismos bytes del ZIP, incluidas las imágenes y el MathML |
+| Acceso | 16 artículos y 89 figuras comparados con OTP. Sin acceso anónimo a borradores, imágenes ni fichas privadas |
+| Aislamiento | 69 tablas externas y 404 filas intactas en el destino de ensayo recién migrado |
+
+El origen tiene las fichas del laboratorio activas y el destino conserva sus fichas en borrador. El ensayo comprueba los enlaces públicos y los avisos privados correspondientes antes de excluirlos de la comparación del artículo. También compara las rutas de los módulos. Revisa las respuestas HTML de Django, sin ejecutar JavaScript ni comparar capturas de pantalla.
+
+En un segundo ensayo puntual se preparó una réplica en memoria de la SQLite local con los datos de las demás aplicaciones. Tras las dos importaciones, las 504 filas de las 69 tablas externas conservaron sus huellas, incluidas las 58 entradas de TC. El script reproducible utiliza un destino recién migrado y un registro sintético de la sección histórica de RM. Los recuentos pueden cambiar a medida que se edite el origen.
 
 Revisar el resultado de cada bloque con el autor. La publicación y el despliegue en la máquina virtual se decidirán por separado.
 
