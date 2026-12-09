@@ -1,6 +1,9 @@
 """Verificar el recorrido HTTP real dentro de la red de ensayo."""
+from base64 import b64encode
 from hashlib import sha256
+import json
 from pathlib import Path
+import re
 import sys
 import time
 from urllib.error import HTTPError, URLError
@@ -8,6 +11,9 @@ from urllib.request import urlopen
 
 import django
 import gunicorn
+
+rutas = {}
+paginas = {}
 
 
 def leer(ruta, esperado=200):
@@ -19,10 +25,15 @@ def leer(ruta, esperado=200):
     with respuesta:
         if respuesta.status != esperado:
             raise RuntimeError(f"{ruta} devolvió {respuesta.status}, se esperaba {esperado}")
-        return respuesta.read(), respuesta.headers.get_content_type()
+        contenido = respuesta.read()
+        tipo = respuesta.headers.get_content_type()
+        # Django genera un token distinto por formulario. Conservar todo el resto del HTML.
+        if tipo == "text/html":
+            contenido = re.sub(rb'(name="csrfmiddlewaretoken" value=")[^"]+(")', rb'\1TOKEN\2', contenido)
+        rutas[ruta] = dict(estado=respuesta.status, tipo=tipo, sha256=sha256(contenido).hexdigest())
+        return contenido, tipo
 
 
-print("Python", sys.version.split()[0], "Django", django.get_version(), "Gunicorn", gunicorn.__version__)
 for intento in range(20):
     try:
         portada, _ = leer("/")
@@ -32,9 +43,11 @@ for intento in range(20):
             raise
         time.sleep(1)
 
-for ruta in ("/indice/", "/buscadorrx/", "/contacto/", "/algoritmosdiagnosticos/TIRADS/",
-             "/algoritmosdiagnosticos/ORADS/", "/post-radiologymodels/", "/Pensamiento_base/"):
-    leer(ruta)
+paginas["inicio"] = dict(ruta="/", html=portada.decode())
+for clave, ruta in (("indice", "/indice/"), ("buscadorrx", "/buscadorrx/"), ("contacto", "/contacto/"),
+                    ("tirads", "/algoritmosdiagnosticos/TIRADS/"), ("orads", "/algoritmosdiagnosticos/ORADS/"),
+                    ("portal", "/post-radiologymodels/"), ("pensamiento", "/Pensamiento_base/")):
+    paginas[clave] = dict(ruta=ruta, html=leer(ruta)[0].decode())
 for ruta in ("/fisica-rm/", "/MediaPrivada/ensayo.png", "/.local/transferencias/ensayo.zip",
              "/Webb/settings.py", "/secrets/.env"):
     leer(ruta, 404)
@@ -47,4 +60,9 @@ for recurso, tipos in (("/static/assets/css/radiologymodels-v1.css", ("text/css"
         raise RuntimeError("Recurso incorrecto: " + recurso)
     if recurso.startswith("/static/") and recurso.encode() not in portada:
         raise RuntimeError("La portada no enlaza " + recurso)
-print("HTTP verificado: ocho páginas, cinco rutas no públicas y tres recursos.")
+    if recurso == "/img/ensayo.png":
+        paginas["pensamiento"]["imagen"] = b64encode(contenido).decode()
+
+# El lanzador recoge la salida estándar del contenedor sin publicar puertos.
+print(json.dumps(dict(python=sys.version.split()[0], django=django.get_version(), gunicorn=gunicorn.__version__,
+                      rutas=rutas, paginas=paginas, pruebas=json.loads(Path("/tmp/pruebas.json").read_text()))))

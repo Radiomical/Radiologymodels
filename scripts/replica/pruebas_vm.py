@@ -1,8 +1,20 @@
 """Mantener tanto la prueba con imagen como el caso límite de la plantilla v1."""
 
+import json
+from pathlib import Path
+
 from django.test import TestCase
+from django.test.runner import DiscoverRunner
 from AVANCE.models import Escrito_Pensamiento
 from cuestionario import tests as originales
+
+
+class ResultadosEnsayo(DiscoverRunner):
+    def suite_result(self, suite, result, **kwargs):
+        # Comparar también la identidad de las omisiones. Un fallo sigue deteniendo Django.
+        resumen = dict(total=result.testsRun, omitidas=sorted(t.id() for t, _ in result.skipped))
+        Path("/tmp/pruebas.json").write_text(json.dumps(resumen))
+        return super().suite_result(suite, result, **kwargs)
 
 
 class PublicacionVM(originales.PublicationSmokeTests):

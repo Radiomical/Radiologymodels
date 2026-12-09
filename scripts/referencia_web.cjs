@@ -11,15 +11,58 @@ const paginas = publica ? {
   orads: {ruta: '/algoritmosdiagnosticos/ORADS/'}
 } : JSON.parse(fs.readFileSync(0, 'utf8'));
 const raiz = path.resolve('static');
-const carpeta = fs.mkdtempSync(path.resolve('.local', publica ? 'publica74-' : 'local74-'));
+// En la réplica, el directorio de trabajo contiene los estáticos históricos de solo lectura.
+const replica = !publica && process.argv[2] === '--replica';
+const carpeta = replica ? process.argv[3] : fs.mkdtempSync(path.resolve('.local', publica ? 'publica74-' : 'local74-'));
 const resultados = [];
+
+async function estabilizarPortada(page) {
+  // Solo en el navegador de ensayo. El lienzo toma el primer fotograma del GIF,
+  // para que la velocidad de carga no determine qué imagen estamos comparando.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    const imagen = document.querySelector('img[src$="/gift1.gif"]');
+    await imagen.decode();
+    const lienzo = document.createElement('canvas');
+    lienzo.width = imagen.naturalWidth;
+    lienzo.height = imagen.naturalHeight;
+    lienzo.getContext('2d').drawImage(imagen, 0, 0);
+    imagen.src = lienzo.toDataURL();
+    await imagen.decode();
+    // La portada usa preload="none". Obtener un fotograma real antes de capturar.
+    const video = document.querySelector('.home-promo-video video');
+    await new Promise((resolve, reject) => {
+      const limite = setTimeout(() => reject(new Error('El vídeo no ha cargado')), 10000);
+      video.addEventListener('loadeddata', () => {
+        clearTimeout(limite);
+        resolve();
+      }, {once:true});
+      video.preload = 'auto';
+      video.load();
+    });
+    if (!video.controls || !video.paused || video.currentTime !== 0 || !video.videoWidth) {
+      throw new Error('Controles o fotograma inesperados');
+    }
+    // Los controles nativos se animan incluso en pausa. Conservar el tamaño y
+    // el estilo calculado del vídeo y comparar solo su contenido decodificado.
+    const fotograma = document.createElement('canvas');
+    fotograma.width = video.videoWidth;
+    fotograma.height = video.videoHeight;
+    fotograma.getContext('2d').drawImage(video, 0, 0);
+    const estilo = getComputedStyle(video);
+    for (const propiedad of estilo) fotograma.style.setProperty(propiedad, estilo.getPropertyValue(propiedad));
+    video.replaceWith(fotograma);
+  });
+}
 
 async function interactuar(page, clave) {
   if (clave === 'inicio') {
+    if (replica) await estabilizarPortada(page);
     // Perfil desechable y analítica bloqueada. Conservar también el estado de primera visita.
     await page.screenshot({path:path.join(carpeta, 'aviso-' + page.viewportSize().width + '.png')});
     await page.getByRole('button', {name: 'De acuerdo'}).click();
     await page.reload();
+    if (replica) await estabilizarPortada(page);
     assert.equal(await page.locator('#aviso-cookies').isVisible(), false);
   }
   if (clave === 'tirads') {
@@ -52,6 +95,9 @@ async function medir(browser, ancho) {
     const recurso = url.pathname.startsWith('/static/');
     if (publica && (documento || recurso)) return route.continue();
     if (!publica && documento) return route.fulfill({body:actual.html, contentType:'text/html; charset=utf-8'});
+    if (replica && actual.imagen && url.pathname === '/img/ensayo.png') {
+      return route.fulfill({body:Buffer.from(actual.imagen, 'base64'), contentType:'image/png'});
+    }
     if (!publica && recurso) {
       const archivo = path.resolve(raiz, decodeURIComponent(url.pathname.slice(8)));
       if (archivo.startsWith(raiz + path.sep) && fs.existsSync(archivo)) return route.fulfill({path:archivo});

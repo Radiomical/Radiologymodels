@@ -2,6 +2,12 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Comparación de Python 7.6 aprobada
+
+- Se verificó el decimonoveno commit `aafcecb` en la rama remota `FISICA_RM`. El [ensayo 7.6](PLANS.md#comparación-de-python-76) compara la misma web histórica con Python 3.8.10 y 3.12.16, Django 4.2.11 y PostgreSQL 18.6. Se ajustaron cuatro versiones de paquetes y se omitió un paquete de compatibilidad para 3.12.
+- Las dos réplicas coincidieron en 16 respuestas HTTP y 18 pares de capturas con fotogramas fijos del GIF y el vídeo. Pasaron 15 pruebas Django por versión y se reprodujo la misma incidencia de Pensamiento sin imagen, registrada como omisión.
+- En el entorno local habitual pasaron las 82 pruebas de Django, las 52 de cálculo y las 36 comprobaciones de navegador. Sin cambios de migraciones. Se verificó que el comparador detecta diferencias simuladas en rutas, capturas y pruebas omitidas.
+
 ## 2026-12-09 · Réplica histórica 7.5 aprobada
 
 - Se verificó el decimoctavo commit `aeba020` en la rama remota `FISICA_RM`. La [réplica aislada](PLANS.md#réplica-aislada-y-copia-de-archivos-75) usa Linux, Python 3.8.10, Django 4.2.11, Gunicorn, Nginx y PostgreSQL 18.6. Se adaptó el verificador de estáticos a Python 3.8.

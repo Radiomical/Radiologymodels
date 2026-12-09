@@ -1,5 +1,6 @@
-"""Ensayo 7.5. Reconstruir la web anterior a Física RM sin importar datos reales."""
+"""Reconstruir la web histórica y comparar dos intérpretes sin importar datos reales."""
 
+import argparse
 import hashlib
 import json
 import os
@@ -7,7 +8,7 @@ import secrets
 import shutil
 import subprocess
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 from zipfile import ZipFile
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -56,33 +57,87 @@ def preparar(destino):
         shutil.copyfile(CONFIG / nombre, destino / nombre)
 
 
+def ensayar(docker, fuente, version):
+    """Usar una base y volúmenes nuevos para cada versión, incluso al repetir el ensayo."""
+    entorno = dict(os.environ, CLAVE_ENSAYO=secrets.token_urlsafe(36), FUENTE_ENSAYO=fuente.as_posix(),
+                   VARIANTE={"3.8": "py38", "3.12": "py312"}[version])
+    compose = docker + ["compose", "-p", "rm76-" + secrets.token_hex(5), "-f", str(CONFIG / "compose.yaml")]
+
+    def ejecutar(*args, obligatorio=True, capturar=False):
+        return subprocess.run([*compose, *args], env=entorno, check=obligatorio, cwd=CONFIG,
+                              stdout=subprocess.PIPE if capturar else None)
+
+    try:
+        ejecutar("up", "--build", "--wait", "--wait-timeout", "200")
+        ejecutar("exec", "-T", "web", "python", "-m", "django", "test", "pruebas_vm",
+                 "cuestionario.test_regresion", "--noinput", "--testrunner=pruebas_vm.ResultadosEnsayo")
+        informe = json.loads(ejecutar("exec", "-T", "web", "python", "comprobar.py", capturar=True).stdout)
+        if not informe["python"].startswith(version + ".") or informe["django"] != "4.2.11":
+            raise RuntimeError("La réplica no utiliza las versiones previstas.")
+        print("Python", informe["python"], "Django", informe["django"], "HTTP verificado:", len(informe["rutas"]))
+        return informe
+    except subprocess.CalledProcessError:
+        ejecutar("logs", "--tail", "20", "web", "proxy", obligatorio=False)
+        raise
+    finally:
+        ejecutar("down", "--volumes", "--timeout", "8")
+
+
+def capturar(fuente, destino, paginas):
+    """Reproducir en Chrome las respuestas de Nginx sin abrir la red de Docker."""
+    destino.mkdir()
+    subprocess.run(["node", str(RAIZ / "scripts/referencia_web.cjs"), "--replica", str(destino)],
+                   cwd=fuente, input=json.dumps(paginas).encode(), check=True)
+    archivos = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in destino.glob("*.png")}
+    if len(archivos) != 18:
+        raise RuntimeError("Faltan capturas de las ocho páginas o del aviso de cookies.")
+    return archivos
+
+
+def comparar(docker, fuente):
+    salida = Path(mkdtemp(prefix="comparacion76-", dir=RAIZ / ".local"))
+    print("Resultados locales:", salida, flush=True)
+    informes = {}
+    for version in ("3.8", "3.12"):
+        informe = ensayar(docker, fuente, version)
+        # El HTML sintético solo viaja en memoria. Guardar las huellas y las capturas.
+        informe["capturas"] = capturar(fuente, salida / version, informe.pop("paginas"))
+        informes[version] = informe
+    antes, despues = informes.values()
+    diferencias = []
+    for grupo in ("rutas", "capturas", "pruebas"):
+        for clave in sorted(antes[grupo].keys() | despues[grupo].keys()):
+            if antes[grupo].get(clave) != despues[grupo].get(clave):
+                diferencias.append(f"{grupo} {clave}")
+    if antes["gunicorn"] != despues["gunicorn"]:
+        diferencias.append("Gunicorn")
+    (salida / "comparacion.json").write_text(json.dumps(dict(informes=informes, diferencias=diferencias),
+                                                       indent=2), encoding="utf-8")
+    if diferencias:
+        raise RuntimeError("Revisar diferencias en " + ", ".join(diferencias))
+    print("Coinciden las respuestas HTTP, las capturas y el resumen de pruebas.")
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    opciones = parser.add_mutually_exclusive_group()
+    opciones.add_argument("--python", choices=("3.8", "3.12"), default="3.8")
+    opciones.add_argument("--comparar", action="store_true", help="Comparar ambas réplicas y sus capturas")
+    args = parser.parse_args()
     # Fijar Docker Desktop local y un nombre de proyecto exclusivo por ejecución.
     docker = ["docker", "--context", "desktop-linux"]
     endpoint = subprocess.check_output(docker + ["context", "inspect", "desktop-linux", "--format",
                                                  "{{.Endpoints.docker.Host}}"], text=True).strip()
     if endpoint != "npipe:////./pipe/dockerDesktopLinuxEngine":
         raise RuntimeError("Se requiere Docker Desktop local.")
-    with TemporaryDirectory(prefix="replica75-", dir=RAIZ / ".local") as carpeta:
+    (RAIZ / ".local").mkdir(exist_ok=True)
+    with TemporaryDirectory(prefix="replica76-", dir=RAIZ / ".local") as carpeta:
         fuente = Path(carpeta).resolve()
         preparar(fuente)
-        entorno = dict(os.environ, CLAVE_ENSAYO=secrets.token_urlsafe(36), FUENTE_ENSAYO=fuente.as_posix())
-        compose = docker + ["compose", "-p", "rm75-" + secrets.token_hex(5), "-f", str(CONFIG / "compose.yaml")]
-
-        def ejecutar(*args, obligatorio=True):
-            subprocess.run([*compose, *args], env=entorno, check=obligatorio, cwd=CONFIG)
-
-        try:
-            ejecutar("up", "--build", "--wait", "--wait-timeout", "200")
-            ejecutar("exec", "-T", "web", "python", "comprobar.py")
-            ejecutar("exec", "-T", "web", "python", "-m", "django", "test",
-                     "pruebas_vm", "cuestionario.test_regresion", "--noinput")
-        except subprocess.CalledProcessError:
-            ejecutar("logs", "--tail", "20", "web", "proxy", obligatorio=False)
-            raise
-        finally:
-            # Solo se retiran los servicios y volúmenes del proyecto aleatorio anterior.
-            ejecutar("down", "--volumes", "--timeout", "8")
+        if args.comparar:
+            comparar(docker, fuente)
+        else:
+            ensayar(docker, fuente, args.python)
 
 
 if __name__ == "__main__":

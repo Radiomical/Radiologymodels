@@ -272,7 +272,8 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
 - [x] El autor revisó la auditoría y la referencia de regresión antes del decimoctavo commit.
 - [x] 7.5 Reproducir la web histórica en Linux aislado con PostgreSQL 18.6, datos sintéticos y servicios externos simulados. Verificar la copia puntual de los archivos.
 - [x] El autor revisó la réplica 7.5 y sus diferencias antes del decimonoveno commit.
-- [ ] 7.6 Ensayar Python 3.12 en la copia conservando inicialmente Django 4.2.11 para aislar incompatibilidades.
+- [x] 7.6 Ensayar Python 3.12 en la copia conservando inicialmente Django 4.2.11 para aislar incompatibilidades.
+- [x] El autor revisó la comparación 7.6 antes del vigésimo commit.
 - [ ] 7.7 Ensayar el último parche compatible de Django 5.2 LTS y verificar las aplicaciones existentes.
 - [ ] 7.8 Integrar Física RM en el ensayo y resolver la licencia y la actualización del editor.
 - [ ] 7.9 Ensayar el despliegue y la recuperación en la copia. Requerir una decisión separada antes de la fase 8 de integración y despliegue.
@@ -364,7 +365,7 @@ Evidencia local sin identificadores en `.local/auditoria-azure-73-20261209.json`
 
 Ante una reversión, impedir escrituras mientras se determina el último estado coherente. Si el esquema es compatible, volver al código, entorno y estáticos anteriores. Si no lo es, conservar el estado actual y ensayar la recuperación de la base y los medios del mismo intervalo en destinos separados. Revisar las escrituras posteriores al punto elegido antes de redirigir tráfico. Exigir comprobación del acceso OTP, recuentos, referencias de imágenes y navegación, y aprobación del responsable. No se ha restaurado ni modificado ningún recurso de Azure.
 
-**Secuencia de actualización. Las subfases 7.6–7.9 siguen pendientes de autorización**
+**Secuencia de actualización. Las subfases 7.7–7.9 siguen pendientes de autorización**
 
 1. Identificar las diferencias del código desplegado respecto a GitHub y los procesos que usan el entorno, incluidos trabajos programados. Revisar Gunicorn, los dos paquetes que aportan `psycopg2`, las integraciones con Google y los módulos de datos y PDF. No retirar paquetes por su ausencia del entorno local. Comprobar la cobertura de seguridad de [Ubuntu 20.04](https://ubuntu.com/20-04).
 2. Reproducir la web actual en Linux aislado con PostgreSQL 18 temporal, datos sintéticos, almacenamiento separado y servicios externos simulados. Sin secretos, correo real ni acceso a la base activa. Comparar primero las aplicaciones existentes, con los recursos de diseño v1. La referencia local en 3.11.18 y Django 4.2.11 pasó 74 pruebas de Django (67 de Física RM y 7 generales) y 52 de cálculo. Las generales incluyen 17 rutas y seis vistas de artículos. No equivalen a probar todos los flujos de producción.
@@ -437,6 +438,35 @@ La copia contiene 1.361 archivos de medios, 2.622 estáticos y 207 de código, p
 | [Recorrido HTTP](scripts/replica/comprobar.py) y [pruebas](scripts/replica/pruebas_vm.py) | Comprobar ocho páginas, cinco respuestas 404 y tres recursos públicos. Heredar las comprobaciones de 7.4 y distinguir el fallo histórico por falta de imagen. |
 
 **Resultados.** Pasaron las 16 comprobaciones HTTP. En Django pasaron 15 pruebas y una quedó marcada como omitida tras reproducir el `ValueError` de la plantilla histórica de Pensamiento cuando falta la imagen. Se conserva esa incidencia para contrastarla durante la actualización. Las dos pruebas de búsqueda que fallaban con las plantillas antiguas del ZIP pasaron al usar las versiones observadas en la VM. La rama de desarrollo mantuvo 82 pruebas Django y 52 de cálculo correctas. Sigue la advertencia de paginación sin orden. No se modificaron servicios de Azure. El entorno de ensayo se retira al terminar.
+
+#### Comparación de Python 7.6
+
+El [lanzador](scripts/replicar_vm.py) reconstruye una sola vez el código histórico de 7.5. Cada variante usa su propia red, base y volumen temporal. Se conserva Django 4.2.11 para separar este ensayo de la actualización de Django. Las imágenes Linux también cambian de Debian Buster a Bookworm. No se puede atribuir una diferencia únicamente al intérprete.
+
+Se mantienen 48 versiones comunes en las [dependencias de ensayo](scripts/replica/requirements.txt). La instalación sin ajustes falló al preparar el adaptador antiguo de PostgreSQL en 3.12. La selección por intérprete conserva intacta la referencia histórica.
+
+| Paquete | Python 3.8.10 | Python 3.12.16 | Motivo |
+|---|---|---|---|
+| psycopg2-binary | 2.9.3 | 2.9.11 | Adaptador compilado para el intérprete nuevo |
+| Pillow | 9.0.1 | 12.3.0 | Soporte binario para imágenes |
+| MarkupSafe | 2.1.2 | 2.1.5 | Versión con binario para 3.12 |
+| setuptools | 60.9.3 | 80.9.0 | Mantener temporalmente `pkg_resources` para los paquetes históricos |
+| backports.zoneinfo | 0.2.1 | Se omite | 3.12 incluye `zoneinfo` |
+
+Para repetir la comparación se requieren Docker Desktop en modo Linux, el ZIP de diseño de 7.5 y las herramientas de navegador de 7.4. Ejecutar desde `webpage` en PowerShell.
+
+```powershell
+# Sin argumentos se mantiene la réplica de 3.8. Para ejecutar solo la nueva, usar --python 3.12.
+.\.venv\Scripts\python.exe -B -m scripts.replicar_vm --comparar
+```
+
+El [verificador HTTP](scripts/replica/comprobar.py) registra estado, tipo y SHA-256 de cada respuesta. Solo se normaliza el valor aleatorio del campo CSRF. El [navegador](scripts/referencia_web.cjs) reproduce el HTML recibido con estáticos históricos y la imagen sintética, sin conectar con producción. En `.local/comparacion76-…` se guardan las dos galerías y `comparacion.json`. Una diferencia de respuestas, capturas, número de pruebas u omisiones detiene el ensayo.
+
+En la primera ejecución las 16 respuestas coincidieron y tres capturas de portada diferían en las zonas del GIF y del reproductor. Una espera fija y la precarga del vídeo por sí solas no estabilizaron los controles. Solo en el navegador de ensayo se muestra el primer fotograma del GIF y se precarga el vídeo local hasta que emite `loadeddata`. Se comprueba que tiene controles y permanece pausado en el segundo cero. Para la captura se representa el fotograma decodificado en un lienzo con los estilos calculados del vídeo. Se compara el PNG completo. Quedan fuera el aspecto de los controles nativos, la reproducción completa y el tiempo de carga de la web real.
+
+La réplica mantiene los límites de 7.5. No incluye las tareas programadas de la VM, las integraciones externas reales ni Física RM. La paginación sin orden y el uso de `pkg_resources` por Dash quedan registrados para revisión. No usar la imagen de ensayo para desplegar.
+
+**Resultado del 9 de diciembre.** Coincidieron las 16 respuestas HTTP y los 18 pares de capturas a 390 y 1.440 px, incluidos los avisos de cookies. Pasaron 15 pruebas Django en cada variante. En ambas se marcó como omitida la misma prueba al reproducir el fallo histórico de Pensamiento sin imagen. Chrome completó las 16 comprobaciones por variante sin incidencias. No se detectaron regresiones nuevas en el alcance ensayado.
 
 ## Comandos de referencia para desarrollo local
 

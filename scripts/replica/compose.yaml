@@ -19,8 +19,11 @@ services:
       retries: 45
 
   web:
-    image: radiologymodels-ensayo:7.5
-    build: .
+    image: radiologymodels-ensayo:${VARIANTE:-py38}
+    build:
+      context: .
+      args:
+        VARIANTE: ${VARIANTE:-py38}
     environment:
       DJANGO_SETTINGS_MODULE: ajustes_ensayo
       CLAVE_ENSAYO: ${CLAVE_ENSAYO:?}
