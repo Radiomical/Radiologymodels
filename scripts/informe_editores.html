@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Compatibilidad de Tiptap · RadiologyModels</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f9;color:#183346;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1130px;margin:auto;padding:30px 4%}header{border-top:5px solid #08786d;padding-top:16px}
+small{font-weight:650;letter-spacing:.07em;color:#006b62}h1{font-size:clamp(1.7rem,4vw,2.7rem);margin:.35em 0;line-height:1.15}
+h2{font-size:1.3rem;margin-top:1.6em}p{max-width:80ch}section{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+section div{padding:18px;background:#13394d;color:white;border-radius:8px}section div:last-child{background:#066a61}
+strong{font-variant-numeric:tabular-nums}section strong{font-size:1.9rem;display:block}select{font:inherit;padding:5px;max-width:100%}
+nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem;background:white}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid #dfe7ec}
+thead{color:white;background:#254e65}tbody th{font-weight:600;overflow-wrap:anywhere}tbody tr:hover{background:#edf6f6}
+td{font-variant-numeric:tabular-nums}td:last-child{max-width:330px;font-size:.84rem;color:#495f6c}
+[hidden]{display:none!important}footer{margin-top:24px;color:#425563}
+@media(max-width:740px){section{grid-template-columns:1fr}section div{padding:10px 16px}section strong{font-size:1.4rem}
+table,tbody,tr,th,td{display:block}thead{display:none}tbody th{background:#e2eef2}td:last-child{max-width:none}
+td:before{content:attr(data-titulo);font-weight:600;margin-right:10px}td{padding:6px 12px}tr{margin-bottom:14px}}
+@media print{nav{display:none}tr{break-inside:avoid}*{color:black!important;background:white!important}}
+</style>
+<main>
+<header><small>RADIOLOGYMODELS · 7.8.3.5.5 · {{ fecha }}</small>
+<h1>Compatibilidad de Tiptap</h1>
+<p>El ensayo distingue la creación de artículos de la conversión de textos antiguos. Las pruebas se hicieron en una copia temporal. Ningún artículo original se convirtió.</p></header>
+<section>
+<div><strong>{{ total.admin }} formularios</strong>{{ total.probados }} campos probados en altas y reaperturas sintéticas</div>
+<div><strong>{{ total.compatibles }} de {{ total.entradas }}</strong>entradas con todos sus textos editables tras la adaptación</div>
+<div><strong>{{ total.con_recursos }} de {{ total.entradas }}</strong>pasan además el control de recursos y relaciones</div>
+</section>
+<h2>Resultados por modelo</h2>
+<p>«Textos» cuenta campos editables frente a los que tienen contenido. «Entradas» exige que pasen todos los textos del artículo. «Con recursos» excluye además archivos ausentes, campos de archivo adicionales, relaciones con datos y conjuntos de más de 16 MiB.</p>
+<nav><label>Aplicación <select id="app"><option value="">Todas</option>{% for app in apps %}<option>{{ app }}</option>{% endfor %}</select></label>
+<label><input type="checkbox" id="muestras"> Solo con entradas locales</label>
+<output aria-live="polite">{{ filas|length }} modelos</output></nav>
+<table><thead><tr><th>Modelo</th><th>Alta</th><th>Textos</th><th>Entradas</th><th>Con recursos</th><th>Observaciones</th></tr></thead>
+<tbody>{% for nombre,f,notas in filas %}
+<tr data-app="{{ nombre }}" data-n="{{ f.entradas }}"><th scope="row">{{ nombre }}</th>
+<td data-titulo="Alta">{% if f.admin %}{{ f.probados }} campo{{ f.probados|pluralize:"s" }}{% else %}Sin Admin{% endif %}</td>
+<td data-titulo="Textos">{% if f.textos %}{{ f.visuales }}/{{ f.textos }}{% else %}—{% endif %}</td>
+<td data-titulo="Entradas">{% if f.entradas %}{{ f.compatibles }}/{{ f.entradas }}{% else %}—{% endif %}</td>
+<td data-titulo="Con recursos">{% if f.entradas %}{{ f.con_recursos }}/{{ f.entradas }}{% else %}—{% endif %}</td>
+<td data-titulo="Observaciones">{{ notas }}</td></tr>{% endfor %}</tbody></table>
+<footer><h2>Cómo interpretar el ensayo</h2>
+<p>Los indicadores superiores siempre resumen el conjunto completo. Las observaciones pueden coincidir en una misma entrada. Una adaptación admite cambios de formato y requiere revisión visual. «Sin muestras» indica que no hay artículos locales para comprobar la conversión.</p>
+<p>Se compararon texto y enlaces, se editó y deshizo en Chrome y se ensayó la recuperación de los campos en memoria. Solo se consultaron las rutas y tamaños de los archivos. Este informe no certifica el diseño público, una copia de los archivos ni un despliegue.</p></footer>
+</main>
+<script>
+const app=document.querySelector('#app'), muestras=document.querySelector('#muestras');
+function filtrar(){
+  let visibles=0;
+  for(const fila of document.querySelectorAll('tbody tr')){
+    fila.hidden=Boolean((app.value && !fila.dataset.app.startsWith(app.value+'.')) ||
+      (muestras.checked && !Number(fila.dataset.n)));
+    if(!fila.hidden) visibles++;
+  }
+  document.querySelector('output').textContent=visibles+' modelos';
+}
+app.addEventListener('change',filtrar);
+muestras.addEventListener('change',filtrar);
+</script>
+</html>

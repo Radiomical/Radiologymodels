@@ -2,7 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
-## 2026-12-09 · Conversión voluntaria de Física TC pendiente de revisión
+## 2026-12-09 · Evaluación de Tiptap por aplicación pendiente de revisión
+
+- Se publicó y verificó el commit 27 `bf2c548` en `FISICA_RM`. La [evaluación 7.8.3.5.5](PLANS.md#evaluación-de-la-extensión-por-modelo-78355) queda pendiente del commit 28.
+- Se probaron 165 campos en 40 formularios temporales con altas y reaperturas sintéticas. De 91 entradas históricas, 32 pasaron la adaptación de todos sus textos y 29 también los controles de recursos y relaciones. Se generó un informe local filtrable por aplicación.
+- Pasaron las 94 pruebas en SQLite. El ensayo mantuvo intacta la base local. Sin activaciones nuevas, migraciones ni conversiones persistentes.
+
+## 2026-12-09 · Conversión voluntaria de Física TC aprobada
 
 - Publicado y verificado el commit 26 `75b361c` en `FISICA_RM`. La [subfase 7.8.3.5.4](PLANS.md#conversión-voluntaria-de-física-tc-78354) queda en local antes del commit 27.
 - Comparación individual de ambos textos, estilos, archivos y enlaces. Confirmación firmada, copia privada, control de cambios y restauración del HTML original con conservación de metadatos actuales.

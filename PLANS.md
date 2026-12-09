@@ -293,8 +293,11 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
     - [x] Aprobar el piloto y publicar el commit 26 en FISICA_RM.
     - [ ] Probar aparte la sustitución de archivos históricos.
     - [x] 7.8.3.5.4 Implementar y ensayar la conversión voluntaria con copia, comparación y restauración en Física TC.
-    - [ ] Revisar la comparación y los límites de restauración antes del commit 27.
-    - [ ] 7.8.3.5.5 Evaluar la extensión por modelo y aplicación con muestras propias.
+    - [x] Revisar la comparación y los límites de restauración y publicar el commit 27.
+    - [x] 7.8.3.5.5 Evaluar la extensión por modelo y aplicación con muestras propias.
+    - [ ] Revisar el informe y decidir el alcance de la activación antes del commit 28.
+    - [ ] Propuesta 7.8.3.5.5.1 Extender altas y reaperturas de Tiptap al resto de TC y después al blog, con históricos protegidos.
+    - [ ] Propuesta 7.8.3.5.5.2 Adaptar el respaldo de archivos y relaciones y evaluar formatos pendientes antes de habilitar otras conversiones.
     - [ ] 7.8.3.6 Ensayar la retirada segura de CKEditor 4 tras validar la transición.
 - [ ] 7.9 Ensayar el despliegue y la recuperación en la copia. Requerir una decisión separada antes de la fase 8 de integración y despliegue.
 
@@ -611,7 +614,7 @@ Pasaron 87 pruebas en cada motor. [Las pruebas de TC](TC/tests.py) incluyen OTP,
 
 #### Conversión voluntaria de Física TC 7.8.3.5.4
 
-El commit 26 `75b361c` está en GitHub. Este bloque queda en local para revisión. La migración [0014](TC/migrations/0014_respaldo_fisica_tc.py) crea una tabla privada sin registro en Admin. Se aplicó solo en SQLite local tras verificar `.local/antes-tc-0014-20261209-163924.sqlite3`. Coinciden las huellas de las cinco entradas con todos sus campos y cuatro archivos antes y después. Permanecen históricas, con cero operaciones de conversión guardadas.
+El commit 26 `75b361c` está en GitHub. El autor aprobó el bloque en el commit 27. La migración [0014](TC/migrations/0014_respaldo_fisica_tc.py) crea una tabla privada sin registro en Admin. Se aplicó solo en SQLite local tras verificar `.local/antes-tc-0014-20261209-163924.sqlite3`. Coinciden las huellas de las cinco entradas con todos sus campos y cuatro archivos antes y después. Permanecen históricas, con cero operaciones de conversión guardadas.
 
 **Revisión manual.** Reiniciar el lanzador local. Con OTP y permiso de cambio, abrir TC → Entradas físicas → una histórica. Guardar primero cualquier modificación del formulario. Elegir «Revisar conversión a Tiptap». Comparar ambas secciones, los avisos, las rutas, los tamaños, las huellas y los enlaces. Las columnas se apilan en móvil. Volver sin confirmar conserva el original. Solo al marcar la casilla y enviar se modifican los textos, que pasan a la lectura local de inmediato. En una entrada convertida aparece «Revisar restauración del original». No se ofrece esa acción en altas nativas de Tiptap.
 
@@ -624,6 +627,38 @@ El commit 26 `75b361c` está en GitHub. Este bloque queda en local para revisió
 5. Restaurar recupera el HTML exacto y el origen histórico. Conserva los metadatos actuales y exige que los archivos sigan coincidiendo. La versión Tiptap reemplazada queda respaldada, sin botón para reaplicarla. No revertir la migración 0014 con copias útiles porque se eliminaría su tabla.
 
 **Pruebas del 9 de diciembre.** Repetir los comandos de comprobación, pruebas, navegador y PostgreSQL del piloto anterior con el controlador local de 7.2. Pasaron 94 pruebas por motor. [Los casos de conversión](TC/test_conversion.py) comprueban permisos, confirmación, firma, cambios concurrentes, respaldo manipulado, recursos, nulos y reversión ante un fallo simulado. [El verificador](scripts/verificar_tc.py) convirtió y restauró las cinco entradas dentro de una copia en memoria. Coincidieron nueve huellas y se conservaron 15 enlaces. Chrome editó las nueve propuestas, comprobó la comparación sintética a 390 y 1440 px y se validaron 902 bloques de RM. Sin despliegue, conversión masiva ni extensión a otras aplicaciones.
+
+#### Evaluación de la extensión por modelo 7.8.3.5.5
+
+El commit 27 `bf2c548` está en GitHub. Este ensayo local evalúa el perfil de Física TC sin activar editores adicionales, cambiar esquemas ni convertir artículos reales. Las cifras del 9 de diciembre solo representan los registros disponibles en la SQLite local. Los artículos de RM de la tabla pertenecen a la aplicación histórica RM, independiente de FISICARM.
+
+| Aplicación | Modelos | Formularios probados | Campos de alta | Textos editables / con contenido | Entradas con todos los textos / total | También pasan recursos y relaciones |
+|---|---:|---:|---:|---:|---:|---:|
+| TC | 8 | 7 | 34 | 121/204 | 17/58 | 14 |
+| blog | 6 | 6 | 40 | 67/95 | 11/29 | 11 |
+| cuestionario | 2 | 2 | 2 | 4/4 | 4/4 | 4 |
+| placa | 5 | 5 | 18 | Sin muestras | — | — |
+| RM | 8 | 7 | 34 | Sin muestras | — | — |
+| MAS | 3 | 3 | 18 | Sin muestras | — | — |
+| medicina | 2 | 2 | 4 | Sin muestras | — | — |
+| AVANCE | 8 | 8 | 15 | Sin muestras | — | — |
+| Total | 42 | 40 | 165 | 192/303 | 32/91 | 29 |
+
+**Repetición desde webpage** con Chrome, Node y las herramientas de 7.4. Cerrar cualquier edición local para poder comprobar la huella de SQLite.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m scripts.evaluar_editores
+Start-Process .\.local\compatibilidad-tiptap.html
+.\.venv\Scripts\python.exe -B manage.py test --settings=Webb.settings_test --noinput
+```
+
+[El ensayo Django](scripts/evaluar_editores.py) lee SQLite en modo de solo lectura y trabaja sobre su copia en memoria. Una sesión OTP temporal recorre las altas de Admin. El prototipo sustituye los campos enriquecidos únicamente durante cada prueba. [Chrome](scripts/evaluar_editores.cjs) recibe los campos sin datos de sesión, escribe un valor distinto en cada uno y devuelve los valores sintéticos. Django guarda, reabre y revierte cada alta. Los 165 campos pasaron. Los cuatro campos restantes pertenecen a TC.novedadestc y RM.novedadesrm, sin formulario registrado. Se verificaron las huellas de las tablas ajenas a Física RM en la copia y la del archivo SQLite de origen.
+
+Para cada artículo se intenta adaptar cada texto con el conversor del piloto. Se comparan el texto con espacios normalizados y los destinos de los enlaces. Chrome comprueba la apertura visual, la edición y deshacer sin red. Si pasan todos sus textos se ensaya su escritura y recuperación exacta en memoria. No se asigna procedencia ni se crea un respaldo persistente. El filtro adicional comprueba existencia y tamaño de archivos, campos admitidos por el respaldo y relaciones con datos. No verifica el contenido de cada binario ni la lectura pública. Solo dos de las 32 entradas pasaron sin avisos de adaptación.
+
+**Límites observados.** Los grupos se solapan. En 48 entradas se rechazó algún formato, 15 contienen imágenes en el HTML y 28 requieren el área de código en al menos una propuesta. Se encontraron 198 referencias a archivos, 29 entradas superan 16 MiB, 22 utilizan campos adicionales y una tiene relaciones muchos a muchos con datos. La [plantilla del informe](scripts/informe_editores.html) muestra cifras por modelo, sin títulos, rutas ni HTML de artículos. Se comprobaron los filtros y los anchos de 390 y 1280 px. Pasaron 94 pruebas de Django en SQLite.
+
+**Propuesta para revisión.** Separar altas nuevas de conversiones. Empezar por TC.signostc, cuya muestra pasó ambos filtros, y después los modelos clínicos de TC y el blog. Excluir las novedades sin Admin. Mantener el HTML histórico protegido, comprobar las relaciones y respaldar por separado los archivos grandes antes de ampliar las conversiones. Para las cinco aplicaciones sin datos hacen falta muestras representativas antes de aprobar conversiones. No retirar CKEditor en este bloque.
 
 #### Estrategia para las aplicaciones históricas 7.8.3.5
 
