@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 completa y la auditoría local 7.1. La relajación inicial se cuenta aparte. Siguen pendientes la elección de editor y licencia, la actualización de Django, las comprobaciones 7.2 y 7.3 y la decisión de despliegue.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 completa y las comprobaciones locales 7.1 y 7.2. La relajación inicial se cuenta aparte. Quedan la elección de editor y licencia, la actualización de Django, la revisión 7.3 y la decisión de despliegue.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -265,7 +265,8 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
 
 - [x] 7.1 Ejecutar regresión, pruebas numéricas, seguridad editorial, accesibilidad y rendimiento en local.
 - [x] El autor revisó y aprobó el resultado de 7.1 antes del decimosexto commit.
-- [ ] 7.2 Probar con PostgreSQL aislado y comprobar la distribución de estáticos y módulos.
+- [x] 7.2 Probar con PostgreSQL aislado y comprobar la distribución de estáticos y módulos.
+- [x] El autor revisó y aprobó el ensayo 7.2 antes del decimoséptimo commit.
 - [ ] 7.3 Con autorización, revisar Azure, Nginx, Gunicorn, permisos, copias y recuperación. Presentar resultados antes de plantear un despliegue.
 
 #### Auditoría local 7.1
@@ -288,6 +289,33 @@ Las mediciones de generación excluyen red, descarga de imágenes y ejecución d
 
 - [ ] Por decisión del autor, conservar CKEditor 4.17.1 únicamente en el entorno local de Física RM. La opción `FISICARM_CKEDITOR_LOCAL` se activa en `Webb.settings_local` y se hereda en pruebas. En su ausencia se edita el código del bloque en un área de texto con validación del servidor. Las otras ocho aplicaciones que importan CKEditor conservan sus widgets. Elegir una versión con soporte, acordar la licencia y comprobar los artículos existentes. Véanse el [fin del soporte estándar de CKEditor 4](https://ckeditor.com/ckeditor-4/) y las [opciones de licencia de CKEditor 5](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-key-and-activation.html).
 - [ ] Planificar por separado la actualización del Django 4.2.11 fijado en las dependencias comunes. Según el [calendario oficial de Django](https://www.djangoproject.com/download/), la rama 4.2 terminó su soporte el 7 de abril de 2026. Comprobar la compatibilidad con OTP, el editor y las aplicaciones existentes antes de desplegar.
+
+#### Ensayo aislado 7.2
+
+[El verificador](scripts/verificar_postgresql.py) lee SQLite en modo de solo lectura y trabaja con una copia en memoria. Exporta únicamente el paquete de Física RM. Un segundo proceso aplica las migraciones a PostgreSQL en un contenedor local de Docker Desktop para Windows. Usa un puerto aleatorio en `127.0.0.1`, una contraseña efímera y datos en memoria. No requiere credenciales de la VM. Las figuras y los estáticos del destino se escriben en un directorio temporal.
+
+| Comprobación | Resultado local del 9 de diciembre |
+|---|---|
+| PostgreSQL 16.16, imagen `postgres:16-bookworm` | Migraciones aplicadas. Las 74 pruebas de Django pasaron en PostgreSQL y también en SQLite. Pasaron las 52 pruebas de cálculo en Node. |
+| Otra conexión mantiene un bloqueo de escritura | La importación se detuvo con `55P03` sin crear capítulos ni huellas. Tras liberar el bloqueo se aplicó correctamente. |
+| Transferencia y repetición | 16 capítulos, 1.088 bloques, 34 fichas y 1.138 huellas. Sin cambios en 69 tablas externas. Segunda aplicación sin escrituras. Coincidieron el contenido reexportado, las vistas normalizadas con OTP y las 89 figuras. |
+| Distribución local | `collectstatic` copió los 80 archivos de Física RM sin alterar sus bytes. Se comprobaron los recursos declarados y los enlaces de importación `from` hasta el cálculo de los 34 módulos. |
+
+**Repetición desde `webpage` en PowerShell.** Cerrar la edición de borradores durante el ensayo. Iniciar Docker Desktop en modo Linux. En este equipo se dejó el controlador de Windows ya declarado en las dependencias de producción dentro de `.local/qa72-driver`. Si falta, para Python 3.11 de 64 bits se puede preparar con `py -m pip install --only-binary=:all: --no-deps --python-version 3.11 --platform win_amd64 --target .local\qa72-driver psycopg2-binary==2.9.11`.
+
+```powershell
+$previo = $env:PYTHONPATH
+try {
+    $env:PYTHONPATH = (Resolve-Path .\.local\qa72-driver).Path
+    .\.venv\Scripts\python.exe -B -m scripts.verificar_postgresql
+} finally {
+    $env:PYTHONPATH = $previo
+}
+```
+
+Comprobar el resultado de las pruebas, el mensaje de retirada del contenedor y `OK. Origen intacto.` El comando `docker --context desktop-linux ps -a --filter name=ensayo_rm_` debe mostrar solo la cabecera.
+
+**Pendiente para 7.3.** Confirmar la versión real de PostgreSQL, los ajustes efectivos de Django y la ruta servida por Nginx, incluidos los tipos MIME de JavaScript. En [la configuración base](Webb/settings.py), `STATIC_ROOT` apunta a `static/`, que contiene archivos originales del repositorio. El ensayo usa esa carpeta como fuente y recoge los archivos en otra carpeta vacía. Evitar `collectstatic --clear` sobre los originales. No se ha comprobado el servicio HTTP de la VM ni se ha modificado su configuración.
 
 ## Comandos de referencia para desarrollo local
 

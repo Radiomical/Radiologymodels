@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Ensayo con PostgreSQL y estáticos 7.2 aprobado
+
+- Se verificó el decimosexto commit `4c72c1d` en la rama remota `FISICA_RM`. El [ensayo aislado 7.2](PLANS.md#ensayo-aislado-72) se ejecutó sobre PostgreSQL 16.16 local.
+- Se añadió [un verificador reproducible](scripts/verificar_postgresql.py) de migraciones, bloqueo concurrente, importación, repetición y distribución de estáticos. Coincidieron 1.138 huellas, las vistas y 89 figuras. Se comprobaron 80 archivos estáticos y 34 módulos.
+- Se adaptó el inventario de tablas a los dos motores y se corrigió el doble cierre de respuestas de imagen en las pruebas. Pasaron las 74 pruebas de Django en cada motor y las 52 de cálculo. La base editorial y sus imágenes se conservaron intactas.
+- Queda para 7.3 revisar las rutas de estáticos de la VM. No se modificaron los ajustes de producción ni las dependencias de la aplicación.
+
 ## 2026-12-09 · Auditoría local 7.1 aprobada
 
 - Se verificó el decimoquinto commit `d36e980` en la rama remota `FISICA_RM`. El autor revisó y aprobó la [auditoría local](PLANS.md#auditoría-local-71).

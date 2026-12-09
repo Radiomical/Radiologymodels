@@ -43,20 +43,22 @@ def inventario(raiz):
     return {p.relative_to(raiz): huella(p.read_bytes()) for p in raiz.rglob("*") if p.is_file()}
 
 
-def otras_tablas(db):
+def otras_tablas():
     """Comparar filas completas sin mostrar ni guardar datos de otras aplicaciones."""
     resultado = {}
     for nombre in connection.introspection.table_names():
         if nombre.lower().startswith("fisicarm_"):
             continue
         tabla = connection.ops.quote_name(nombre)
-        filas = db.execute(f"SELECT * FROM {tabla}")
-        resultado[nombre] = sorted(huella(repr(fila).encode()) for fila in filas)
+        # El cursor de Django permite repetir la comprobación en PostgreSQL.
+        with connection.cursor() as cursor:
+            cursor.execute(f"SELECT * FROM {tabla}")
+            resultado[nombre] = sorted(huella(repr(fila).encode()) for fila in cursor)
     return resultado
 
 
 def sesion_otp():
-    """El usuario y su segundo factor solo existen en esta copia en memoria."""
+    """El usuario y su segundo factor solo existen en la base aislada del ensayo."""
     clave = secrets.token_urlsafe()
     usuario = get_user_model().objects.create_superuser(username=secrets.token_hex(12), password=clave)
     dispositivo = TOTPDevice.objects.create(user=usuario, name="Ensayo temporal")
@@ -104,9 +106,11 @@ def vistas():
                 exigir(anonimo.get(privada).status_code == 302, "Figura privada sin protección.")
                 url = reverse("fisicarm:figura", args=[bloque.uuid])
                 exigir(anonimo.get(url).status_code == 404, "Figura de borrador visible.")
-                with closing(editor.get(privada)) as imagen:
-                    exigir(imagen.status_code == 200, "Figura inaccesible con OTP.")
-                    figuras[bloque.uuid] = huella(b"".join(imagen.streaming_content))
+                imagen = editor.get(privada)
+                exigir(imagen.status_code == 200, "Figura inaccesible con OTP.")
+                # El cliente de pruebas cierra la respuesta al terminar la lectura.
+                figuras[bloque.uuid] = huella(b"".join(imagen.streaming_content))
+                exigir(imagen.closed, "El cliente dejó abierta la figura.")
         modulos = [s["src"] for s in pagina.select('script[type="module"][src]')]
         esperados = {resolver(b.experimento.modulo).script for b in bloques if b.experimento_id}
         exigir(all(sum(src.endswith(js) for src in modulos) == 1 for js in esperados),
@@ -152,13 +156,13 @@ def ensayo(temporal):
     campo = BloqueContenido._meta.get_field("imagen")
     almacen = FileSystemStorage(temporal / "privado")
     with patch.object(campo, "storage", almacen):
-        externas = otras_tablas(db)
+        externas = otras_tablas()
         datos = cargar(paquete)
         primera = revisar(datos)
         exigir(not primera.conflictos, "Hay conflictos en el destino de ensayo.")
         respaldo = aplicar(paquete, primera.codigo)
         exigir(respaldo and (respaldo / "operacion.json").is_file(), "Falta el respaldo.")
-        exigir(otras_tablas(db) == externas, "La importación modificó otra aplicación.")
+        exigir(otras_tablas() == externas, "La importación modificó otra aplicación.")
         exigir(db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
                and not db.execute("PRAGMA foreign_key_check").fetchall(),
                "SQLite detectó un problema de integridad tras la importación.")
@@ -168,7 +172,7 @@ def ensayo(temporal):
         estado = db.serialize(), inventario(temporal)
         exigir(aplicar(paquete, segunda.codigo) is None, "La reimportación escribió datos.")
         exigir(estado == (db.serialize(), inventario(temporal)), "La segunda aplicación alteró el destino.")
-        exigir(otras_tablas(db) == externas, "La segunda importación modificó otra aplicación.")
+        exigir(otras_tablas() == externas, "La segunda importación modificó otra aplicación.")
         print(f"Sin cambios en {len(externas)} tablas externas con {sum(map(len, externas.values()))} filas.")
         exigir(not Capitulo.objects.exclude(estado="borrador").exists(), "Capítulo publicado por error.")
         exigir(not Experimento.objects.filter(publicado=True).exists(), "Ficha publicada por error.")

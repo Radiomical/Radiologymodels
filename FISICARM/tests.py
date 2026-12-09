@@ -395,11 +395,13 @@ class CapituloAdminTests(TestCase):
                 self.assertEqual(anterior.format, "PNG")
             url = reverse("admin:fisicarm_figura", args=[bloque.uuid])
             figura = self.client.get(url)
-            try:
-                self.assertEqual(figura["Content-Type"], "image/jpeg")
-                self.assertEqual(b"".join(figura.streaming_content), archivo.getvalue())
-            finally:
-                figura.close()
+            # El cliente de Django cierra la respuesta al consumir el iterador.
+            # Un segundo cierre emite request_finished de nuevo y puede cerrar
+            # la conexión PostgreSQL dentro de la transacción de TestCase.
+            contenido = b"".join(figura.streaming_content)
+            self.assertTrue(figura.closed)
+            self.assertEqual(figura["Content-Type"], "image/jpeg")
+            self.assertEqual(contenido, archivo.getvalue())
             self.client.logout()
             self.assertEqual(self.client.get(url).status_code, 302)
 
