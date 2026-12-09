@@ -1,0 +1,7 @@
+# Solo binarios ya ensayados. Nunca añadir copias, medios ni credenciales a la imagen.
+FROM radiologymodels-ensayo:produccion853 AS candidata
+FROM postgres:18.6-bookworm
+COPY --from=candidata /opt/candidata /opt/candidata
+ENV PATH="/opt/candidata/entorno/bin:${PATH}" PYTHONDONTWRITEBYTECODE=1
+USER postgres
+WORKDIR /tmp

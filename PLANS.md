@@ -784,6 +784,11 @@ Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La a
   - [x] **8.5.4** Ajustes y paquete comprobados en Docker. El propietario confirmó que la VM validó la unidad de Gunicorn sin instalarla y que los procesos originales siguieron sin cambios.
 - [x] **8.6** Instalar en paralelo y probar en privado las dos versiones, conmutación y recuperación.
 - [ ] **8.7** Acordar ventana de mantenimiento, renovar copias y validar migraciones, compatibilidad de retorno y transferencia de Física RM.
+  - [x] **8.7.1** Restaurar la copia real cifrada en PostgreSQL local aislado.
+  - [x] **8.7.2** Ensayar las migraciones y comprobar registros históricos, aplicaciones y referencias de medios.
+  - [x] **8.7.3** Verificar transferencia privada, repetición y reexportación de Física RM.
+  - [ ] **8.7.4** Comprobar la compatibilidad de la versión anterior con el esquema migrado y preparar la configuración definitiva de Nginx.
+  - [ ] **8.7.5** Acordar la ventana de mantenimiento y renovar copias.
 - [ ] **8.8** Activar la nueva web únicamente con autorización y comprobaciones favorables.
 - [ ] **8.9** Monitorizar errores, accesos, tareas, recursos y contenido.
 - [ ] **8.10** Retirar el entorno antiguo solo tras confirmar estabilidad y recuperación alternativa.
@@ -840,7 +845,29 @@ Quedaban 1.985 MiB disponibles. RSS puede contar memoria compartida varias veces
 
 [Docker sin red](scripts/produccion/probar_previa.py) con [Nginx aislado](scripts/produccion/Dockerfile.previa) verificó el rechazo de un ZIP truncado, dos recorridos, la limpieza temporal y la conservación de cambios en destino. La respuesta anterior se simuló en Docker. En la VM se consultó la portada real con su CSS y JS por HTTPS local.
 
-**Pendiente de revisión para el commit 34.** Seguir la [guía de recuperación](scripts/RECUPERACION.md). Antes de publicar faltan el acceso mínimo del Nginx público a los recursos, la configuración definitiva de HTTPS y HSTS y la prueba de las dos versiones contra una copia del esquema migrado con sus medios. Revisar roles, tareas e integraciones y renovar copias en una ventana acordada. El retorno privado no demuestra la reversibilidad de escrituras de producción.
+**Seguimiento tras el commit 34.** Seguir la [guía de recuperación](scripts/RECUPERACION.md). Antes de publicar faltan el acceso mínimo del Nginx público a los recursos, la configuración definitiva de HTTPS y HSTS y la prueba de las dos versiones contra una copia del esquema migrado con sus medios. Revisar roles, tareas e integraciones y renovar copias en una ventana acordada. El retorno privado no demuestra la reversibilidad de escrituras de producción.
+
+#### Restauración, migraciones y transferencia · 8.7.1–8.7.3
+
+El commit 34 `830aa92` se publicó y verificó en FISICA_RM. main sigue en `1d00865`. [Guía de repetición](scripts/RECUPERACION.md). El commit 35 queda pendiente de revisión.
+
+**8.7.1.** El [lanzador de Windows](scripts/ensayar_migraciones.py) verifica las huellas SHA-256, autentica la copia cifrada en memoria y entrega los datos por entrada estándar. [La imagen](scripts/produccion/Dockerfile.migraciones) combina los binarios de la candidata con PostgreSQL 18.6 en Debian Bookworm. Se usó el paquete exacto de 8.6. Se comprobó el contenedor local sin red, sin persistencia de logs Docker, con sistema de archivos de solo lectura y datos temporales en memoria. Se recuperaron las 69 tablas, 105 migraciones registradas y 93 tipos de contenido de la copia del 9 de diciembre. Los permisos y propietarios reales no se reprodujeron.
+
+**8.7.2.** [El ensayo](scripts/produccion/migraciones.py) rechazó inicialmente el plan real porque el primer esquema sintético ya incluía la migración de OTP. Se compararon las migraciones del ZIP de la VM con las del paquete nuevo y se revisó el código de `otp_totp.0003_add_timestamps`. Añade fechas de creación y último uso que admiten nulos. Se corrigió el origen sintético y se comprobó el conjunto exacto de 20 migraciones, nueve de Física RM, diez de edición y respaldo y una de OTP. En el ensayo sintético también se comprobó el rechazo de un plan incorrecto y la detección de una fila eliminada deliberadamente.
+
+| Comprobación sobre la copia real | Resultado |
+|---|---|
+| Esquema | 74 tablas y 125 migraciones registradas tras aplicar el plan. Ninguna pendiente. |
+| Comparación de columnas previas | Se conservaron las 4.850 filas previas. En las tablas de migraciones, tipos de contenido y permisos se permitieron altas. |
+| Procedencia editorial | 726 registros con el origen histórico esperado. |
+| Aplicaciones | Se consultaron los modelos de las 11 aplicaciones y las diez rutas de prueba devolvieron 200. |
+| Medios | 1.144 rutas distintas en campos de archivo, todas presentes en el inventario del ZIP. No se validaron enlaces internos de HTML ni el contenido visual de cada fichero. |
+
+**8.7.3.** [El exportador local de ensayo](scripts/origen_migraciones.py) lee SQLite en modo de solo lectura, la clona en memoria y compara las huellas de la fuente y sus imágenes antes y después. Se importaron como borradores 16 capítulos, 1.088 bloques, 89 figuras y 34 fichas, con 50 bloques de ecuación. Se verificaron 1.138 huellas, la protección anónima, las vistas con OTP y los bytes de las figuras. La reexportación coincidió con el contenido original y la repetición no alteró registros ni archivos. Las 70 tablas externas conservaron sus filas. El informe local se guarda en `.local/resultado_87.json`.
+
+**Historial de Dash.** La copia real ya registraba `django_plotly_dash.0003_auto_20230611_0957`. La distribución 2.5.1 instalada en la candidata contiene solo 0001 y 0002. Así se explica la diferencia entre las 124 migraciones del ensayo sintético y las 125 registradas en la copia real tras migrar. La entrada se ha conservado. El plan de Django terminó sin migraciones pendientes y la lectura de modelos funcionó. No se conoce aún la operación exacta de ese archivo histórico. Antes del cambio público, contrastar las columnas y restricciones de Dash con ambas versiones e intentar localizar el archivo en el entorno original. No borrar el registro ni simular migraciones.
+
+**Límites.** El ensayo utiliza un rol local privilegiado y otra distribución Linux. No sustituye a la validación de permisos, la prueba de retorno de la aplicación antigua ni la comprobación de Nginx en la VM. Las copias de base y archivos proceden de distintos momentos del día. No se ejecutaron acciones en producción.
 
 #### Protección local de la configuración · 8.1 y 8.2
 

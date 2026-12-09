@@ -146,6 +146,31 @@ docker run --rm --network none --read-only --tmpfs /tmp:rw,mode=1777,size=768m -
 
 El ensayo no activa la unidad de systemd ni prueba la conmutación pública. Las condiciones siguientes continúan vigentes.
 
+## Restauración, migraciones y transferencia en local · 8.7.1–8.7.3
+
+Ejecutar desde `webpage` con Docker Desktop en modo Linux. Se requieren las imágenes locales de 8.5.3 y PostgreSQL 18.6, el ZIP revisado de 8.5.4 y la biblioteca local de borradores. La imagen se construye solo con los binarios. No colocar bases, paquetes ni secretos en el directorio de construcción.
+
+```powershell
+docker build --network none -t radiologymodels-ensayo:migraciones87 -f scripts/produccion/Dockerfile.migraciones scripts/produccion
+$python = 'C:\Program Files\Microsoft SDKs\Azure\CLI2\python.exe'
+& $python -I -B .\scripts\ensayar_migraciones.py --sintetica
+```
+
+La opción sintética crea y restaura un volcado de prueba. En ambos modos se usa la biblioteca de Física RM de SQLite en memoria. Una vez comprobado el recorrido, indicar las dos copias locales y conservar el archivo SHA256.txt correspondiente junto a cada una.
+
+```powershell
+& $python -I -B .\scripts\ensayar_migraciones.py --copia ..\PostgreSQL-VM-20261209-180238\base.rmenc --medios ..\Copia-VM-2026-12-09\webpage.zip
+```
+
+Introducir la frase únicamente en el terminal. El lector comprueba la huella y autentica el volcado en memoria. PostgreSQL escucha por socket Unix en un contenedor sin red. El almacenamiento temporal se descarta al terminar. El informe local de contadores e identificadores técnicos de la última ejecución con copia queda en `.local/resultado_87.json`. Si falla antes de escribir el informe, comprobar la fecha del fichero antes de atribuirlo a la última ejecución.
+
+1. **Restauración.** Verificar los recuentos de 8.2. La restauración omite propietarios y permisos de Azure. El rol local tiene privilegios elevados dentro de la base temporal.
+2. **Migraciones.** Cotejar el conjunto exacto de migraciones pendientes del paquete aprobado y exigir cero pendientes tras aplicarlas. La comparación SHA-256 usa las columnas originales y respeta filas duplicadas. Solo se admiten altas adicionales en el historial, los tipos de contenido y los permisos. Los valores nuevos de procedencia editorial deben identificar el contenido histórico.
+3. **Aplicaciones.** Consultar los modelos y probar diez rutas mediante el cliente de Django. Los índices de fallo siguen el orden de `aplicaciones()`, desde cero. El inventario compara rutas de campos de archivo con los nombres del ZIP de la VM y distingue valores predeterminados sin fichero. No comprueba enlaces incrustados en HTML ni la reproducción de cada archivo.
+4. **Transferencia.** Verificar conflictos, respaldo temporal, repetición sin cambios, reexportación, lectura con OTP y bloqueo anónimo. Se comparan las filas de las tablas ajenas antes y después. Se deshacen las escrituras temporales del acceso de prueba. El contenido debe permanecer en borrador.
+
+Exigir `paso = completo` y revisar aparte las ausencias de medios y el historial de migraciones ajenas al grafo vigente. Las comprobaciones se refieren a estas copias concretas. Conservar los originales y revisar cualquier discrepancia antes de plantear cambios en producción.
+
 ## Requisitos para habilitar la conmutación en 8.5–8.8
 
 - Conservar la instalación original y su entorno en la ruta actual. Instalar la candidata en un directorio independiente. Cada versión debe disponer de su propio Gunicorn, socket y árbol de estáticos. Mantener una sola instancia de cada tarea programada. Confirmar las rutas reales en la VM.

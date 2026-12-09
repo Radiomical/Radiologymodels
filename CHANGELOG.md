@@ -2,6 +2,14 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Ensayo local de migraciones y transferencia 8.7.1–8.7.3
+
+- Publicado y verificado el commit 34 `830aa92` en FISICA_RM. Sin cambios en main.
+- Restaurada la copia cifrada en PostgreSQL 18.6 temporal sin red. Se verificaron 20 migraciones, la conservación de 4.850 filas y la procedencia histórica de 726 registros. Las diez rutas respondieron correctamente y se localizaron las 1.144 referencias de archivos comprobadas.
+- Transferidos a la copia 16 capítulos y 34 fichas en borrador. Coincidieron las vistas y 89 figuras. La reimportación no produjo cambios. Se conservaron las 70 tablas ajenas a Física RM.
+- Se identificó una migración histórica de django-plotly-dash ausente en la distribución actual. Se conservó su registro para revisar el esquema antes de la activación.
+- [Procedimiento local](scripts/RECUPERACION.md) y [resultados y límites](PLANS.md). No se modificaron la VM ni la base de producción.
+
 ## 2026-12-09 · Ensayo privado de las dos versiones 8.6
 
 - Publicado y comprobado el commit 33 `ffaad00` en FISICA_RM. main sigue en `1d00865`.
