@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 completa y las comprobaciones locales 7.1 y 7.2. La relajación inicial se cuenta aparte. Quedan la elección de editor y licencia, la actualización de Django, la revisión 7.3 y la decisión de despliegue.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 y las comprobaciones 7.1 a 7.4. La relajación inicial se cuenta aparte. No se recomienda desplegar hasta verificar una copia recuperable de los archivos de la VM y ensayar la reversión.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -267,7 +267,14 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
 - [x] El autor revisó y aprobó el resultado de 7.1 antes del decimosexto commit.
 - [x] 7.2 Probar con PostgreSQL aislado y comprobar la distribución de estáticos y módulos.
 - [x] El autor revisó y aprobó el ensayo 7.2 antes del decimoséptimo commit.
-- [ ] 7.3 Con autorización, revisar Azure, Nginx, Gunicorn, permisos, copias y recuperación. Presentar resultados antes de plantear un despliegue.
+- [x] 7.3 Auditoría de solo lectura completada con riesgos abiertos. PostgreSQL tiene copias automáticas. No se ha acreditado la recuperación del disco de la VM.
+- [x] 7.4 Ampliar las pruebas y guardar una referencia visual y funcional previa a la actualización.
+- [x] El autor revisó la auditoría y la referencia de regresión antes del decimoctavo commit.
+- [ ] 7.5 Reproducir la instalación activa en Linux aislado con PostgreSQL 18, datos sintéticos y servicios externos simulados.
+- [ ] 7.6 Ensayar Python 3.12 en la copia conservando inicialmente Django 4.2.11 para aislar incompatibilidades.
+- [ ] 7.7 Ensayar el último parche compatible de Django 5.2 LTS y verificar las aplicaciones existentes.
+- [ ] 7.8 Integrar Física RM en el ensayo y resolver la licencia y la actualización del editor.
+- [ ] 7.9 Ensayar el despliegue y la recuperación en la copia. Requerir una decisión separada antes de la fase 8 de integración y despliegue.
 
 #### Auditoría local 7.1
 
@@ -315,7 +322,97 @@ try {
 
 Comprobar el resultado de las pruebas, el mensaje de retirada del contenedor y `OK. Origen intacto.` El comando `docker --context desktop-linux ps -a --filter name=ensayo_rm_` debe mostrar solo la cabecera.
 
-**Pendiente para 7.3.** Confirmar la versión real de PostgreSQL, los ajustes efectivos de Django y la ruta servida por Nginx, incluidos los tipos MIME de JavaScript. En [la configuración base](Webb/settings.py), `STATIC_ROOT` apunta a `static/`, que contiene archivos originales del repositorio. El ensayo usa esa carpeta como fuente y recoge los archivos en otra carpeta vacía. Evitar `collectstatic --clear` sobre los originales. No se ha comprobado el servicio HTTP de la VM ni se ha modificado su configuración.
+**Resultado de 7.3.** Se confirmó PostgreSQL 18.6 desde Django y la ruta de Nginx para estáticos. En [la configuración base](Webb/settings.py), `STATIC_ROOT` apunta a `static/`, que contiene archivos originales del repositorio. El ensayo usa esa carpeta como fuente y recoge los archivos en otra carpeta vacía. Evitar `collectstatic --clear` sobre los originales. Queda por contrastar la configuración efectiva completa antes de desplegar.
+
+#### Auditoría de la VM 7.3
+
+**Alcance del 9 de diciembre de 2026.** El autor aportó el diagnóstico SSH. Tras completar el segundo factor, se identificó la suscripción que contiene la máquina por nombre e IP y el servidor PostgreSQL del mismo grupo de recursos. Se consultó Azure en modo de solo lectura. No se han registrado proveedores, creado copias ni restaurado recursos.
+
+- [x] Comprobar si se puede identificar la revisión con Git en la carpeta abierta. No se puede deducir el commit desplegado. Comparar las huellas SHA-256 de archivos seleccionados con `main` y revisar las diferencias antes de proponer una transferencia. Conservar la instalación actual sin inicializar Git en ella.
+
+- [x] Comprobar la [portada](https://radiologymodels.com/) y el [índice](https://radiologymodels.com/indice/). Ambos enlazan `radiologymodels-v1.js` y `assets/css/radiologymodels-v1.css` bajo `/static/`. Los dos recursos dieron 200 a través de Cloudflare con tipos JavaScript y CSS correctos. La ruta `/fisica-rm/` dio 404.
+- [x] Comparar los recursos públicos con el repositorio. El JavaScript coincide con `main.js` al normalizar los saltos de línea. El CSS público carece de las reglas de página activa y centrado móvil de esta rama y de reglas de artículos ya presentes en `main`. Revisar la plantilla instalada y preparar una versión nueva de los recursos conservando la anterior para poder volver atrás. Evitar sustituir en bloque `static/`.
+- [x] Gunicorn y Nginx activos. La unidad de Gunicorn tiene `WorkingDirectory=/home/adminuser/webpage`, usuario `adminuser` y grupo `www-data`. Git no reconoce ese directorio. La partición dispone de 42 GiB libres según `df -h`.
+- [x] Confrontar las cuatro huellas aportadas por el autor con `main` en `c269782`. La de `Webb/urls.py` coincide con la versión CRLF. La plantilla `templates/base_nav_footer.html` coincide byte por byte con la de `RadiologyModels-diseno-v1.zip`, al igual que las respuestas públicas de `radiologymodels-v1.js` y `radiologymodels-v1.css`. Conservar el ZIP como referencia del diseño. Los archivos `static/main.js` y `static/assets/css/style.css` de la VM difieren de los de GitHub incluso comparando LF y CRLF. La portada y el índice solicitan los recursos con sufijo v1. Esto no identifica la revisión completa de la aplicación.
+- [x] Las directivas leídas en `sites-enabled` resuelven `/static/` en la carpeta `static/` del proyecto y `/img/` en `Media/`. Ambas carpetas son de `adminuser:adminuser` con modo 0775. No existen todavía `MediaPrivada/` ni `.local/`. Mantenerlas fuera de las raíces públicas y revisar los permisos antes de importar.
+- [x] Ubuntu 20.04.4 LTS. El Python del sistema es 3.8.10 y el ejecutable de `appprojectenv` apunta a `/usr/bin/python3.8` (Django 4.2.11). En local se usa Python 3.11.18. En una comprobación local con 3.8.10 compilaron los 34 archivos Python de Física RM, pero faltan `str.removeprefix`, `str.removesuffix` y `Path.is_relative_to`, usados en [lectura](FISICARM/lectura.py), [validación](FISICARM/transferencia/lector.py) y [exportación](FISICARM/transferencia/exportador.py).
+- [x] Los metadatos `Requires-Python` de nueve versiones instaladas y fijadas en `requirements-lock.txt` excluyen 3.8.10 (asgiref, click, MarkupSafe, packaging, Pillow, setuptools, soupsieve, sqlparse y tenacity). Esto impide reproducir el conjunto local exacto bajo 3.8. Adaptar solo los tres métodos no demuestra compatibilidad del proyecto.
+- [x] Confirmado Python 3.8.10 en `appprojectenv`. Su lanzador de Gunicorn apunta a ese Python. El inventario de la VM contiene 102 paquetes y `pip check` no detectó requisitos rotos. Los 47 de la instalación local están presentes en la VM, 29 en la misma versión y 18 en otra. Hay 55 adicionales en la VM. La comparativa completa se conserva fuera de Git en `.local/comparativa-vm-20261209.txt`.
+- [x] La unidad de Gunicorn apunta a `appprojectenv/bin/gunicorn`. Su lanzador usa el Python 3.8.10 de ese entorno. La lectura directa de `/proc` no devolvió la ruta. Mantener un solo entorno activo para toda la web. No sustituir el Python del sistema.
+- [x] `secrets/.env` y `Webb/secrets/.env` coinciden en `DB_HOST`, `DB_NAME` y `DB_USER`. El puerto no se confirmó. Los dos archivos tienen modo 0664, que permite lectura a otros usuarios si pueden atravesar los directorios. La comparación no verifica variables inyectadas por el servicio ni contraseñas.
+- [x] El aviso inicial de Nginx comparaba `root` con el directorio privado sin tratar el prefijo `location /static/`. El [diagnóstico corregido](scripts/auditar_vm.py) resuelve `static/` para ese bloque y `Media/` para el alias `/img/`. Las reglas observadas no prueban exposición de contenido privado. Revisar inclusiones, enlaces y acceso efectivo antes de crear los almacenes privados.
+- [x] `SHOW server_version` desde `manage.py` devolvió PostgreSQL 18.6 en un destino remoto de Azure. El cliente local es 12.22. El ensayo 7.2 se hizo en 16.16 y en 7.4 se repitió en 18.6 aislado.
+- [x] En la VM se analizaron 171 archivos Python sin omisiones ni coincidencias con los módulos buscados. Dos tareas del usuario hacen referencia al proyecto o al entorno. El filtro de cron devolvió dos menciones de Python y dos de «drive». Esto no acredita una copia en Drive ni su contenido. No se hallaron temporizadores de systemd con los nombres de copia buscados.
+- [x] Revisar retención, puntos de recuperación y discos en Azure. Las consultas y limitaciones se detallan a continuación.
+- [x] Documentado el procedimiento de recuperación. No consta un ensayo de restauración de producción.
+- [ ] Antes de actualizar, identificar qué hacen las dos tareas, verificar copias externas de los medios y la configuración, comprobar las migraciones efectivas y los permisos privados y ensayar la restauración en un destino aislado.
+
+**Dependencias y control de recuperación**
+
+En los 210 archivos Python versionados examinados no se detectó una importación directa por nombre de los 55 paquetes adicionales. Gunicorn arranca desde un ejecutable y Django carga el adaptador PostgreSQL mediante su backend. El inventario incluye `psycopg2` y `psycopg2-binary`; verificar en la réplica qué distribución proporciona el módulo antes de seleccionar una sola. Dash aparece en configuración, middleware y rutas, sin aplicaciones Dash identificadas en el código versionado. Los scripts externos, las dependencias transitivas y los trabajos programados requieren inspección en la VM. No deducir de un análisis estático que sea seguro retirar paquetes.
+
+**Resultado de las consultas de Azure del 9 de diciembre de 2026** (horas de Madrid)
+
+| Recurso | Evidencia | Implicación |
+|---|---|---|
+| PostgreSQL flexible | Siete copias completas automáticas del 3 al 9 de diciembre. Retención de siete días. Última copia completada el 9 a las 08:48:46. Punto recuperable más antiguo comunicado el 3 a las 08:45:37. Copia georredundante desactivada. | La ventana se desplaza. La hora de la copia completa no delimita por sí sola el último instante recuperable. La restauración puntual crea otro servidor. |
+| Máquina virtual | Disco de sistema Premium LRS de 64 GiB sin discos de datos asociados. La opción de eliminación del disco es `Delete`. | Eliminar la VM puede eliminar también el disco. El contenido de `Media/`, el código instalado, las tareas y la configuración requieren protección independiente de PostgreSQL. |
+| Protección visible | Sin almacenes de Recovery Services o Backup, instantáneas ni colecciones de puntos de restauración visibles. Los proveedores de ambos servicios figuran sin registrar. La comprobación directa de protección devolvió `ProviderNotRegistered`. | No se pudo acreditar una copia recuperable de la VM. No se descartan respaldos realizados por otro mecanismo. |
+
+Evidencia local sin identificadores en `.local/auditoria-azure-73-20261209.json`, excluida de Git. Se consultaron `az postgres flexible-server show`, `backup list` del servidor, `az vm show`, `az backup vault list`, `az snapshot list`, los recursos y los proveedores. Véanse la [restauración de PostgreSQL](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore) y la [protección de máquinas virtuales](https://learn.microsoft.com/en-us/azure/backup/backup-azure-arm-vms-prepare).
+
+Ante una reversión, impedir escrituras mientras se determina el último estado coherente. Si el esquema es compatible, volver al código, entorno y estáticos anteriores. Si no lo es, conservar el estado actual y ensayar la recuperación de la base y los medios del mismo intervalo en destinos separados. Revisar las escrituras posteriores al punto elegido antes de redirigir tráfico. Exigir comprobación del acceso OTP, recuentos, referencias de imágenes y navegación, y aprobación del responsable. No se ha restaurado ni modificado ningún recurso de Azure.
+
+**Ensayo de actualización previsto para 7.5–7.9, pendiente de autorización**
+
+1. Identificar las diferencias del código desplegado respecto a GitHub y los procesos que usan el entorno, incluidos trabajos programados. Revisar Gunicorn, los dos paquetes que aportan `psycopg2`, las integraciones con Google y los módulos de datos y PDF. No retirar paquetes por su ausencia del entorno local. Comprobar la cobertura de seguridad de [Ubuntu 20.04](https://ubuntu.com/20-04).
+2. Reproducir la web actual en Linux aislado con PostgreSQL 18 temporal, datos sintéticos, almacenamiento separado y servicios externos simulados. Sin secretos, correo real ni acceso a la base activa. Comparar primero las aplicaciones existentes, con los recursos de diseño v1. La referencia local en 3.11.18 y Django 4.2.11 pasó 74 pruebas de Django (67 de Física RM y 7 generales) y 52 de cálculo. Las generales incluyen 17 rutas y seis vistas de artículos. No equivalen a probar todos los flujos de producción.
+3. Ensayar Python 3.12 con Django 4.2.11 solo para aislar el cambio de intérprete. Resolver las dependencias necesarias en la copia y ensayar después el último parche de Django 5.2 LTS. Ambas ramas [admiten 3.12](https://docs.djangoproject.com/en/5.2/faq/install/). Mantener un único entorno activo para toda la web. Integrar Física RM en el ensayo después de validar el resto.
+4. Exigir que arranque Gunicorn, que pasen las pruebas y que funcionen navegación, búsqueda con resultados, formularios, cálculos interactivos, artículos e imágenes, Admin con OTP, edición, portal y errores externos. Comparar capturas de móvil y escritorio. Verificar las migraciones, estáticos y permisos con restauración en la copia. Ante cualquier fallo sin explicar, detener el cambio.
+5. Antes de plantear un despliegue, confirmar copias recuperables de datos y medios, conservar la versión anterior del código y del entorno y ensayar la vuelta atrás con un esquema compatible. Cambiar solo el intérprete no revierte migraciones. Revisar el resultado con el autor.
+
+**Diagnóstico inicial.** Ejecutar [auditar_vm.py](scripts/auditar_vm.py) sin sudo desde la carpeta que contiene `manage.py`. En PowerShell, una vez confirmados el alias SSH y la ruta absoluta de la aplicación, se puede enviar por la entrada estándar sin instalarlo en el servidor.
+
+```powershell
+$destino = Read-Host 'Usuario y host SSH confirmados'
+$proyecto = Read-Host 'Ruta absoluta del proyecto en la VM'
+if ($proyecto -notmatch '^/[a-zA-Z0-9._/-]+$') { throw 'Revisar la ruta antes de continuar' }
+$anterior = $OutputEncoding
+try {
+    $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+    Get-Content -Raw -Encoding utf8 .\scripts\auditar_vm.py | ssh -o StrictHostKeyChecking=yes -- $destino "cd '$proyecto' && appprojectenv/bin/python -B -"
+} finally {
+    $OutputEncoding = $anterior
+}
+```
+
+El diagnóstico compara la presencia e igualdad de cuatro variables, clasifica tareas por palabras clave y consulta servicios y rutas. No imprime valores de variables ni órdenes de cron. Interpreta prefijos simples de Nginx y puede incluir directivas de otros bloques del mismo fichero. Se comprobaron diez casos de rutas en Linux local. La versión ejecutada inicialmente en la VM no distinguía el prefijo de `root` ni clasificaba las tareas por indicadores.
+
+#### Regresión y referencia visual 7.4
+
+[Las ocho pruebas adicionales](cuestionario/test_regresion.py) cubren once rutas históricas, señal de creación de categorías, páginas de resultados, búsquedas con y sin servicios externos, contacto con correo en memoria y edición con OTP. El ensayo de Admin crea un caso sintético, sube un PNG temporal, comprueba los bytes y el HTML guardados y elimina el registro de prueba. Verifica los recursos de CKEditor y el formulario del servidor. Queda fuera la escritura manual en el editor de navegador.
+
+| Evidencia del 9 de diciembre | Resultado |
+|---|---|
+| Django 4.2.11 sobre Python 3.11.18 | Las mismas 82 pruebas pasaron en SQLite y PostgreSQL 18.6. Sin cambios de migraciones. Pasaron 52 pruebas numéricas de Node. |
+| [Ensayo PostgreSQL](scripts/verificar_postgresql.py) | 1.138 huellas, 69 tablas externas intactas, 80 estáticos, 34 módulos y reimportación sin cambios. Se mantuvo la opción anterior de PostgreSQL 16. |
+| [Vistas sintéticas](scripts/referencia_web.py) y [Chrome](scripts/referencia_web.cjs) | 18 rutas locales y seis públicas a 390 y 1.440 px. Las 48 comprobaciones pasaron. Hay 52 imágenes al incluir los avisos de cookies. |
+
+Las galerías locales quedan en `.local/local74-qhtwqU/index.html` y `.local/publica74-AGlJSD/index.html`, fuera de Git. Cada ejecución crea otra carpeta. Las páginas locales provienen del cliente de Django en memoria. Las públicas se visitan sin autenticación y con peticiones limitadas a GET del sitio. Se comprueba respuesta, errores de JavaScript, desbordamiento, aviso de cookies, suma de opciones en TI-RADS e imagen y botón de O-RADS. No se compara píxel a píxel ni se validan criterios médicos. La versión pública conserva el menú previo a Física RM.
+
+**Incidencias previas a la actualización, reproducidas solo en local y pendientes de corrección**
+
+- Una categoría sin imagen provoca `ValueError` al acceder a `imagen1.url` en [la plantilla de resultados](cuestionario/templates/resultadosbusqueda.html). Se reprodujo creando un caso sin imagen y buscando su título.
+- La [vista INCIDENTALOMA](algoritmos/views.py) devuelve `None` y falla en su URL directa. No se encontró un enlace en las plantillas versionadas.
+- [El buscador](cuestionario/views.py) pagina sin ordenar. Aunque las cantidades por página pasaron la prueba, Django advierte de que la distribución de los registros puede variar.
+
+**Repetición desde PowerShell** con el entorno local, Chrome, Node y Playwright Core ya disponibles. Si se usa otra instalación, definir `PLAYWRIGHT_CORE` con su ruta absoluta. La segunda orden consulta la web pública. Para repetir PostgreSQL iniciar Docker Desktop y aplicar la preparación de `PYTHONPATH` de 7.2.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m scripts.referencia_web
+node scripts/referencia_web.cjs --publica
+.\.venv\Scripts\python.exe -B -m scripts.verificar_postgresql --version-pg 18.6
+```
 
 ## Comandos de referencia para desarrollo local
 

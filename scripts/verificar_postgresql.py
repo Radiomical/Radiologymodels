@@ -1,5 +1,6 @@
 """Ensayo 7.2 con Docker Desktop local. No acepta una URL ni una base de producción."""
 
+import argparse
 import logging
 import multiprocessing
 import os
@@ -27,18 +28,21 @@ def docker(*args, **opciones):
 
 
 @contextmanager
-def servidor():
+def servidor(version):
     """Puerto aleatorio de loopback, datos en memoria y contraseña de un solo ensayo."""
     endpoint = docker("context", "inspect", "desktop-linux", "--format", "{{.Endpoints.docker.Host}}")
     if endpoint != "npipe:////./pipe/dockerDesktopLinuxEngine":
         raise RuntimeError("Se requiere el contexto local de Docker Desktop para Windows.")
     clave = secrets.token_urlsafe(32)
     nombre = "ensayo_rm_" + secrets.token_hex(6)
+    # La imagen oficial cambió la raíz del volumen en PostgreSQL 18.
+    # En ambos casos los datos deben quedar dentro de la memoria del contenedor.
+    volumen = "/var/lib/postgresql" if version == "18.6" else "/var/lib/postgresql/data"
     contenedor = docker(
         "run", "--rm", "-d", "--name", nombre, "-p", "127.0.0.1::5432",
-        "--tmpfs", "/var/lib/postgresql/data:rw,size=512m",
+        "--tmpfs", f"{volumen}:rw,size=512m",
         "-e", "POSTGRES_PASSWORD", "-e", "POSTGRES_DB=" + nombre,
-        "-e", "POSTGRES_USER=ensayo", "postgres:16-bookworm",
+        "-e", "POSTGRES_USER=ensayo", f"postgres:{version}-bookworm",
         variables={"POSTGRES_PASSWORD": clave},
     )
     try:
@@ -173,6 +177,9 @@ def destino(configuracion, temporal, paquete, originales):
 
 
 def main():
+    opciones = argparse.ArgumentParser(description=__doc__)
+    opciones.add_argument("--version-pg", choices=("16", "18.6"), default="16")
+    argumentos = opciones.parse_args()
     os.environ["DJANGO_SETTINGS_MODULE"] = "Webb.settings_test"
     django.setup()
     from django.conf import settings
@@ -198,7 +205,7 @@ def main():
         with patch("FISICARM.transferencia.exportador.carpeta_privada", return_value=temporal):
             paquete, _ = exportar(list(Capitulo.objects.values_list("pk", flat=True)))
         originales = vistas()
-        with servidor() as configuracion:
+        with servidor(argumentos.version_pg) as configuracion:
             proceso = multiprocessing.get_context("spawn").Process(
                 target=destino, args=(configuracion, temporal, paquete, originales))
             proceso.start()

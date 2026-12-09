@@ -2,6 +2,22 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Referencia de regresión 7.4 aprobada
+
+- Se añadieron ocho pruebas de navegación histórica, búsqueda, contacto y administración con OTP, imagen y texto enriquecido. Pasaron 82 pruebas en cada motor (SQLite y PostgreSQL 18.6) y 52 de cálculo. La reimportación dejó intactos el origen y las demás aplicaciones.
+- Se generaron dos galerías locales y 48 comprobaciones de Chrome en móvil y escritorio. Las [notas de 7.4](PLANS.md#regresión-y-referencia-visual-74) incluyen los límites y tres incidencias locales anteriores a cualquier actualización.
+- Se amplió el diagnóstico de la VM para comparar configuraciones sin revelar valores y detectar importaciones explícitas y tareas de usuario. No se han cambiado las dependencias del proyecto ni los servicios de producción.
+
+## 2026-12-09 · Auditoría 7.3 aprobada con riesgos abiertos
+
+- Se verificó el decimoséptimo commit `0558028` en GitHub en `FISICA_RM`. La [auditoría 7.3](PLANS.md#auditoría-de-la-vm-73) recoge las diferencias entre los estáticos públicos y el repositorio.
+- El autor confirmó por SSH la carpeta de Gunicorn sin repositorio Git, las rutas de Nginx y los permisos de los recursos públicos. Las huellas de la plantilla de la VM y de los dos recursos públicos versionados coinciden con el ZIP del diseño v1.
+- Se preparó un [diagnóstico de solo lectura](scripts/auditar_vm.py) probado en Ubuntu local. El entorno de la VM apunta a Python 3.8 y nueve versiones de dependencias locales excluyen 3.8.10. Se plantea conservar un entorno activo compartido por todas las aplicaciones.
+- Desde `manage.py` se confirmó PostgreSQL 18.6 en Azure. La unidad de Gunicorn usa el entorno previsto. Los dos archivos de configuración coinciden en servidor, base y usuario. Hay dos tareas de usuario relacionadas con el proyecto.
+- Se verificaron siete copias completas automáticas de PostgreSQL con siete días de retención. No se acreditaron copias del disco de la VM ni una restauración conjunta. El disco está configurado para eliminarse con la máquina. Se documentó la recuperación pendiente sin modificar Azure.
+- Se corrigió el aviso del diagnóstico local que omitía el prefijo de `location` al interpretar `root` en Nginx. Pasaron diez casos de rutas en Linux. No se ha desplegado ni fusionado la rama.
+- Se compararon 102 paquetes de la VM con los 47 locales. Coinciden 29 versiones, difieren 18 y 55 paquetes solo figuran en la VM. Se repitieron con éxito 74 pruebas Django y 52 de cálculo en el entorno local actual. Se propuso ensayar Python 3.12 y Django 5.2 LTS por separado en una copia aislada. No se han cambiado dependencias.
+
 ## 2026-12-09 · Ensayo con PostgreSQL y estáticos 7.2 aprobado
 
 - Se verificó el decimosexto commit `4c72c1d` en la rama remota `FISICA_RM`. El [ensayo aislado 7.2](PLANS.md#ensayo-aislado-72) se ejecutó sobre PostgreSQL 16.16 local.
