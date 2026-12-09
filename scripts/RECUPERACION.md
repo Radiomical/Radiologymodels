@@ -323,6 +323,33 @@ Si falla la prueba durante la instalación, se intenta recuperar el grupo y modo
 
 Para deshacer también los permisos, comprobar que el propietario sigue siendo el usuario original, que no hay enlaces, que el grupo y modo siguen en www-data y 2750 y que ninguna subida posterior depende de ellos. Restituir únicamente el grupo primario original y el modo 0775 de la raíz, en ese orden. Conservar las copias y apartar la unidad y los estáticos nuevos solo tras comprobar identidad y dependencias. Recargar el catálogo de systemd y verificar nuevamente el HTTPS original. Si ya se ha cambiado el tráfico, aplicar primero el procedimiento de retorno de la sección siguiente.
 
+## Ventana continua de producción · 8.8.2 a 8.8.5
+
+Esta intervención requiere autorización expresa para la base, los datos editoriales, el tráfico y la reapertura. El lanzador `scripts/activar_vm.py` sin `--activar` solo hace el ensayo aislado. Desde PowerShell en `webpage`, definir `$vm` y `$zip` como en 8.7.5.
+
+```powershell
+& 'C:\Program Files\Microsoft SDKs\Azure\CLI2\python.exe' -I -B .\scripts\activar_vm.py $vm $zip
+```
+
+La opción de producción `--activar` es de un solo uso para el estado previo a las 28 migraciones. No repetirla después de un fallo sin comprobar la etapa. Mantener la consola abierta. La configuración original se cifra antes del cambio de enlace. Conservar su frase fuera de Git y proteger el ZIP web sin cifrar. Las copias anteriores al cambio no incluyen los futuros borradores de producción.
+
+1. **8.8.2.** Comprobar la identidad del servidor con Azure y la conexión antigua, el esquema, el destino del enlace y las dos tareas diarias de las 02:00 UTC. El perfil temporal sirve la aplicación antigua con PostgreSQL en lectura por defecto y el árbol de trabajo protegido. Nginx bloquea el panel, las cookies, la autorización y los métodos distintos de GET y HEAD. Se dejan drenar las solicitudes anteriores. Se toman la copia web y el volcado, se prueba la restauración sin red y se cotejan las tres huellas. Se comparan contadores por tabla y secuencias antes y después. Estos controles no bloquean conexiones administrativas independientes. No editar por otros canales.
+2. **8.8.3.** La confirmación de las copias llega por el mismo SSH. Si falta o supera 15 minutos, se cancela antes de escribir. `datos_88.py` contrasta el plan con el catálogo, aplica las migraciones dentro de una transacción PostgreSQL y coteja las filas previas y los 40 valores históricos. La importación tiene su propia transacción durable y diario. Es posible que el esquema esté confirmado y la importación aún pendiente. Conservar la evidencia y revisar el estado antes de reintentar.
+3. **8.8.4.** Verificar primero el socket privado. Cambiar a la web nueva con acceso de lectura por HTTPS y comprobar portada, índice, buscador, contacto, TIRADS, Física RM, laboratorio, estáticos, restricciones y rutas privadas. El nombre del enlace existente de la VM se conserva en el gestor instalado. El destino inicial se guarda en `/etc/radiologymodels/enlace.original` y su contenido en `sitio.original`. Ambos son privados.
+4. **8.8.5.** Durante el reinicio del trabajador nuevo, el anterior vuelve a atender consultas en lectura. El perfil `operacion_rm` mantiene TLS y permisos y recupera las opciones de correo anteriores desde el archivo privado de la candidata. Se comprueba la configuración sin enviar mensajes. Se ensayan escrituras en una tabla temporal con reversión, un archivo sintético y un subdirectorio temporal. Se comprueban el dispositivo OTP confirmado y la pantalla de acceso. El propietario conserva el segundo factor. Verificar el acceso real manualmente. El sitio normal se abre tras volver a pasar las comprobaciones en lectura. La web nueva queda asociada al arranque de la VM.
+
+### En caso de incidencia
+
+- Antes de modificar el esquema, el supervisor intenta restaurar el enlace original. Si las migraciones ya se han iniciado, intenta volver al perfil anterior con edición cerrada. Revisar la confirmación de retorno, la cabecera de versión, los servicios y los registros. Una desconexión forzada, un reinicio o un error durante el retorno requieren inspección manual.
+- Una vez activada la nueva web, utilizar el gestor instalado y las instrucciones de retorno que siguen. No revertir migraciones automáticamente, borrar medios ni sustituir la base. Antes de reabrir el editor histórico, comprobar compatibilidad y las escrituras posteriores a la copia. El retorno HTTP no deshace datos.
+- Mantener la instalación anterior para sus tareas y para el retorno. La verificación de servicios no acredita la ejecución de la próxima tarea programada, la entrega de correo ni la autenticación real del propietario. No retirar la instalación anterior en esta fase.
+
+### Estado tras el cambio del 9 de diciembre de 2026
+
+La carpeta local completa es `../Mantenimiento-VM-20261209-195447`. Verificar `resumen.json`, `activacion.json` y los tres archivos SHA-256. Las dos carpetas de los intentos previos de las 19:51 y 19:53 solo contienen la configuración. La copia de las 19:54 es anterior a las migraciones. Para conservar cambios posteriores habrá que incluir la base actual, Media, MediaPrivada, respaldos editoriales, el nuevo servicio y complemento, controles de conmutación y configuración privada. No usar una copia anterior como sustitución directa.
+
+La configuración activa es `/etc/radiologymodels/nueva.conf` en operación y el gestor instalado apunta al nombre de enlace real. La opción de retorno utiliza el Gunicorn original con la edición HTTP cerrada. La instancia de lectura temporal ya no es necesaria. No volver a usar la acción de activación como si fuera el perfil de transición inicial, porque ahora `nueva.conf` permite edición. Comprobar el estado real y preparar una nueva ventana antes de cualquier intervención.
+
 ## Requisitos para habilitar la conmutación en 8.5–8.8
 
 - Conservar la instalación original y su entorno en la ruta actual. Instalar la candidata en un directorio independiente. Cada versión debe disponer de su propio Gunicorn, socket y árbol de estáticos. Mantener una sola instancia de cada tarea programada. Confirmar las rutas reales en la VM.

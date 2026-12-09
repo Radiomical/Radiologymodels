@@ -2,6 +2,15 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Intervención continua 8.8.2–8.8.5
+
+- Publicado el commit 40 `6c6dc5e` en FISICA_RM. Preparado el [procedimiento de transición y recuperación](scripts/RECUPERACION.md#ventana-continua-de-producción--882-a-885).
+- Comprobadas las dos tareas de las 02:00 UTC, la configuración de correo y la existencia de segundo factor. La identidad de la base se verifica por DNS privado, destino TCP real, TLS, base y rol. El extremo interno que comunica PostgreSQL puede diferir del registro A.
+- Ensayadas en PostgreSQL desechable las 28 migraciones, la conservación de las filas y los 40 valores históricos. Transferidos en el ensayo 16 capítulos, 1.088 bloques, 89 figuras y 34 fichas privadas.
+
+- Completado el bloque en producción a las 19:57 de Madrid tras renovar y verificar las tres copias. La restauración previa confirmó 69 tablas, 105 migraciones y 93 tipos de contenido. Las 28 migraciones se confirmaron y los 16 capítulos y 34 fichas se importaron como privados con sus bloques y figuras.
+- Se conmutó Nginx en lectura, se comprobó el retorno temporal y se abrió la edición con el servicio de Python 3.12. Verificados por HTTPS los recursos públicos, el formulario de acceso y la denegación de rutas privadas. Continúan disponibles la versión anterior y las dos tareas originales.
+
 ## 2026-12-09 · Gunicorn privado y estáticos 8.8.1
 
 - Publicado el commit 39 `c05b1dc` en FISICA_RM. El instalador comprueba el código de la candidata, reconstruye el inventario de 1.442 estáticos en Docker y evita sustituir instalaciones existentes.

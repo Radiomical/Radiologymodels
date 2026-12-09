@@ -795,12 +795,12 @@ Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La a
     - [x] **8.7.5.2** Verificar la candidata privada en la VM, los 1.442 estáticos, las plantillas y los permisos actuales.
     - [x] **8.7.5.3** Documentar la activación en lectura, el retorno y las condiciones para reabrir la edición.
     - [x] **8.7.5.4** Iniciar la preparación a petición del propietario y renovar las tres copias. La web siguió abierta.
-- [ ] **8.8** Activar la nueva web únicamente con autorización y comprobaciones favorables.
+- [x] **8.8** Activar la nueva web únicamente con autorización y comprobaciones favorables.
   - [x] **8.8.1** Preparar la raíz de Media, los estáticos separados y el servicio Gunicorn privado. Verificar el socket y la continuidad de la web anterior.
-  - [ ] **8.8.2** Confirmar la ventana, cerrar escrituras y comprobar vigencia de las copias. Renovarlas si hay dudas.
-  - [ ] **8.8.3** Revisar el plan de migraciones y transferir los borradores con autorización específica para la base real.
-  - [ ] **8.8.4** Validar certificados y configuración real de Nginx. Activar en lectura tras verificar el retorno.
-  - [ ] **8.8.5** Validar el perfil autorizado de escritura, las subidas nuevas, edición, correo y tareas tras comprobar el sitio en lectura.
+  - [x] **8.8.2** Confirmar la ventana, cerrar escrituras y comprobar vigencia de las copias. Renovarlas si hay dudas.
+  - [x] **8.8.3** Revisar el plan de migraciones y transferir los borradores con autorización específica para la base real.
+  - [x] **8.8.4** Validar certificados y configuración real de Nginx. Activar en lectura tras verificar el retorno.
+  - [x] **8.8.5** Validar el perfil autorizado de escritura, las subidas nuevas, edición, correo y tareas tras comprobar el sitio en lectura.
 - [ ] **8.9** Monitorizar errores, accesos, tareas, recursos y contenido.
 - [ ] **8.10** Retirar el entorno antiguo solo tras confirmar estabilidad y recuperación alternativa.
 
@@ -920,6 +920,16 @@ En la VM se validaron el paquete del commit 38, SQLite temporal, OTP, edición, 
 La VM verificó la instalación de la candidata de 8.7.5. El nuevo servicio arrancó en privado con la unidad base en lectura y sin habilitarse al reiniciar. Su socket devolvió 301. El usuario de Nginx leyó 1.361 medios y 1.442 estáticos sin poder modificarlos ni acceder al código o a la configuración privada. El grupo www-data y el modo 2750 se aplicaron únicamente a la raíz de Media. No hubo escritura de imágenes de prueba en producción.
 
 Los PID originales permanecieron estables y se obtuvo HTTPS 200 en la portada, JavaScript y CSS anteriores. Siguen pendientes la ventana con escrituras cerradas, migraciones, transferencia, conmutación y comprobación de altas reales. [Verificación y retorno](scripts/RECUPERACION.md#gunicorn-privado-y-estáticos--881).
+
+#### Intervención continua · 8.8.2–8.8.5
+
+El propietario autorizó ejecutar en un bloque el cierre, las copias, las 28 migraciones, la importación como borradores, la conmutación y la reapertura condicionada a las verificaciones. Se preserva la instalación anterior y la programación de las dos tareas diarias de las 02:00 UTC. [Secuencia, límites y retorno](scripts/RECUPERACION.md#ventana-continua-de-producción--882-a-885).
+
+El ensayo aislado ejecutó el plan en una transacción, comprobó las filas anteriores y los valores predeterminados y aplicó los borradores en la transacción independiente del importador. El perfil de operación superó la prueba de escritura temporal, acceso y permisos de archivos sintéticos. Los dos primeros intentos en la VM se detuvieron antes del cierre y de cualquier migración. Se corrigieron la comparación del extremo de red de Azure y la ruta de importación de Django 4.2.
+
+**Resultado en producción el 9 de diciembre de 2026, hora de Madrid.** A las 19:55:08 se confirmó la lectura y a las 19:56:48 la restauración aislada de las copias. Las tres huellas coincidieron. Se confirmaron 28 migraciones, 40 valores históricos y conservación de las filas previas. Se importaron como privados 16 capítulos, 1.088 bloques, 89 figuras y 34 fichas, con 1.138 huellas. Se verificaron la escritura temporal revertida, las subidas sintéticas y el acceso al panel.
+
+A las 19:57:21 se confirmó la activación y la reapertura. Desde fuera de la VM se obtuvo HTTP 200 con la versión nueva en portada, índice, contacto, Física RM, laboratorio, JS, CSS y acceso al administrador. La ruta privada devolvió 404. La biblioteca y el laboratorio no muestran borradores. Se mantiene la instalación anterior para recuperación y cron. Pendientes para la revisión del propietario y 8.9 el acceso real con OTP, la entrega de correo, las tareas nocturnas y la observación de errores y recursos. No retirar la web antigua.
 
 #### Protección local de la configuración · 8.1 y 8.2
 
