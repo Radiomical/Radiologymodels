@@ -2,6 +2,12 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Estrategia de edición histórica 7.8.3.5 pendiente de revisión
+
+- Se verificó el vigesimocuarto commit `accd184` en la rama remota `FISICA_RM`. La [estrategia de transición](PLANS.md#estrategia-para-las-aplicaciones-históricas-7835) propone empezar por Física de TC, con altas en Tiptap y conservación explícita del HTML histórico.
+- Se probaron en memoria 91 cambios de título con reversión y sin alterar el HTML. Entre 303 valores históricos, el perfil de texto de Física RM se abrió visualmente en 65. De estos, 22 cambiaron de representación al serializar y 17 presentaron diferencias de estilo. Los otros 238 quedaron en modo de código. El formulario sintético de ocho campos activó un solo editor.
+- No se modificaron los formularios de las aplicaciones históricas, los modelos, las migraciones ni los artículos. El piloto requiere revisión y autorización.
+
 ## 2026-12-09 · Tiptap en Física RM aprobado en local
 
 - Se verificó el vigesimotercer commit `3e164ed` en la rama remota `FISICA_RM`. El [piloto local](PLANS.md#piloto-local-de-tiptap-en-física-rm) incorpora Tiptap 3.35.2 autoalojado en texto, bibliografía, epígrafes y tablas. Las otras ocho aplicaciones conservan sus formularios y contenidos.

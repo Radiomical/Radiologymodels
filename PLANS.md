@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 y las comprobaciones hasta 7.8.2. La relajación inicial se cuenta aparte. El autor ha aprobado Tiptap en Física RM local. Faltan la estrategia para las aplicaciones históricas y la recuperación conjunta antes de desplegar.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 y el editor local Tiptap en Física RM. La relajación inicial se cuenta aparte. La propuesta de transición de las aplicaciones históricas está pendiente de revisión.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -285,7 +285,9 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
     - [x] El autor eligió Tiptap autoalojado con extensiones abiertas y sin licencias de pago.
     - [x] Integrar Tiptap en Física RM y ensayar el alta, la edición y la reapertura en una copia.
     - [x] El autor revisó el editor local antes del vigesimocuarto commit.
-    - [ ] Acordar la transición para las aplicaciones históricas y su verificación antes del despliegue.
+    - [x] 7.8.3.5 Diagnosticar los artículos locales y proponer la transición para las aplicaciones históricas.
+    - [ ] Revisar la propuesta y autorizar el primer piloto antes de modificar formularios o modelos históricos.
+    - [ ] 7.8.3.6 Ensayar la retirada segura de CKEditor 4 tras validar la transición.
 - [ ] 7.9 Ensayar el despliegue y la recuperación en la copia. Requerir una decisión separada antes de la fase 8 de integración y despliegue.
 
 #### Auditoría local 7.1
@@ -375,7 +377,7 @@ Evidencia local sin identificadores en `.local/auditoria-azure-73-20261209.json`
 
 Ante una reversión, impedir escrituras mientras se determina el último estado coherente. Si el esquema es compatible, volver al código, entorno y estáticos anteriores. Si no lo es, conservar el estado actual y ensayar la recuperación de la base y los medios del mismo intervalo en destinos separados. Revisar las escrituras posteriores al punto elegido antes de redirigir tráfico. Exigir comprobación del acceso OTP, recuentos, referencias de imágenes y navegación, y aprobación del responsable. No se ha restaurado ni modificado ningún recurso de Azure.
 
-**Secuencia de actualización. Quedan pendientes las pruebas de edición de 7.8.3 y la autorización de 7.9**
+**Secuencia de actualización. Quedan pendientes la transición de los formularios históricos, la retirada del editor anterior y la autorización de 7.9**
 
 1. Identificar las diferencias del código desplegado respecto a GitHub y los procesos que usan el entorno, incluidos trabajos programados. Revisar Gunicorn, los dos paquetes que aportan `psycopg2`, las integraciones con Google y los módulos de datos y PDF. No retirar paquetes por su ausencia del entorno local. Comprobar la cobertura de seguridad de [Ubuntu 20.04](https://ubuntu.com/20-04).
 2. Reproducir la web actual en Linux aislado con PostgreSQL 18 temporal, datos sintéticos, almacenamiento separado y servicios externos simulados. Sin secretos, correo real ni acceso a la base activa. Comparar primero las aplicaciones existentes, con los recursos de diseño v1. La referencia local en 3.11.18 y Django 4.2.11 pasó 74 pruebas de Django (67 de Física RM y 7 generales) y 52 de cálculo. Las generales incluyen 17 rutas y seis vistas de artículos. No equivalen a probar todos los flujos de producción.
@@ -575,6 +577,40 @@ npm --prefix frontend/fisicarm audit
 El [ensayo de Django](scripts/verificar_editor.py) abre SQLite en modo lectura y copia los registros en memoria. [Chrome](scripts/verificar_editor.cjs) recibe formularios de una sesión OTP temporal y devuelve sus valores al cliente de Django. Se conservan capturas de los ejemplos sintéticos en `.local/editor-rm-…`. No se graban vistas privadas de los capítulos. Para revisar a mano, reiniciar el lanzador local, abrir «Leer capítulo» → «Editar bloques» → «Editar o mover» y comprobar la barra. Usar «Cancelar» para salir sin guardar. Probar altas en un borrador de ensayo.
 
 **Resultados del 9 de diciembre.** Los 902 bloques visuales conservaron su HTML al abrirlos sin cambios y aceptaron una inserción simulada con validación de servidor. Ninguno necesitó el modo de respaldo. Se guardaron y reabrieron tres altas y cuatro ediciones sintéticas con OTP. El hash de SQLite permaneció idéntico. En desarrollo pasaron 82 pruebas Django y 52 de cálculo. La réplica temporal se probó con los cambios locales superpuestos al commit 23, antes del ajuste final de estilos y del texto de ayuda. Pasaron 82 pruebas y se reprodujo la omisión de Pensamiento sin imagen. Coincidieron 83 estáticos y 1.138 huellas. Las 142 rutas privadas devolvieron 404. El lanzador habitual `--fisica` usa el código y los ajustes de edición de la revisión confirmada.
+
+#### Estrategia para las aplicaciones históricas 7.8.3.5
+
+**Alcance.** Diagnóstico del 9 de diciembre, pendiente de revisión. No se han cambiado los modelos ni los formularios activos. Se conservan las entradas actuales y la forma en que las plantillas públicas las muestran.
+
+Desde PowerShell en `webpage`, con Chrome y Playwright Core de 7.4, ejecutar lo siguiente para obtener únicamente cifras agregadas.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m scripts.auditar_historicos
+```
+
+El [diagnóstico de Django](scripts/auditar_historicos.py) abre SQLite en modo lectura y copia los registros en memoria. Ensaya un formulario limitado al título, incluye en el envío valores adicionales para los campos protegidos, guarda solo el título con `update_fields`, comprueba el resultado y revierte cada transacción. Después bloquea las escrituras en la copia y vuelve a comprobar la huella del archivo original al terminar.
+
+El [ensayo de Chrome](scripts/auditar_historicos.cjs) recibe los valores por memoria con la red bloqueada. Usa el perfil de texto del [editor de Física RM](frontend/fisicarm/editor.js) como diagnóstico. Comprueba la apertura sin editar y, cuando se activa el editor visual, compara la salida de `getHTML()` con el valor del área de texto. Ningún resultado se guarda en los artículos. Una diferencia de HTML por sí sola no demuestra un cambio visible.
+
+| Aplicación | Registros | Valores con contenido | Área de código | Editor visual | HTML distinto al serializar en modo visual | Con cambios de estilo |
+|---|---:|---:|---:|---:|---:|---:|
+| TC | 58 | 204 | 178 | 26 | 18 | 14 |
+| blog | 29 | 95 | 58 | 37 | 4 | 3 |
+| cuestionario | 4 | 4 | 2 | 2 | 0 | 0 |
+| Total | 91 | 303 | 238 | 65 | 22 | 17 |
+
+Los 17 valores con cambios de estilo forman parte de los 22 con diferencias. En 224 valores el navegador normalizó saltos de línea antes de editar. En 89 registros se detectó al menos una normalización, una diferencia o el uso del área de código. No son 89 artículos dañados. Las 91 pruebas de título conservaron los campos enriquecidos. Esto respalda excluirlos del formulario de metadatos en el servidor. No basta con ocultarlos mediante CSS.
+
+La auditoría contabilizó 169 campos en 42 modelos y 165 editores en 40 formularios de alta. `TC.novedadestc` y `RM.novedadesrm` no están registrados en Admin. En un formulario sintético de ocho campos el inicializador actual activó solo el primero. Las cinco aplicaciones sin muestras locales (AVANCE, MAS, RM, medicina y placa) requieren casos propios antes de ampliar el piloto. La prueba no inspeccionó producción.
+
+**Propuesta para el primer piloto, sin aplicar**
+
+1. Empezar por [TC.fisicatc](TC/models.py) y su [administración](TC/admin.py). Tiene dos campos enriquecidos, cuatro imágenes independientes y un vídeo. En la copia local hay cinco registros y nueve valores con contenido. Los nueve activaron el respaldo. Probar también ocho editores simultáneos antes de extender el cambio al blog.
+2. Distinguir el origen con un campo explícito por entrada, no editable desde el formulario. La migración propuesta marcaría los registros existentes como históricos sin reescribir HTML. El servidor asignaría Tiptap a las altas del nuevo formulario. Ante un origen desconocido o una importación antigua, conservar la protección. No deducirlo de la fecha, del identificador ni de las etiquetas HTML. Una tabla auxiliar evitaría añadir una columna por modelo, pero complicaría la integridad y el seguimiento de borrados.
+3. Inicializar cada editor nuevo por separado. Adaptar la validación del servidor a los tipos de contenido de TC. Comprobar enlaces, estilos, imágenes independientes y tablas. Mantener el requisito de OTP y los permisos del modelo. Reabrir las altas con el mismo editor.
+4. En registros históricos mostrar el contenido para consulta sin cargarlo en Tiptap. Para cambiar metadatos usar una lista explícita de campos por modelo. Probar aparte la sustitución de imágenes. Mantener la edición histórica excepcional en el entorno local aislado mientras se decide la retirada de CKEditor 4.
+5. Para una conversión voluntaria, conservar una copia privada de todos los campos originales y sus huellas. Comparar vistas y recursos lado a lado. Rechazar cambios concurrentes, exigir confirmación y guardar el contenido y su origen en una transacción. Ensayar la restauración antes de permitir conversiones. No aceptar una conversión parcial con una sola marca por entrada.
+6. Verificar la lectura pública, los permisos, la conservación de archivos y la vuelta atrás en SQLite y PostgreSQL desechables. Mantener las 40 migraciones históricas que importan `ckeditor.fields` hasta ensayar su compatibilidad en 7.8.3.6. No retirar el paquete ni actualizar en masa el resto de aplicaciones.
 
 ## Comandos de referencia para desarrollo local
 
