@@ -2,6 +2,7 @@
 from base64 import b64encode
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -48,7 +49,14 @@ for clave, ruta in (("indice", "/indice/"), ("buscadorrx", "/buscadorrx/"), ("co
                     ("tirads", "/algoritmosdiagnosticos/TIRADS/"), ("orads", "/algoritmosdiagnosticos/ORADS/"),
                     ("portal", "/post-radiologymodels/"), ("pensamiento", "/Pensamiento_base/")):
     paginas[clave] = dict(ruta=ruta, html=leer(ruta)[0].decode())
-for ruta in ("/fisica-rm/", "/MediaPrivada/ensayo.png", "/.local/transferencias/ensayo.zip",
+if os.environ.get("ENSAYO_FISICA") == "1":
+    if b'href="/fisica-rm/"' not in portada:
+        raise RuntimeError("La navegación no contiene el enlace a Física RM.")
+    for clave, ruta in (("fisica", "/fisica-rm/"), ("laboratorio", "/fisica-rm/laboratorio/")):
+        paginas[clave] = dict(ruta=ruta, html=leer(ruta)[0].decode())
+else:
+    leer("/fisica-rm/", 404)
+for ruta in ("/MediaPrivada/ensayo.png", "/.local/transferencias/ensayo.zip",
              "/Webb/settings.py", "/secrets/.env"):
     leer(ruta, 404)
 for recurso, tipos in (("/static/assets/css/radiologymodels-v1.css", ("text/css",)),

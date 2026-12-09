@@ -1,0 +1,8 @@
+# Solo se aplica en 7.8. Los borradores nunca se montan en el contenedor de Nginx.
+services:
+  web:
+    tmpfs:
+      - /web/MediaPrivada:rw,size=128m,uid=65534,gid=65534,mode=0700
+      - /web/.local:rw,size=128m,uid=65534,gid=65534,mode=0700
+    environment:
+      ENSAYO_FISICA: "1"

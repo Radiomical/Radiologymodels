@@ -17,3 +17,5 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = "/recursos/static"
 MEDIA_ROOT = "/recursos/Media"
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+# Reproducir la edición local únicamente en la réplica aislada de Física RM.
+FISICARM_CKEDITOR_LOCAL = os.environ.get("ENSAYO_FISICA") == "1"

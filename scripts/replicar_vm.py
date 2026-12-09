@@ -20,11 +20,13 @@ POSTERIORES = {"BUSCADORRX/templates/buscadorrx.html",
                "BUSCADORRX/templates/resultadosbuscadorrx.html", "templates/index.html"}
 
 
-def preparar(destino):
+def preparar(destino, fisica=False):
     """Extraer solo el árbol versionado y los recursos v1 identificados en la web activa."""
     with TemporaryDirectory() as carpeta:
         archivo = Path(carpeta) / "codigo.zip"
-        subprocess.run(["git", "archive", "--format=zip", "-o", str(archivo), REVISION],
+        # La integración usa el código confirmado en la rama, nunca la SQLite ni los medios locales.
+        revision = "HEAD" if fisica else REVISION
+        subprocess.run(["git", "archive", "--format=zip", "-o", str(archivo), revision],
                        cwd=RAIZ, check=True)
         with ZipFile(archivo) as codigo:
             for nombre in codigo.namelist():
@@ -35,7 +37,7 @@ def preparar(destino):
     with ZipFile(RAIZ.parent / "RadiologyModels-diseno-v1.zip") as paquete:
         for entrada in json.loads(paquete.read(prefijo + "manifest.json")):
             nombre = entrada["path"]
-            if nombre in POSTERIORES:
+            if nombre in POSTERIORES or (fisica and nombre == "templates/base_nav_footer.html"):
                 continue
             ruta = (destino / nombre).resolve()
             if not ruta.is_relative_to(destino) or ruta.suffix not in {".css", ".js", ".html"}:
@@ -45,6 +47,17 @@ def preparar(destino):
                 raise ValueError("El diseño v1 no coincide con su inventario.")
             ruta.parent.mkdir(parents=True, exist_ok=True)
             ruta.write_bytes(datos)
+
+    if fisica:
+        # Docker necesita los puntos de montaje antes de hacer el código de solo lectura.
+        for carpeta in ("MediaPrivada", ".local"):
+            (destino / carpeta).mkdir()
+        # Conservar el enlace de Física RM y sus estilos bajo los nombres usados en la VM.
+        base = destino / "templates/base_nav_footer.html"
+        html = base.read_text(encoding="utf-8").replace("'main.js'", "'radiologymodels-v1.js'")
+        base.write_text(html.replace("assets/css/style.css", "assets/css/radiologymodels-v1.css"), encoding="utf-8")
+        shutil.copyfile(destino / "static/assets/css/style.css", destino / "static/assets/css/radiologymodels-v1.css")
+        shutil.copyfile(CONFIG / "comprobar_fisica.py", destino / "comprobar_fisica.py")
 
     # Ajustar exclusivamente la expectativa de los nombres de los dos recursos de diseño.
     pruebas = destino / "cuestionario/tests.py"
@@ -57,13 +70,16 @@ def preparar(destino):
         shutil.copyfile(CONFIG / nombre, destino / nombre)
 
 
-def ensayar(docker, fuente, version, django="4.2.11"):
+def ensayar(docker, fuente, version, django="4.2.11", fisica=False):
     """Usar una base y volúmenes nuevos para cada versión, incluso al repetir el ensayo."""
     variantes = {("3.8", "4.2.11"): "py38", ("3.12", "4.2.11"): "py312",
                  ("3.12", "5.2.20"): "django52"}
     entorno = dict(os.environ, CLAVE_ENSAYO=secrets.token_urlsafe(36), FUENTE_ENSAYO=fuente.as_posix(),
                    VARIANTE=variantes[version, django])
-    compose = docker + ["compose", "-p", "rm76-" + secrets.token_hex(5), "-f", str(CONFIG / "compose.yaml")]
+    prefijo = "rm78-" if fisica else "rm76-"
+    compose = docker + ["compose", "-p", prefijo + secrets.token_hex(5), "-f", str(CONFIG / "compose.yaml")]
+    if fisica:
+        compose.extend(["-f", str(CONFIG / "fisica.yaml")])
 
     def ejecutar(*args, obligatorio=True, capturar=False):
         return subprocess.run([*compose, *args], env=entorno, check=obligatorio, cwd=CONFIG,
@@ -75,15 +91,27 @@ def ensayar(docker, fuente, version, django="4.2.11"):
             # Detectar cambios de esquema sin escribir migraciones en la copia de solo lectura.
             ejecutar("exec", "-T", "web", "python", "-m", "django", "makemigrations", "--dry-run",
                      "--check", "--noinput")
-        ejecutar("exec", "-T", "web", "python", "-m", "django", "test", "pruebas_vm",
+        aplicaciones = ["FISICARM"] if fisica else []
+        ejecutar("exec", "-T", "web", "python", "-m", "django", "test", *aplicaciones, "pruebas_vm",
                  "cuestionario.test_regresion", "--noinput", "--testrunner=pruebas_vm.ResultadosEnsayo")
+        if fisica:
+            from scripts.integrar_fisica import transferir
+            resumen = transferir(compose, entorno, fuente)
         informe = json.loads(ejecutar("exec", "-T", "web", "python", "comprobar.py", capturar=True).stdout)
         if not informe["python"].startswith(version + ".") or informe["django"] != django:
             raise RuntimeError("La réplica no utiliza las versiones previstas.")
         print("Python", informe["python"], "Django", informe["django"], "HTTP verificado:", len(informe["rutas"]))
+        if fisica:
+            salida = Path(mkdtemp(prefix="fisica78-", dir=RAIZ / ".local"))
+            print("Resultados de la integración:", salida, flush=True)
+            informe["fisica"] = resumen
+            informe["capturas"] = capturar(fuente, salida / "web", informe.pop("paginas"))
+            (salida / "informe.json").write_text(json.dumps(informe, indent=2), encoding="utf-8")
         return informe
     except subprocess.CalledProcessError:
-        ejecutar("logs", "--tail", "20", "web", "proxy", obligatorio=False)
+        # Las URL de los borradores pueden contener títulos. No volcar el acceso privado al registro local.
+        if not fisica:
+            ejecutar("logs", "--tail", "20", "web", "proxy", obligatorio=False)
         raise
     finally:
         ejecutar("down", "--volumes", "--timeout", "8")
@@ -95,8 +123,8 @@ def capturar(fuente, destino, paginas):
     subprocess.run(["node", str(RAIZ / "scripts/referencia_web.cjs"), "--replica", str(destino)],
                    cwd=fuente, input=json.dumps(paginas).encode(), check=True)
     archivos = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in destino.glob("*.png")}
-    if len(archivos) != 18:
-        raise RuntimeError("Faltan capturas de las ocho páginas o del aviso de cookies.")
+    if len(archivos) != 2 * (len(paginas) + 1):
+        raise RuntimeError("Faltan capturas de las páginas o del aviso de cookies.")
     return archivos
 
 
@@ -138,6 +166,7 @@ def main():
     opciones.add_argument("--python", choices=("3.8", "3.12"), default="3.8")
     opciones.add_argument("--comparar", action="store_true", help="Comparar Python 3.8 y 3.12")
     opciones.add_argument("--comparar-django", action="store_true", help="Comparar Django 4.2 y 5.2 en Python 3.12")
+    opciones.add_argument("--fisica", action="store_true", help="Integrar y comprobar Física RM con Django 5.2")
     args = parser.parse_args()
     # Fijar Docker Desktop local y un nombre de proyecto exclusivo por ejecución.
     docker = ["docker", "--context", "desktop-linux"]
@@ -148,8 +177,10 @@ def main():
     (RAIZ / ".local").mkdir(exist_ok=True)
     with TemporaryDirectory(prefix="replica76-", dir=RAIZ / ".local") as carpeta:
         fuente = Path(carpeta).resolve()
-        preparar(fuente)
-        if args.comparar or args.comparar_django:
+        preparar(fuente, args.fisica)
+        if args.fisica:
+            ensayar(docker, fuente, "3.12", "5.2.20", fisica=True)
+        elif args.comparar or args.comparar_django:
             comparar(docker, fuente, args.comparar_django)
         else:
             ensayar(docker, fuente, args.python)

@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Integración 7.8.1 y comprobaciones 7.8.2 aprobadas
+
+- Se verificó el vigesimoprimer commit `280b0ef` en la rama remota `FISICA_RM`. El [ensayo integrado](PLANS.md#integración-y-verificación-de-física-rm-781-y-782) incorpora la rama a Python 3.12.16, Django 5.2.20 y PostgreSQL 18.6 con `--fisica`. La base editorial se copia en memoria y los medios de destino quedan fuera de Nginx.
+- El ZIP reexportado fue idéntico. La segunda aplicación no produjo cambios. Se comprobaron 1.138 huellas, 69 tablas ajenas intactas y 80 estáticos. Coincidieron con el origen los artículos y figuras obtenidos con OTP. El original de SQLite y los medios locales conservaron sus huellas.
+- A 390 y 1.440 px se verificaron los 16 capítulos, 89 figuras, 418 elementos MathML y 35 paneles de 34 módulos distintos. Los 1.088 bloques incluyen 50 bloques específicos de ecuación. El resto de las expresiones puede aparecer dentro del texto.
+- En la réplica pasaron 82 de 83 pruebas. La omisión reproduce el fallo histórico de Pensamiento sin imagen. Las 142 rutas privadas devolvieron 404 sin autenticación. Pasaron 17 comprobaciones HTTP generales y 20 de navegador público. En desarrollo pasaron 82 pruebas Django y 52 de cálculo. La decisión sobre CKEditor queda pendiente para 7.8.3.
+
 ## 2026-12-09 · Comparación de Django 7.7 aprobada
 
 - Se verificó el vigésimo commit `5e717c5` en la rama remota `FISICA_RM`. El [ensayo 7.7](PLANS.md#comparación-de-django-77) compara Django 4.2.11 y 5.2.20 sobre Python 3.12.16 con `--comparar-django`. Solo cambian Django y asgiref. Se conserva la referencia de Python 3.8.10.

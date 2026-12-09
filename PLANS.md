@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 y las comprobaciones 7.1 a 7.6. La relajación inicial se cuenta aparte. Se ha probado la extracción de la copia local. Falta ensayar la recuperación conjunta de archivos, configuración y base de datos antes de desplegar.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 y las comprobaciones 7.1 a 7.7. La relajación inicial se cuenta aparte. Se ha probado la extracción de la copia local. Falta ensayar la recuperación conjunta de archivos, configuración y base de datos antes de desplegar.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -277,6 +277,10 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
 - [x] 7.7 Ensayar el último parche compatible de Django 5.2 LTS y verificar las aplicaciones existentes.
 - [x] El autor revisó la comparación 7.7 antes del vigesimoprimer commit.
 - [ ] 7.8 Integrar Física RM en el ensayo y resolver la licencia y la actualización del editor.
+  - [x] 7.8.1 Integrar la rama en la réplica con Python 3.12.16 y Django 5.2.20.
+  - [x] 7.8.2 Comprobar la transferencia, la lectura, los permisos, OTP y el laboratorio.
+  - [x] El autor revisó ambos ensayos antes del vigesimosegundo commit.
+  - [ ] 7.8.3 Decidir la licencia y ensayar la actualización de CKEditor.
 - [ ] 7.9 Ensayar el despliegue y la recuperación en la copia. Requerir una decisión separada antes de la fase 8 de integración y despliegue.
 
 #### Auditoría local 7.1
@@ -366,7 +370,7 @@ Evidencia local sin identificadores en `.local/auditoria-azure-73-20261209.json`
 
 Ante una reversión, impedir escrituras mientras se determina el último estado coherente. Si el esquema es compatible, volver al código, entorno y estáticos anteriores. Si no lo es, conservar el estado actual y ensayar la recuperación de la base y los medios del mismo intervalo en destinos separados. Revisar las escrituras posteriores al punto elegido antes de redirigir tráfico. Exigir comprobación del acceso OTP, recuentos, referencias de imágenes y navegación, y aprobación del responsable. No se ha restaurado ni modificado ningún recurso de Azure.
 
-**Secuencia de actualización. Las subfases 7.8–7.9 siguen pendientes de autorización**
+**Secuencia de actualización. Las subfases 7.8.3 y 7.9 siguen pendientes de autorización**
 
 1. Identificar las diferencias del código desplegado respecto a GitHub y los procesos que usan el entorno, incluidos trabajos programados. Revisar Gunicorn, los dos paquetes que aportan `psycopg2`, las integraciones con Google y los módulos de datos y PDF. No retirar paquetes por su ausencia del entorno local. Comprobar la cobertura de seguridad de [Ubuntu 20.04](https://ubuntu.com/20-04).
 2. Reproducir la web actual en Linux aislado con PostgreSQL 18 temporal, datos sintéticos, almacenamiento separado y servicios externos simulados. Sin secretos, correo real ni acceso a la base activa. Comparar primero las aplicaciones existentes, con los recursos de diseño v1. La referencia local en 3.11.18 y Django 4.2.11 pasó 74 pruebas de Django (67 de Física RM y 7 generales) y 52 de cálculo. Las generales incluyen 17 rutas y seis vistas de artículos. No equivalen a probar todos los flujos de producción.
@@ -487,6 +491,25 @@ Revisar `comparacion.json` y los dos archivos `index.html` de `.local/comparacio
 **Resultado.** En ambas versiones pasaron 15 pruebas Django y se reprodujo el fallo histórico de Pensamiento sin imagen, registrado como omisión. Las 16 respuestas HTTP coincidieron. En la primera comparación variaron seis píxeles bajo el aviso de cookies de móvil. Al repetir con `--disable-gpu` en Chrome solo para las réplicas coincidieron los 18 pares de PNG sin tolerancias. La prueba de modelos no detectó migraciones por generar. La réplica 3.8.10 también superó las 16 verificaciones HTTP y mantuvo la misma omisión.
 
 Se conservan los límites de 7.6, incluidas las advertencias de paginación y `pkg_resources`. Quedan pendientes la incorporación de Física RM a la réplica, el editor, las integraciones reales y el ensayo de recuperación antes de plantear un despliegue.
+
+#### Integración y verificación de Física RM 7.8.1 y 7.8.2
+
+Ejecutar en PowerShell desde `webpage`, en la rama `FISICA_RM`, con los requisitos de 7.7, la SQLite editorial local y `MediaPrivada`. Iniciar Docker Desktop en modo Linux. Este ensayo espera la biblioteca completa en borrador.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m scripts.replicar_vm --fisica
+```
+
+1. El [lanzador](scripts/replicar_vm.py) extrae el código confirmado en `HEAD` y combina el diseño v1 con la navegación y la hoja de estilos de la rama bajo los nombres usados en la VM. Las demás modalidades conservan la revisión histórica. La [configuración adicional](scripts/replica/fisica.yaml) monta los medios privados y la carpeta de transferencia en memoria solo dentro de Django. Los [ajustes de ensayo](scripts/replica/ajustes_ensayo.py) habilitan la edición local exclusivamente en esta variante.
+2. El [proceso local](scripts/integrar_fisica.py) abre SQLite en modo lectura, trabaja sobre una copia en memoria y exporta los capítulos a un ZIP temporal. Comprueba las huellas de la base original y de sus medios al finalizar. El ZIP viaja por entrada estándar a Docker. No se monta el directorio editorial en el contenedor.
+3. El [verificador interno](scripts/replica/comprobar_fisica.py) valida el destino y el paquete, simula la operación, importa, comprueba el respaldo y repite la aplicación. Contrasta los archivos, las tablas externas y el ZIP reexportado. Las vistas obtenidas con OTP temporal se cotejan con los artículos y figuras de origen. Se comprueba también el acceso anónimo mediante Nginx.
+4. [Chrome](scripts/lectura_fisica.cjs) recibe por memoria las vistas previas autenticadas y las figuras. A 390 y 1.440 px decodifica cada imagen, mide el contenido MathML y modifica un control por panel. Comprueba la respuesta del panel y el desbordamiento de la página. El [recorrido HTTP](scripts/replica/comprobar.py) incluye las portadas públicas de Física RM y del laboratorio.
+
+Abrir `web/index.html` e `informe.json` dentro de la carpeta `.local/fisica78-…` indicada al terminar. La galería solo incluye páginas públicas de la réplica. Es correcto que los borradores no aparezcan allí. Los contenedores y sus volúmenes se retiran al terminar.
+
+**Límites.** La comprobación de OTP usa el cliente de Django. Chrome reproduce las respuestas de esa sesión sin credenciales ni acceso directo al servidor. Medir MathML y mover un control no equivale a revisar científicamente cada expresión ni a probar todos los parámetros. No se han cambiado la licencia, el editor de producción, los servicios externos ni Azure. La recuperación conjunta queda para 7.9.
+
+**Resultado del 9 de diciembre.** Se validaron 16 capítulos, 1.088 bloques, 89 figuras y 34 fichas. Coincidieron 1.138 huellas, la reexportación y las vistas con OTP. No cambiaron las 69 tablas ajenas durante la importación. Nginx sirvió los 80 estáticos y devolvió 404 en las 142 rutas privadas probadas sin autenticar. A cada ancho se midieron 418 elementos MathML y se probaron 35 paneles. Pasaron 17 comprobaciones HTTP generales y 20 de navegador público. En Django pasaron 82 pruebas y se reprodujo la omisión conocida de Pensamiento sin imagen.
 
 ## Comandos de referencia para desarrollo local
 
