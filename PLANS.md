@@ -302,7 +302,7 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
     - [x] Revisión del autor y publicación del commit 29 en FISICA_RM.
     - [ ] Decidir por separado la retirada definitiva y el tratamiento del HTML no compatible.
 - [x] 7.9 Ensayar el despliegue y la recuperación en la copia.
-- [ ] Revisar el ensayo antes del commit 30. La fase 8, la fusión y el despliegue requieren una decisión separada.
+- [x] Publicar el ensayo 7.9 en el commit 30 y avanzar hasta la integración en Git. El despliegue sigue pendiente.
 
 #### Auditoría local 7.1
 
@@ -765,6 +765,40 @@ El commit 29 `2c3ef98` se verificó en GitHub. Este bloque se detiene antes de l
 La omisión corresponde al caso conocido de Pensamiento sin imagen en v1. La versión actualizada recibió 16 capítulos, 1.088 bloques, 89 figuras y 34 módulos. Se verificaron 1.138 huellas, la reexportación, la segunda aplicación sin cambios, 70 tablas ajenas intactas durante la transferencia, 83 estáticos y 142 respuestas 404 sin autenticar. En cada ancho se midieron 418 elementos MathML y se probaron 35 paneles. No se publicó contenido. Tras restaurar coincidieron las 69 tablas y sus 376 filas, las secuencias, los archivos, las versiones de los servicios comprobados, la huella del árbol de código, las respuestas HTTP normalizadas y las 18 capturas. Se retiraron los proyectos, redes y volúmenes del ensayo.
 
 **Límites antes de producción.** Los tiempos corresponden al equipo local y a datos sintéticos. No estiman la interrupción de la web real. Una vuelta atrás de este tipo excluye las escrituras posteriores al punto de copia. Antes de un cambio real hay que definir cómo detener o reconciliar esas escrituras, comprobar la recuperación de PostgreSQL de Azure junto a los medios del mismo momento y conservar el código, el entorno, los permisos, la configuración, las tareas y los secretos de la VM por un canal privado. Incluir MediaPrivada y los respaldos externos si existen. La prueba no acredita la restauración de esos recursos reales, la entrega de correo ni las integraciones externas. No se modificaron Azure, la VM, main ni la SQLite editorial.
+
+### 8. Preparación y transición a producción
+
+Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La activación en Azure queda separada. Véase la [guía de operación y recuperación](scripts/RECUPERACION.md).
+
+- [x] **8.1 Auditoría final.** Informe SSH renovado por el propietario el 9 de diciembre. Nginx validado, servicios nginx y gunicorn y socket activos. Portada, JavaScript y CSS respondieron 200 por HTTPS desde la VM. Las rutas públicas observadas corresponden a static y Media. Se revisaron 171 archivos Python sin omisiones y se detectaron dos tareas Python, una con indicios de Drive. Ninguna menciona directamente pg_dump. Verificaciones previas al cambio recogidas debajo.
+- [x] **8.2 Protección local.** Copia web de 4.190 archivos, configuración cifrada de 32 archivos y volcado lógico de la base de Django. Se ha optado por la reconstrucción sin contratar instantánea, otra VM ni servidor temporal en Azure.
+  - [x] **8.2.1** Configuración reabierta, SSH autenticado y DNS privado contrastado con el servidor oficial. Conexión a PostgreSQL 18.6 mediante el túnel y TLS.
+  - [x] **8.2.2** Descarga real con pg_dump 18.6. Archivo cifrado autenticado y SHA-256 cotejado en Windows. Copia fuera de Git.
+  - [x] **8.2.3** Restauración real en PostgreSQL temporal sin red. El informe local coincide con la salida del operador. Se comprobaron 69 tablas del esquema public, 105 registros de migraciones y 93 tipos de contenido de Django.
+- [x] **8.3 Preparar scripts.** Generar el candidato con diseño v1, comprobar la integridad y preparar el cambio de tráfico y su reversión. Instalación, adaptación a la configuración efectiva y prueba integral en el servidor pendientes.
+- [x] **8.4 Integrar en Git.** Avance directo de main en 30 commits sin divergencia. Las dos ramas remotas apuntan a `1d00865`. Las etiquetas anotadas `v1.0-antes-fisica-rm` y `v2.0-fisica-rm` identifican respectivamente `c269782` y `1d00865`. La primera identifica la referencia Git previa, con diferencias respecto a la VM. El repositorio es público. Revisar la visibilidad antes de publicar más cambios.
+- [ ] **8.5** Preparar el entorno Python separado, los ajustes de producción y la configuración de servicios tras resolver los puntos anteriores.
+- [ ] **8.6** Instalar en paralelo y probar en privado las dos versiones, conmutación y recuperación.
+- [ ] **8.7** Acordar ventana de mantenimiento, renovar copias y validar migraciones, compatibilidad de retorno y transferencia de Física RM.
+- [ ] **8.8** Activar la nueva web únicamente con autorización y comprobaciones favorables.
+- [ ] **8.9** Monitorizar errores, accesos, tareas, recursos y contenido.
+- [ ] **8.10** Retirar el entorno antiguo solo tras confirmar estabilidad y recuperación alternativa.
+
+#### Protección local de la configuración · 8.1 y 8.2
+
+El [procedimiento](scripts/RECUPERACION.md) combina el informe de solo lectura y una descarga privada por SSH. Se separan archivos, configuración y base de datos. El script captura los dos .env, la configuración legible de Nginx, las unidades de servicio, el cron del usuario, paquetes y permisos. Comprueba por HTTPS local la portada y dos estáticos. Informa de omisiones y de la versión de pg_dump sin conectarse a PostgreSQL. La copia de configuración requiere conservar la frase fuera del equipo y probarla al reabrir el archivo. La pérdida del disco requeriría reconstruir Linux y recuperar las dependencias externas.
+
+**Revisión antes de la transición.** Las dos tareas deben revisarse en privado para confirmar sus dependencias y evitar duplicarlas. Los dos .env tienen modo 0664, que permite lectura a otros usuarios locales si pueden atravesar las carpetas. Revisar los consumidores antes de restringir permisos. DB_PORT sigue sin confirmación explícita. PostgreSQL está en Azure. La unidad local inactiva es coherente con este diseño. Ningún permiso, tarea ni servicio se ha modificado.
+
+**Base de datos.** El cliente 12 de la VM no admite el servidor 18.6. Se ensayaron pg_dump y pg_restore 18.6 en Docker local, sin red y con almacenamiento temporal. Se recuperaron dos tablas sintéticas relacionadas y coincidieron las tres filas de la consulta conjunta. El ensayo posterior de extremo a extremo usó un servidor TLS local, una configuración ficticia y tres tablas, incluida una de 80.000 filas. Se probó el cifrado en flujo, la restauración en un contenedor sin red y el rechazo de una frase errónea y de un archivo manipulado. El ensayo simula el túnel con un puerto de loopback. El 9 de diciembre, el propietario ejecutó la descarga real y la restauración aislada. El archivo de PostgreSQL ocupa 32.743.369 bytes y permanece separado de la configuración. Se comprobó su SHA-256 y se contrastó el informe de restauración con la salida de la terminal. El ensayo omitió propietarios y permisos originales. Antes de desplegar queda probar la aplicación con los medios correspondientes, revisar roles, permisos e integraciones y renovar las copias en una ventana coordinada.
+
+#### Evidencias y límites
+
+La comparación con la copia del día encontró 17 diferencias en 1.434 rutas compartidas con el antiguo main tras normalizar saltos de línea, sin Media. Al reconstruir el diseño v1 quedan cuatro diferencias entre 1.435 rutas compartidas con esa reconstrucción. Corresponden a `cuestionario/tests.py`, `cuestionario/views.py`, `static/main.js` y `static/assets/css/style.css`. Mantener la lectura de credenciales por configuración y revisar el secreto histórico de la VM por separado. El ZIP de 4.190 archivos pasó la verificación global e individual. Está fuera de Git y no incluye sistema, entorno virtual, secretos de configuración ni la base de datos.
+
+Azure mostró un disco de sistema de 64 GB sin instantánea asociada y ningún almacén de Recovery Services en la suscripción consultada. PostgreSQL Flexible 18 tenía siete copias, retención de siete días y redundancia geográfica desactivada. La última completa observada era del 9 de diciembre a las 08:48 CET. Confirmar de nuevo la ventana de restauración antes de cualquier intervención.
+
+El paquete local contiene 1.569 archivos, sin contenidos de la VM. Se verificaron los bytes y la huella, y Django 5.2 pasó `check` con ajustes de ensayo en un contenedor sin red. Las nueve pruebas Linux de la conmutación simulan Nginx, systemd y HTTPS. El commit 31 agrupa las herramientas de 8.1–8.4 y sus pruebas. Los archivos privados permanecen fuera del repositorio. La puesta en marcha en Azure sigue pendiente.
 
 ## Comandos de referencia para desarrollo local
 

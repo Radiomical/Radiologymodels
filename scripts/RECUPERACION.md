@@ -1,0 +1,133 @@
+# RadiologyModels · Operación y recuperación
+
+**Situación a 9 de diciembre de 2026.** Sigue activa la instalación original. El conmutador todavía no está instalado. No ejecutar las órdenes de cambio en la VM actual. La fusión en GitHub no requiere reiniciar servicios.
+
+## Si hoy falla la web
+
+1. Anotar la hora UTC, el síntoma y las rutas afectadas. Comprobar la portada, un artículo con imagen y el buscador. En la VM consultar `systemctl is-active nginx gunicorn`, `sudo nginx -t` y los registros recientes de ambos servicios. Mantener los registros en privado.
+2. Si el fallo afecta al servicio actual, diagnosticar primero el proceso, el disco y la conexión a PostgreSQL de Azure. El servicio PostgreSQL local puede estar inactivo. No sustituir el código por la etiqueta v1 ni restaurar datos por un fallo de red.
+3. Ante indicios de corrupción, detener las escrituras y las tareas programadas que escriben, conservar evidencias y coordinar la recuperación de datos descrita abajo.
+
+## Protección local de la configuración · 8.1 y 8.2
+
+Se ha elegido conservar la instalación original y preparar la reconstrucción sin contratar otra VM, una instantánea ni un servidor de pruebas. La copia es puntual. Mantener el ZIP de la web, la configuración cifrada, el lector y la frase de recuperación en ubicaciones privadas. Guardar la frase en un gestor de contraseñas separado del archivo. Si se pierde la frase no hay restablecimiento.
+
+### Desde PowerShell de Windows
+
+Desde la carpeta `webpage`, sustituir el destino por el usuario y el servidor conocidos. Comprobar la identidad del servidor por un canal independiente si SSH avisa de un cambio de huella. No desactivar la comprobación.
+
+```powershell
+$destino = 'usuario@servidor'
+Get-Content -Raw -Encoding utf8 .\scripts\auditar_vm.py | ssh -o StrictHostKeyChecking=yes $destino 'cd ~/webpage && appprojectenv/bin/python -B -'
+$python = 'C:\Program Files\Microsoft SDKs\Azure\CLI2\python.exe'
+& $python -I -B .\scripts\copiar_configuracion.py --copiar $destino
+```
+
+El primer comando SSH produce el inventario general. Para la descarga, elegir una frase exclusiva de al menos 16 caracteres y repetirla. Después, SSH puede pedir la contraseña del servidor. No poner ninguna en la línea de comandos. El script remoto se ejecuta en memoria y solo se envía por la conexión autenticada. Nunca ejecutar el inventario privado directamente ni redirigirlo a un archivo.
+
+El resultado queda junto a `webpage` en una carpeta nueva `Configuracion-VM-AAAAMMDD-HHMMSS`. Contiene `configuracion.rmenc`, `SHA256.txt` y `verificacion.json`. El archivo utiliza scrypt con sal aleatoria, AES-256-GCM y cabecera autenticada. Se vuelve a leer tras escribirlo. Conservar también una copia de `copiar_configuracion.py` para poder abrirlo en un equipo con Python 3.11 o posterior y cryptography. No hace falta iniciar sesión en Azure para utilizar el lector.
+
+### Verificar sin extraer secretos
+
+Elegir la carpeta de la ejecución que se desea revisar y escribir su nombre real. Reabrir la copia con la frase guardada para comprobar que se puede recuperar.
+
+```powershell
+$copia = '..\Configuracion-VM-AAAAMMDD-HHMMSS\configuracion.rmenc'
+& $python -I -B .\scripts\copiar_configuracion.py --verificar $copia
+```
+
+- Revisar que `faltan` esté vacío y `omisiones` sea cero. Los datos se conservan cifrados incluso si faltó una parte. Si falta la salida de `sudo -n nginx -T`, revisar en la sesión SSH con `sudo nginx -t` y comprobar los includes localmente. No pegar las configuraciones en el chat.
+- Comprobar que nginx.service y gunicorn.service estén activos y que portada, js y css respondan con 200. Un código distinto requiere investigar Nginx, el certificado y el dominio canónico. Un socket inactivo puede corresponder a un servicio iniciado directamente.
+- Revisar las dos tareas en la sesión privada. Los contadores son indicios. Comprobar sus scripts, ficheros auxiliares y credenciales externas. No reiniciar cron en una réplica.
+- Comparar las versiones de Python, pip y paquetes. El inventario no contiene los paquetes instalables. Confirmar que se pueden obtener antes de considerar reproducible el entorno.
+- `pg_dump` indica la versión principal disponible. La descarga no lee el contenido de PostgreSQL. Un cliente 12 no sirve para volcar un servidor 18. El procedimiento siguiente utiliza el cliente 18.6 de Docker Desktop.
+
+### Solo para una recuperación real
+
+En un volumen privado cifrado, elegir un archivo ZIP nuevo y emplear `--recuperar` con `--salida`. El archivo resultante contiene secretos en claro. No abrirlo en una carpeta sincronizada ni subirlo al repositorio.
+
+```powershell
+& $python -I -B .\scripts\copiar_configuracion.py --recuperar $copia --salida 'X:\Privado\configuracion-recuperada.zip'
+```
+
+Revisar el inventario y los permisos antes de reconstruir. Las salidas de `systemctl cat` incluyen comentarios con la ubicación de cada unidad y sus modificaciones. Separar cada archivo y sus ajustes al reconstruir. Restaurar los sitios y enlaces de Nginx usando el inventario, sin copiar el volcado de `nginx -T` sobre nginx.conf. Recuperar cada .env en su ruta y limitar su lectura al servicio. Reemitir certificados y recuperar las claves externas por su procedimiento propio. Validar primero en un entorno aislado con los envíos y tareas deshabilitados.
+
+Esta selección excluye las claves TLS, las llaves SSH, el cron de otros usuarios, los datos de PostgreSQL y el sistema completo. Revisar cualquier archivo que Nginx, Gunicorn o las tareas referencien fuera de los directorios cubiertos. Una copia íntegra de los archivos seleccionados no demuestra que la reconstrucción completa funcione.
+
+## Copia lógica de PostgreSQL · 8.2.1 a 8.2.3
+
+Desde Windows, abrir Docker Desktop en modo Linux. Usar la versión instalada de Python de Azure CLI, el entorno local de Django y la imagen local `postgres:18.6-bookworm`. Sustituir el usuario, el servidor y las fechas. No escribir contraseñas en los comandos ni compartir el contenido de la base.
+
+```powershell
+$python = 'C:\Program Files\Microsoft SDKs\Azure\CLI2\python.exe'
+$copia = '..\Configuracion-VM-AAAAMMDD-HHMMSS\configuracion.rmenc'
+& $python -I -B .\scripts\copiar_postgresql.py --copiar usuario@servidor --config $copia
+```
+
+1. **8.2.1.** Introducir la frase de la configuración. El lector comprueba la autenticidad, contrasta los destinos de los dos archivos .env y toma las credenciales de la ruta usada por WSGI. Si el servicio usa variables externas o se cambió la configuración tras la copia, revisar antes el origen. Para un nombre privado de siete etiquetas, el script comprueba el registro A exacto en la zona DNS vinculada al único servidor PostgreSQL 18 activo de la suscripción. Se requiere acceso de lectura al servidor y a la zona. La VM debe resolver el nombre privado y el oficial a la misma dirección del inventario. El túnel SSH y la validación del certificado TLS utilizan el nombre oficial. SSH solicita la contraseña de la VM y abre un puerto temporal en 127.0.0.1. Antes de iniciar pg_dump comprueba por SSH que el archivo de WSGI de la VM, leído con dotenv, corresponda al servidor, base y usuario previstos. Esta comprobación no inspecciona el entorno en memoria del proceso Gunicorn. Si hay discrepancias se detiene sin enviar la contraseña de PostgreSQL. Se verifica la clave SSH conocida y el certificado TLS de Azure.
+2. **8.2.2.** pg_dump 18.6 lee una sola base con transacciones de solo lectura y limita a diez segundos la espera de bloqueos iniciales. Puede consumir recursos de la base y tráfico de salida. Evitar la coincidencia con cambios de esquema. Windows cifra el flujo en AES-256-GCM antes de guardarlo. Se reutiliza la frase con sal y clave derivada nuevas. El archivo definitivo `base.rmenc` solo se publica tras finalizar pg_dump y autenticar el contenido. Un archivo parcial no es una copia válida. Conservar también el lector, el SHA-256 y la frase en un gestor separado.
+3. **8.2.3.** El túnel se cierra antes de la restauración. El contenedor nuevo utiliza un directorio temporal de hasta 6 GiB sin acceso a la red. pg_restore se detiene ante un error. Se comprueban las tablas del esquema public, las migraciones y los tipos de contenido de Django. Solo se guardan recuentos en `verificacion.json`. La prueba no acredita la correspondencia con los medios, los roles globales de Azure ni las funciones completas de Django. No se modifica la base original.
+
+Si la descarga ya se autenticó y falla la restauración, conservar el archivo y repetir solo la prueba local sin conexión a la VM.
+
+```powershell
+& $python -I -B .\scripts\copiar_postgresql.py --ensayar '..\PostgreSQL-VM-AAAAMMDD-HHMMSS\base.rmenc'
+```
+
+La prueba omite la asignación de propietarios y permisos originales. En una recuperación real hay que reconstruir roles, permisos, extensiones y parámetros del servidor por separado y contrastar el momento del volcado con Media. El programa solo admite como destino de restauración una base de ensayo desechable. Para un incidente real, preparar una restauración supervisada a un destino distinto de la base activa.
+
+## Preparación local del candidato
+
+Desde `webpage`, ejecutar en PowerShell con Python 3.11 o posterior y el paquete de diseño v1 original en la carpeta superior.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m scripts.preparar_version
+```
+
+La carpeta nueva bajo `.local` contiene `codigo.zip` y `SHA256.txt`. El script fija la etiqueta y el commit, verifica cada fichero de diseño que incorpora y compara el ZIP con el árbol preparado. Mantener ambos archivos privados. Verificar la huella contra el original local tras la transferencia. La configuración de ensayo, los contenidos editoriales, el entorno Python, los secretos y los medios se gestionan aparte. El paquete contiene los ajustes base de Git. Antes de arrancar, revisar los ajustes de producción, Tiptap, la dependencia histórica de CKEditor, los directorios privados, las migraciones, las tareas y los servicios externos.
+
+## Requisitos para habilitar la conmutación en 8.5–8.8
+
+- Conservar la instalación original y su entorno en la ruta actual. Instalar la candidata en un directorio independiente. Cada versión debe disponer de su propio Gunicorn, socket y árbol de estáticos. Mantener una sola instancia de cada tarea programada. Confirmar las rutas reales en la VM.
+- Verificar por separado ambos servicios, con la candidata accesible solo en privado. Preparar dos configuraciones completas de sitio bajo `/etc/radiologymodels/`, llamadas `anterior.conf` y `nueva.conf`. Cada una debe dirigir el proxy y los estáticos al mismo entorno. Mantener certificados, restricciones y rutas de medios. Excluir secretos, respaldos, borradores y medios privados de toda ruta pública.
+- Guardar una copia aparte del sitio actual y su enlace. Preparar un único enlace `/etc/nginx/sites-enabled/radiologymodels` a la configuración anterior, sin sitios duplicados. Registrar el nombre DNS canónico sin protocolo en `/etc/radiologymodels/dominio`. Instalar el script revisado en `/opt/radiologymodels/gestionar_version.py`. Todos los directorios y archivos de control deben pertenecer a root y quedar protegidos frente a escritura por grupo y terceros.
+- El contrato previsto usa `gunicorn.service` y `gunicorn-rm.service`. Exige HTTPS local con certificado válido, HTTP 200 y una única cabecera `X-RM-Version` con valor `anterior` o `nueva` en la portada y en `/static/radiologymodels-v1.js`. Configurarla en cada ubicación efectiva. La cabecera distingue configuraciones. Verificar además el contenido y la huella de los recursos, el socket y las funciones de cada web. Adaptar el contrato si la VM difiere.
+- Ensayar ambos sentidos en un entorno aislado con la configuración definitiva. Verificar compatibilidad de las dos versiones con el esquema migrado, los textos nuevos y los medios. Tomar copias recientes y anotar el instante UTC previo a las escrituras. Si falta alguna garantía, mantener el tráfico en la original.
+
+## Operación futura una vez instalado y probado
+
+Comprobar el enlace, Nginx, el servicio seleccionado y las respuestas HTTPS.
+
+```bash
+sudo /usr/bin/python3 -I /opt/radiologymodels/gestionar_version.py verificar
+```
+
+Solo durante la ventana aprobada y con los requisitos anteriores cumplidos, activar la candidata.
+
+```bash
+sudo /usr/bin/python3 -I /opt/radiologymodels/gestionar_version.py activar --confirmo-compatibilidad
+```
+
+Si falla la portada, el acceso, la lectura de artículos, las imágenes o el administrador, y los datos siguen siendo compatibles, recuperar el tráfico de la instalación original.
+
+```bash
+sudo /usr/bin/python3 -I /opt/radiologymodels/gestionar_version.py restaurar --confirmo-compatibilidad
+```
+
+El cambio sustituye el enlace de forma atómica y prueba Nginx antes de recargarlo. Si la activación falla, intenta recuperar y comprobar la anterior. Al solicitar el retorno se permite que la candidata esté averiada. Si hay un corte de energía o un error durante la recuperación, comprobar el enlace con `readlink -f`, validar la configuración anterior con `sudo nginx -t` y recargar solo tras validarla. Una recarga fallida puede dejar la configuración anterior en memoria aunque el enlace haya cambiado. Si no se puede validar, recuperar la configuración de sitio guardada con asistencia del administrador.
+
+Confirmar desde fuera el inicio, artículos, buscador, imágenes y acceso con OTP. Revisar errores, tareas y escrituras antes de reabrir la edición. El conmutador nunca modifica PostgreSQL, Media ni credenciales.
+
+## Recuperar datos o la máquina
+
+- **PostgreSQL.** Si hubo cambios incompatibles, mantener la web en mantenimiento. Preservar el servidor actual. Restaurar en Azure a otro servidor en un momento UTC anterior al incidente dentro de la ventana disponible. Validar acceso privado, esquema, migraciones, recuentos, usuarios, artículos y referencias a medios. Comparar y reconciliar escrituras posteriores. Cambiar la conexión únicamente tras aprobar el resultado. Conservar el servidor de origen hasta cerrar la incidencia.
+- **Medios.** Verificar SHA-256 y extraer en Linux en una carpeta vacía y privada. Hay nombres que solo se distinguen por mayúsculas. Comparar con el inventario y los registros restaurados antes de recuperar archivos concretos. La copia local contiene información sensible y carece de cifrado. No subirla a Git, publicarla ni servirla por Nginx.
+- **VM.** Ante pérdida del disco, PostgreSQL externo y la configuración de red de Azure se recuperan por separado. Con la opción elegida, reconstruir sistema, Nginx, certificados, servicios, permisos, secretos, dependencias y programaciones antes de recuperar los archivos. El ZIP local por sí solo no basta.
+
+## Alcance de las pruebas
+
+Las pruebas de `pruebas_version.py` usan enlaces Linux reales y sustituyen los procesos externos por simulaciones. Ejecutarlas únicamente dentro del contenedor desechable de pruebas, como root del contenedor y sin red. No acreditan la configuración real de la VM.
+
+```powershell
+docker run --rm --network none --user 0:0 --read-only --tmpfs /tmp -v "${PWD}/scripts:/pruebas:ro" -w /pruebas --entrypoint python radiologymodels-ensayo:py38 -B -m unittest -v pruebas_version
+```

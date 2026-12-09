@@ -2,7 +2,42 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
-## 2026-12-09 · Ensayo conjunto 7.9 pendiente de revisión
+## 2026-12-09 · Cierre de la protección local 8.2
+
+- Completados el túnel SSH, la descarga cifrada de PostgreSQL 18.6 y el ensayo de restauración en Docker sin red. Se verificaron la huella SHA-256 y los resultados guardados en el informe local.
+- El ensayo confirmó 69 tablas en public, 105 registros de migraciones y 93 tipos de contenido. Queda validar la recuperación conjunta de la aplicación y sus medios antes del despliegue. Copias privadas fuera de Git.
+
+## 2026-12-09 · DNS privado de PostgreSQL 8.2.1
+
+- La VM confirmó conexión TLS a PostgreSQL 18.6 mediante un nombre privado de siete etiquetas. El formato anterior solo admitía cinco. Se comprobó la zona vinculada y su registro A en Azure mediante consultas de lectura.
+- El descargador contrasta el registro exacto y exige que ambos nombres resuelvan a la dirección inventariada desde la VM. Utiliza el nombre oficial para SSH y TLS. Pruebas sintéticas con DNS coincidente, registros incorrectos y resolución discordante. Pendiente el reintento real.
+
+## 2026-12-09 · Comprobación del destino de PostgreSQL 8.2.1
+
+- Se detectó el rechazo del valor de DB_HOST al leer la copia cifrada. El valor real queda privado. Se normalizan variantes del nombre DNS y, si el lector no obtiene un nombre utilizable, se consulta el inventario de Azure en modo lectura.
+- El túnel comprueba el nombre de servidor y las huellas de base y usuario de la configuración WSGI antes de lanzar pg_dump. Se rechazan destinos discordantes y consultas ambiguas. Ensayados la expansión de variables, los casos de rechazo y la restauración sintética. Pendiente la descarga real.
+
+## 2026-12-09 · Copia lógica de PostgreSQL 8.2.1–8.2.3
+
+- Preparado el descargador por túnel SSH con comprobación TLS, cifrado en flujo, SHA-256 y ensayo automático de restauración sin red. Sin instalación en la VM ni creación de recursos en Azure.
+- Comprobadas la lectura de la configuración sintética, una copia TLS local con PostgreSQL 18.6 y la restauración de tres tablas. Se rechazaron la contraseña incorrecta y la alteración del archivo. Pendiente la descarga autenticada de producción.
+
+## 2026-12-09 · Protección local complementaria 8.1 y 8.2
+
+- Se opta por conservar la instalación existente y preparar la reconstrucción sin contratar recursos nuevos.
+- Añadidos el inventario privado por SSH, el cifrado autenticado en Windows y la verificación o recuperación sin sobrescribir archivos. La guía recoge cómo conservar la frase y revisar omisiones.
+- Seis pruebas con datos sintéticos superadas y verificación de una transferencia simulada de Linux con Python 3.8 a Windows. El propietario completó la descarga por SSH. Se contrastaron el informe de 32 archivos sin omisiones y el SHA-256 de la copia cifrada.
+- Auditoría renovada. Nginx, Gunicorn y su socket están activos y las tres comprobaciones HTTPS locales devolvieron 200. Pendiente revisar los permisos de los .env antes de modificar el entorno.
+- Ensayo aislado con pg_dump y pg_restore 18.6 y dos tablas sintéticas. La consulta de las tablas relacionadas coincidió tras la recuperación. Sin conexión a los datos de producción ni cambios en la VM.
+
+## 2026-12-09 · Preparación 8.1–8.4 e integración del commit 30
+
+- Publicado el ensayo 7.9 en `1d00865`. Integrados los 30 commits en main y verificadas las dos etiquetas de código en GitHub. Sin despliegue.
+- Comparadas la copia privada de la VM, la antigua rama principal y la reconstrucción con diseño v1. Revisadas las copias de Azure sin crear recursos.
+- Preparados el generador del paquete, el conmutador de Nginx, nueve pruebas aisladas y la [guía de recuperación](scripts/RECUPERACION.md). El constructor de la réplica admite fijar la revisión de Física RM.
+- Pasaron 98 pruebas Django y 52 JavaScript. Sigue el aviso de paginación sin orden explícito en cuestionario. Paquete comprobado con ajustes de ensayo. Pendientes la comprobación SSH actualizada y la protección integral de Azure. Herramientas incluidas en el commit 31 tras completar las comprobaciones de protección local.
+
+## 2026-12-09 · Ensayo conjunto 7.9
 
 - Se publicó y verificó el commit 29 `2c3ef98` en `FISICA_RM`. El [ensayo 7.9](PLANS.md#ensayo-conjunto-de-despliegue-y-recuperación-79) queda para el commit 30.
 - Se actualizó una reproducción de la web histórica a Python 3.12.16 y Django 5.2.20 en una base restaurada, sin CKEditor 4. Se validaron la transferencia de 16 capítulos y 89 figuras y el acceso privado. Pasaron 98 pruebas y se omitió el caso conocido de Pensamiento sin imagen.

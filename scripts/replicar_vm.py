@@ -20,12 +20,12 @@ POSTERIORES = {"BUSCADORRX/templates/buscadorrx.html",
                "BUSCADORRX/templates/resultadosbuscadorrx.html", "templates/index.html"}
 
 
-def preparar(destino, fisica=False):
+def preparar(destino, fisica=False, revision_fisica="HEAD"):
     """Extraer solo el árbol versionado y los recursos v1 identificados en la web activa."""
     with TemporaryDirectory() as carpeta:
         archivo = Path(carpeta) / "codigo.zip"
         # La integración usa el código confirmado en la rama, nunca la SQLite ni los medios locales.
-        revision = "HEAD" if fisica else REVISION
+        revision = revision_fisica if fisica else REVISION
         subprocess.run(["git", "archive", "--format=zip", "-o", str(archivo), revision],
                        cwd=RAIZ, check=True)
         with ZipFile(archivo) as codigo:

@@ -17,6 +17,12 @@ MediaPrivada/
 *.log
 .DS_Store
 Thumbs.db
+# Configuración privada y exportaciones de recuperación.
+*.rmenc
+*.rmenc.parcial
+/PostgreSQL-VM-*/
+/Configuracion-VM-*/
+configuracion-recuperada.zip
 *.bkp
 *.bak
 *.orig
