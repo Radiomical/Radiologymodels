@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || '../.local/frontend-tools/node_modules/playwright-core');
-const {campos, paginas, admin, traducciones} = JSON.parse(fs.readFileSync(0, 'utf8'));
+const {campos, camposTC, paginas, admin, traducciones} = JSON.parse(fs.readFileSync(0, 'utf8'));
 const origen = 'http://127.0.0.1:8397';
 
 async function revisar(browser) {
@@ -30,6 +30,23 @@ async function revisar(browser) {
   for (const [i, tipo] of Object.keys(paginas).entries()) {
     await page.setViewportSize({width: i % 2 ? 390 : 1440, height: 900});
     await page.goto(origen + '/' + tipo);
+    if (tipo === 'comparar') {
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({width, height:900});
+        const paneles = page.locator('.tc-par').first().locator('section');
+        const a = await paneles.first().boundingBox(), b = await paneles.last().boundingBox();
+        assert.ok(width === 390 ? b.y > a.y : b.x > a.x);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        const confirmar = page.locator('[name=confirmar]');
+        assert.equal(await confirmar.isChecked(), false);
+        await confirmar.focus();
+        await page.keyboard.press('Space');
+        assert.equal(await confirmar.isChecked(), true);
+        await confirmar.uncheck();
+        await page.locator('#content').screenshot({path:path.join(salida, 'comparar-' + width + '.png')});
+      }
+      continue;
+    }
     if (tipo === 'tc') {
       for (const width of [1440, 390]) {
         await page.setViewportSize({width, height:900});
@@ -113,6 +130,20 @@ async function revisar(browser) {
   // se comprueban antes de ocultar el área de texto. Destruir cada vista tras leerla.
   await page.goto('about:blank');
   await page.addScriptTag({path:'static/fisicarm/editor/tiptap.min.js'});
+  // Cada propuesta debe ser editable visualmente, sin recurrir al área de código.
+  await page.evaluate(textos => {
+    for (const [indice, html] of textos.entries()) {
+      document.body.innerHTML = '<form><textarea data-tiptap="tc"></textarea></form>';
+      const campo = document.querySelector('textarea');
+      campo.value = html;
+      document.dispatchEvent(new Event('DOMContentLoaded'));
+      const editor = document.querySelector('.tiptap')?.editor;
+      if (!editor || !campo.hidden) throw new Error('Respaldo de código TC en la muestra ' + indice);
+      editor.commands.insertContentAt(1, 'Ensayo ');
+      if (!campo.value.includes('Ensayo')) throw new Error('Falló la edición de TC');
+      editor.destroy();
+    }
+  }, camposTC);
   const {respaldo, editados} = await page.evaluate(bloques => {
     const incidencias = {};
     const editados = [];

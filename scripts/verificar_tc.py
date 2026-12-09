@@ -21,8 +21,9 @@ def revisar_historicos(cliente):
     exigir(connection.vendor == "sqlite" and connection.connection.execute(
         "PRAGMA database_list").fetchall()[0] == (0, "main", ""), "Se necesita la copia en memoria.")
     antes = huellas()
-    call_command("migrate", "TC", "0013", verbosity=0, interactive=False)
+    call_command("migrate", "TC", "0014", verbosity=0, interactive=False)
     exigir(antes == huellas(), "La migración alteró los textos.")
+    campos_tc = []
     registros = valores = 0
     for obj in fisicatc.objects.exclude(editor_origen="tiptap"):
         url = reverse("admin:TC_fisicatc_change", args=[obj.pk])
@@ -30,7 +31,8 @@ def revisar_historicos(cliente):
         exigir(pagina.status_code == 200 and b"tiptap.min.js" not in pagina.content
                and b"ckeditor.js" not in pagina.content, "Editor activo en una entrada protegida.")
         datos = {k: getattr(obj, k) or "" for k in METADATOS}
-        datos.update(title="Ensayo de conservación", contenido2="Cambio", contenido3="Cambio",
+        version = BeautifulSoup(pagina.content, "html.parser").select_one("[name=version_tc]")["value"]
+        datos.update(version_tc=version, title="Ensayo de conservación", contenido2="Cambio", contenido3="Cambio",
                      editor_origen="tiptap")
         with transaction.atomic():
             respuesta = cliente.post(url, datos)
@@ -39,9 +41,26 @@ def revisar_historicos(cliente):
             exigir(obj.title == datos["title"] and obj.editor_origen != "tiptap"
                    and antes == huellas(), "Se alteró el contenido protegido.")
             transaction.set_rollback(True)
+        # No convertir ni enviar al navegador las entradas reales. Ensayar el ciclo
+        # en la transacción de la copia y enviar solo el HTML adaptado a Chrome.
+        if obj.editor_origen == "historico":
+            with transaction.atomic():
+                revision = reverse("admin:tc_revisar_conversion", args=[obj.pk])
+                for origen in ("tiptap", "historico"):
+                    previa = cliente.get(revision)
+                    exigir(previa.status_code == 200, "Revisión bloqueada. Comprobar la compatibilidad.")
+                    firma = BeautifulSoup(previa.content, "html.parser").select_one("[name=revision]")["value"]
+                    respuesta = cliente.post(revision, {"revision": firma, "confirmar": "si"})
+                    obj.refresh_from_db()
+                    exigir(respuesta.status_code == 302 and obj.editor_origen == origen, "Error de conversión.")
+                    if origen == "tiptap":
+                        campos_tc.extend(getattr(obj, k) for k in TEXTOS if getattr(obj, k))
+                exigir(antes == huellas(), "Restauración no idéntica.")
+                transaction.set_rollback(True)
         registros += 1
         valores += sum(bool(getattr(obj, k)) for k in TEXTOS)
     print("TC. Entradas protegidas y valores con contenido verificados:", registros, valores)
+    return campos_tc
 
 
 def revisar_alta(cliente, datos):

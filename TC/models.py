@@ -290,6 +290,18 @@ class fisicatc(models.Model):
 
 
 
+class RespaldoFisicaTC(models.Model):
+    """Instantánea privada previa a cada operación. No se registra en Admin."""
+    entrada = models.ForeignKey(fisicatc, null=True, on_delete=models.SET_NULL)
+    creado = models.DateTimeField(auto_now_add=True)
+    operacion = models.CharField(max_length=12)
+    datos = models.JSONField()
+    huella = models.CharField(max_length=64)
+
+    class Meta:
+        default_permissions = ()
+
+
 #----------------------------------casos--------------------------------------------------#
 class casotc(models.Model):
     

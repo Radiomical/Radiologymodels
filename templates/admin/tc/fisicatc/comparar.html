@@ -1,0 +1,48 @@
+{% extends "admin/base_site.html" %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  .tc-par {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
+  .tc-vista {background:white;color:#222;border:1px solid #bbb;padding:1rem;overflow:auto;overflow-wrap:anywhere}
+  .tc-vista a {color:#18558f;text-decoration:underline;pointer-events:none}
+  .tc-vista h3,.tc-vista h4 {color:#222;font-weight:bold}
+  .tc-vista table {display:block;overflow:auto}
+  .tc-archivo {overflow-wrap:anywhere}
+  @media(max-width:760px){.tc-par{grid-template-columns:minmax(0,1fr)}}
+</style>
+{% endblock %}
+{% block content %}
+<p><a href="{{ volver }}">Volver a la entrada sin cambios</a></p>
+{% if error %}
+<p class="errornote">{{ error }}</p>
+{% else %}
+<p>Se revisan los dos textos juntos. Los metadatos y archivos actuales se mantienen.
+Se guardará una copia privada antes de la operación. La vista resume el formato sin cargar recursos externos.</p>
+{% if restaurar %}<p class="errornote">Se sustituirán ambos textos, incluidas las ediciones posteriores a la conversión. Se guardará una copia de la versión actual.</p>{% endif %}
+{% for titulo,antes,despues,cambios in filas %}
+  <h2>{{ titulo }}</h2>
+  {% if not restaurar %}{% for aviso in cambios %}<div>{{ aviso }}</div>{% endfor %}{% endif %}
+  <div class="tc-par">
+    <section><h3>Actual</h3><div class="tc-vista" inert>{{ antes|default:"Sin contenido" }}</div></section>
+    <section><h3>{% if restaurar %}Original recuperado{% else %}Versión Tiptap{% endif %}</h3>
+      <div class="tc-vista" inert>{{ despues|default:"Sin contenido" }}</div></section>
+  </div>
+{% endfor %}
+<h2>Recursos en ambas versiones</h2>
+{% for archivo in archivos %}
+<p class="tc-archivo">{{ archivo.ruta }} · {{ archivo.bytes }} bytes · SHA-256 {{ archivo.sha256 }}</p>
+{% empty %}<p>Sin archivos asociados.</p>{% endfor %}
+<h2>Enlaces</h2>
+<div class="tc-par">
+{% for lista in enlaces %}
+  <section><h3>{% if forloop.first %}Actual{% else %}Tras {{ accion }}{% endif %} ({{ lista|length }})</h3>
+    {% for url in lista %}<p class="tc-archivo">{{ url }}</p>{% empty %}<p>Sin enlaces.</p>{% endfor %}
+  </section>
+{% endfor %}
+</div>
+<form method="post">{% csrf_token %}
+  <input type="hidden" name="revision" value="{{ revision }}">
+  <p><label><input type="checkbox" required name="confirmar" value="si"> He comparado los dos textos y quiero {{ accion }} esta entrada.</label></p>
+  <div class="submit-row"><input type="submit" class="default" value="Guardar copia y {{ accion }}"></div>
+</form>
+{% endif %}
+{% endblock %}

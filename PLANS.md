@@ -290,8 +290,10 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
     - [x] 7.8.3.5.1 Inicializar por separado cada editor. Comprobar dos campos de TC y ocho sintéticos.
     - [x] 7.8.3.5.2 Crear y reabrir entradas locales de Física de TC con Tiptap.
     - [x] 7.8.3.5.3 Proteger los textos y archivos históricos al editar metadatos.
-    - [ ] Revisión del autor antes del commit 26. Probar aparte la sustitución de archivos históricos.
-    - [ ] 7.8.3.5.4 Diseñar una conversión voluntaria con copia, comparación y restauración.
+    - [x] Aprobar el piloto y publicar el commit 26 en FISICA_RM.
+    - [ ] Probar aparte la sustitución de archivos históricos.
+    - [x] 7.8.3.5.4 Implementar y ensayar la conversión voluntaria con copia, comparación y restauración en Física TC.
+    - [ ] Revisar la comparación y los límites de restauración antes del commit 27.
     - [ ] 7.8.3.5.5 Evaluar la extensión por modelo y aplicación con muestras propias.
     - [ ] 7.8.3.6 Ensayar la retirada segura de CKEditor 4 tras validar la transición.
 - [ ] 7.9 Ensayar el despliegue y la recuperación en la copia. Requerir una decisión separada antes de la fase 8 de integración y despliegue.
@@ -586,7 +588,7 @@ El [ensayo de Django](scripts/verificar_editor.py) abre SQLite en modo lectura y
 
 #### Piloto local de Física de TC 7.8.3.5.1 a 7.8.3.5.3
 
-El commit 25 `1367af6` está en GitHub. El piloto queda pendiente de revisión para el commit 26. [La migración 0013](TC/migrations/0013_origen_editor_fisica.py) añade el origen por entrada. Se aplicó únicamente en la SQLite local tras comprobar una copia privada en `.local/antes-tc-0013-20261209-161135.sqlite3`. Las cinco filas conservaron sus 22 columnas anteriores y las nueve huellas SHA-256 de los textos. Se compararon las fechas con el mismo lector SQLite para evitar diferencias entre cadenas y objetos datetime.
+El commit 25 `1367af6` está en GitHub. El piloto fue aprobado en el commit 26. [La migración 0013](TC/migrations/0013_origen_editor_fisica.py) añade el origen por entrada. Se aplicó únicamente en la SQLite local tras comprobar una copia privada en `.local/antes-tc-0013-20261209-161135.sqlite3`. Las cinco filas conservaron sus 22 columnas anteriores y las nueve huellas SHA-256 de los textos. Se compararon las fechas con el mismo lector SQLite para evitar diferencias entre cadenas y objetos datetime.
 
 [El administrador](TC/admin.py) usa [el formulario](TC/forms.py) con `TC_TIPTAP_LOCAL` activo en desarrollo y pruebas. Al dar de alta asigna el origen en el servidor. Los campos de contenido usan [el editor compartido](frontend/fisicarm/editor.js) con H4 bajo los títulos H3, listas, enlaces HTTP(S) y tablas sencillas. Los archivos siguen separados. El servidor valida y reconstruye el HTML antes de guardarlo. Si un texto tiene contenido, la plantilla necesita su título para mostrarlo. Las entradas antiguas o de origen desconocido se consultan como texto simple y solo se guardan los metadatos modificados. Los archivos, la fecha de publicación y ambos textos quedan fuera de ese formulario.
 
@@ -606,6 +608,22 @@ npm.cmd --prefix frontend/fisicarm run build
 ```
 
 Pasaron 87 pruebas en cada motor. [Las pruebas de TC](TC/tests.py) incluyen OTP, permisos, HTML rechazado, POST manipulado y lectura pública. [El ensayo de conservación](scripts/verificar_tc.py) trabaja en memoria. [Chrome](scripts/verificar_editor.cjs) comprobó 390 y 1440 px, deshacer y rehacer, tabla y encabezado. [Django](scripts/verificar_editor.py) validó alta y reapertura y 902 bloques de RM. La auditoría inició ocho editores. Se ensayó la vuelta a 0012 y la reaplicación en copias desechables de SQLite y PostgreSQL 18.6. Una reversión elimina la procedencia de las altas nuevas, por lo que hay que respaldarla antes de retroceder. La copia de SQLite no contiene los archivos multimedia. Sin conversión de históricos, retirada de CKEditor, despliegue ni cambios en Azure.
+
+#### Conversión voluntaria de Física TC 7.8.3.5.4
+
+El commit 26 `75b361c` está en GitHub. Este bloque queda en local para revisión. La migración [0014](TC/migrations/0014_respaldo_fisica_tc.py) crea una tabla privada sin registro en Admin. Se aplicó solo en SQLite local tras verificar `.local/antes-tc-0014-20261209-163924.sqlite3`. Coinciden las huellas de las cinco entradas con todos sus campos y cuatro archivos antes y después. Permanecen históricas, con cero operaciones de conversión guardadas.
+
+**Revisión manual.** Reiniciar el lanzador local. Con OTP y permiso de cambio, abrir TC → Entradas físicas → una histórica. Guardar primero cualquier modificación del formulario. Elegir «Revisar conversión a Tiptap». Comparar ambas secciones, los avisos, las rutas, los tamaños, las huellas y los enlaces. Las columnas se apilan en móvil. Volver sin confirmar conserva el original. Solo al marcar la casilla y enviar se modifican los textos, que pasan a la lectura local de inmediato. En una entrada convertida aparece «Revisar restauración del original». No se ofrece esa acción en altas nativas de Tiptap.
+
+**Recorrido del código**
+
+1. [El administrador](TC/admin.py) comprueba el piloto local, la sesión OTP y el permiso. [El formulario](templates/admin/tc/fisicatc/edicion.html) añade la revisión y una huella para detectar formularios abiertos antes de un cambio.
+2. [La preparación](TC/conversion.py) examina ambos textos. Solo reconstruye formatos conocidos. Retira estilos compatibles con la vista previa pero ausentes del editor, convierte H3 en H4 y omite un espacio oculto vacío. Rechaza formatos desconocidos, contenido activo y archivos ausentes. [La comparación](templates/admin/tc/fisicatc/comparar.html) muestra una vista del formato sin cargar los destinos externos. No reproduce toda la página pública.
+3. En el POST se vuelve a calcular el plan y se valida la firma ligada al usuario, la entrada y la versión durante 30 minutos. Se comprueba la confirmación y se guarda en una transacción la copia, los dos textos, el origen, la fecha de edición y el registro de Admin. PostgreSQL bloquea la fila. SQLite utiliza su propio bloqueo de escritura.
+4. [RespaldoFisicaTC](TC/models.py) conserva los campos y sus huellas, los archivos codificados en base64 y una huella conjunta. Límite local de 16 MiB de archivos por entrada para acotar memoria y crecimiento por copia. No hay purga automática. Las copias comparten la base y no sustituyen un respaldo externo. Si se elimina la entrada se conserva la copia desvinculada.
+5. Restaurar recupera el HTML exacto y el origen histórico. Conserva los metadatos actuales y exige que los archivos sigan coincidiendo. La versión Tiptap reemplazada queda respaldada, sin botón para reaplicarla. No revertir la migración 0014 con copias útiles porque se eliminaría su tabla.
+
+**Pruebas del 9 de diciembre.** Repetir los comandos de comprobación, pruebas, navegador y PostgreSQL del piloto anterior con el controlador local de 7.2. Pasaron 94 pruebas por motor. [Los casos de conversión](TC/test_conversion.py) comprueban permisos, confirmación, firma, cambios concurrentes, respaldo manipulado, recursos, nulos y reversión ante un fallo simulado. [El verificador](scripts/verificar_tc.py) convirtió y restauró las cinco entradas dentro de una copia en memoria. Coincidieron nueve huellas y se conservaron 15 enlaces. Chrome editó las nueve propuestas, comprobó la comparación sintética a 390 y 1440 px y se validaron 902 bloques de RM. Sin despliegue, conversión masiva ni extensión a otras aplicaciones.
 
 #### Estrategia para las aplicaciones históricas 7.8.3.5
 

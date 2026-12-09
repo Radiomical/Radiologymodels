@@ -1,6 +1,15 @@
 from django import forms
 from django.conf import settings
 from django.contrib import admin
+from django.core import signing
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.http import Http404, HttpResponse, HttpResponseRedirect
+from django.template.response import TemplateResponse
+from django.urls import path, reverse
+
+from . import conversion
+from .models import RespaldoFisicaTC
 from django.utils.html import strip_tags
 
 from FISICARM.forms import EditorTiptap
@@ -69,6 +78,76 @@ class fisicatcAdmin(admin.ModelAdmin):
     search_fields = ("title", "contenido2", "contenido3")
     date_hierarchy = "published"
     list_filter = ("title", "published")
+
+    def get_urls(self):
+        revisar = self.admin_site.admin_view(self.revisar_conversion)
+        return [path("<int:pk>/revision/", revisar, name="tc_revisar_conversion"), *super().get_urls()]
+
+    def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
+        respuesta = super().render_change_form(request, context, add, change, form_url, obj)
+        if change and getattr(settings, "TC_TIPTAP_LOCAL", False) and self.has_change_permission(request, obj):
+            respuesta.template_name = "admin/tc/fisicatc/edicion.html"
+            context["version_tc"] = conversion.huella(conversion.campos(obj))
+            if obj.editor_origen == "historico":
+                context["accion_tc"] = "conversión a Tiptap"
+            elif obj.editor_origen == "tiptap" and RespaldoFisicaTC.objects.filter(
+                    entrada=obj, operacion="convertir").exists():
+                context["accion_tc"] = "restauración del original"
+        return respuesta
+
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        # Una pestaña anterior a la conversión no debe borrar el texto del otro editor.
+        if object_id and request.method == "POST" and getattr(settings, "TC_TIPTAP_LOCAL", False):
+            with transaction.atomic():
+                obj = self.get_queryset(request).select_for_update().filter(pk=object_id).first()
+                if not obj or not self.has_change_permission(request, obj):
+                    raise PermissionDenied
+                if request.POST.get("version_tc") != conversion.huella(conversion.campos(obj)):
+                    return HttpResponse("La entrada ha cambiado. Vuelve a abrirla antes de guardar.", status=409)
+                return super().changeform_view(request, object_id, form_url, extra_context)
+        return super().changeform_view(request, object_id, form_url, extra_context)
+
+    def revisar_conversion(self, request, pk):
+        if not getattr(settings, "TC_TIPTAP_LOCAL", False):
+            raise Http404
+        volver = reverse("admin:TC_fisicatc_change", args=[pk])
+        contexto = {**self.admin_site.each_context(request), "volver": volver}
+        estado = 200
+        with transaction.atomic():
+            consulta = self.get_queryset(request)
+            if request.method == "POST":
+                consulta = consulta.select_for_update()
+            obj = consulta.filter(pk=pk).first()
+            if obj is None:
+                raise Http404
+            if not self.has_change_permission(request, obj):
+                raise PermissionDenied
+            contexto["title"] = f"Revisión de Física de TC · {obj.title}"
+            try:
+                plan = conversion.preparar(obj)
+            except ValidationError as error:
+                contexto["error"] = " ".join(error.messages)
+                estado = 409
+            else:
+                firma = [request.user.pk, pk, plan["version"]]
+                if request.method == "POST":
+                    try:
+                        recibida = signing.loads(request.POST.get("revision", ""), salt="tc.revision", max_age=1800)
+                    except signing.BadSignature:
+                        recibida = None
+                    if recibida != firma or request.POST.get("confirmar") != "si":
+                        contexto["error"] = "Falta confirmación o la revisión ha cambiado o caducado. Vuelve a comparar."
+                        estado = 409
+                    else:
+                        conversion.aplicar(obj, plan)
+                        self.log_change(request, obj, "Copia privada y operación de Física TC: " + plan["accion"])
+                        self.message_user(request, "Copia guardada y ambos textos actualizados.")
+                        return HttpResponseRedirect(volver)
+                else:
+                    contexto.update(accion=plan["accion"], restaurar=plan["accion"] == "restaurar",
+                                    filas=plan["filas"], archivos=plan["actual"]["archivos"].values(),
+                                    enlaces=plan["enlaces"], revision=signing.dumps(firma, salt="tc.revision"))
+        return TemplateResponse(request, "admin/tc/fisicatc/comparar.html", contexto, status=estado)
 
     def protegido(self, obj):
         # Ante una procedencia desconocida nunca abrir el texto en un editor.

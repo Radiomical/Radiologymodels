@@ -39,7 +39,8 @@ class EdicionFisicaTC(TestCase):
         url = reverse("admin:TC_fisicatc_change", args=[obj.pk])
         self.assertContains(self.editor.get(url), 'data-tiptap="tc"', count=2)
         tabla = "<table><tbody><tr><td><p>Celda</p></td></tr></tbody></table>"
-        self.assertEqual(self.editor.post(url, dict(self.datos, contenido2=tabla)).status_code, 302)
+        version = self.editor.get(url).context["version_tc"]
+        self.assertEqual(self.editor.post(url, dict(self.datos, contenido2=tabla, version_tc=version)).status_code, 302)
         obj.refresh_from_db()
         self.assertEqual(obj.contenido3, self.datos["contenido3"])
         publica = self.client.get(reverse("TC:fisicatc", args=[obj.pk]))
@@ -69,7 +70,7 @@ class EdicionFisicaTC(TestCase):
             for cadena in ("tiptap.min.js", "ckeditor.js", "<script>prueba()", 'name="contenido2"'):
                 self.assertNotContains(pagina, cadena)
             antes = (obj.contenido2, obj.contenido3, obj.published, obj.imagen1.name, obj.video.name)
-            datos = dict(self.datos, editor_origen="tiptap", **{"imagen1-clear":"on","video-clear":"on"})
+            datos = dict(self.datos, version_tc=pagina.context["version_tc"], editor_origen="tiptap", **{"imagen1-clear":"on","video-clear":"on"})
             self.assertEqual(self.editor.post(url, datos).status_code, 302)
             obj.refresh_from_db()
             self.assertEqual(obj.title, "Prueba")

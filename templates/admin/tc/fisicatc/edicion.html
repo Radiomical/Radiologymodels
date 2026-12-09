@@ -1,0 +1,9 @@
+{% extends "admin/change_form.html" %}
+{% block form_top %}
+  {{ block.super }}
+  {% if version_tc %}<input type="hidden" name="version_tc" value="{{ version_tc }}">{% endif %}
+  {% if accion_tc %}
+    <p><a class="button" href="{% url 'admin:tc_revisar_conversion' original.pk %}">Revisar {{ accion_tc }}</a>
+      Guarda antes los cambios pendientes de este formulario.</p>
+  {% endif %}
+{% endblock %}

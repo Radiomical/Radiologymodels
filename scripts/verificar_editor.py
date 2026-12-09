@@ -44,7 +44,7 @@ def main():
     exigir(campos, "No se encontró ningún bloque para Tiptap.")
     from scripts.verificar_tc import revisar_alta, revisar_historicos
     cliente = sesion_otp()
-    revisar_historicos(cliente)
+    campos_tc = revisar_historicos(cliente)
     formula = "<math><msub><mi>T</mi><mn>1</mn></msub></math>"
     ejemplos = {"texto": f"<p>Señal {formula}</p>", "epigrafe": "<h2>Relajación</h2>",
                 "tabla": "<table><tbody><tr><td><p>Tiempo</p></td></tr></tbody></table>",
@@ -61,10 +61,16 @@ def main():
         url = reverse("admin:fisicarm_nuevo", args=[cap.pk, tipo])
         bloques["alta-" + tipo] = cap, None, url
         paginas["alta-" + tipo] = cliente.get(url).content.decode()
+    from TC.models import fisicatc
+    ejemplo = fisicatc.objects.create(
+        title="Prueba de comparación", title2="Fundamentos", title3="Referencias",
+        contenido2='<h3>Ejemplo</h3><p style="margin-left:40px"><span style="color:#2980b9">Texto de prueba</span></p>',
+        contenido3='<p><a href="https://example.org/">Referencia de ejemplo</a></p>')
+    paginas["comparar"] = cliente.get(reverse("admin:tc_revisar_conversion", args=[ejemplo.pk])).content.decode()
     paginas["tc"] = cliente.get(reverse("admin:TC_fisicatc_add")).content.decode()
     ruta = reverse("admin:jsi18n")
     traducciones = {"ruta": ruta, "js": cliente.get(ruta).content.decode()}
-    datos = dict(traducciones=traducciones, campos=campos, paginas=paginas, admin=str(Path(admin.__file__).parent / "static"))
+    datos = dict(camposTC=campos_tc, traducciones=traducciones, campos=campos, paginas=paginas, admin=str(Path(admin.__file__).parent / "static"))
     proceso = subprocess.run(["node", "scripts/verificar_editor.cjs"], cwd=raiz,
                              input=json.dumps(datos).encode(), stdout=subprocess.PIPE, check=True)
     resultado = json.loads(proceso.stdout)

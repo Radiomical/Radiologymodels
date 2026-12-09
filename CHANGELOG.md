@@ -2,7 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
-## 2026-12-09 · Piloto local de Física de TC pendiente de revisión
+## 2026-12-09 · Conversión voluntaria de Física TC pendiente de revisión
+
+- Publicado y verificado el commit 26 `75b361c` en `FISICA_RM`. La [subfase 7.8.3.5.4](PLANS.md#conversión-voluntaria-de-física-tc-78354) queda en local antes del commit 27.
+- Comparación individual de ambos textos, estilos, archivos y enlaces. Confirmación firmada, copia privada, control de cambios y restauración del HTML original con conservación de metadatos actuales.
+- Se aplicó 0014 en SQLite local tras verificar el respaldo. Las cinco entradas siguen intactas. En memoria se convirtieron y restauraron las cinco, con nueve textos editables y recuperación exacta. Pasaron 94 pruebas en SQLite y 94 en PostgreSQL 18.6 desechable.
+
+## 2026-12-09 · Piloto local de Física de TC aprobado
 
 - Publicado y verificado el commit 25 `1367af6` en `FISICA_RM`. Las subfases 7.8.3.5.1 a 7.8.3.5.3 quedan en local para el commit 26.
 - Dos editores Tiptap independientes en altas y reaperturas de Física de TC. Validación de títulos, formatos y enlaces. Corregida la búsqueda del administrador para consultar los dos campos reales.
