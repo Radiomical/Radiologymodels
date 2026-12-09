@@ -84,7 +84,39 @@ Desde `webpage`, ejecutar en PowerShell con Python 3.11 o posterior y el paquete
 .\.venv\Scripts\python.exe -B -m scripts.preparar_version
 ```
 
-La carpeta nueva bajo `.local` contiene `codigo.zip` y `SHA256.txt`. El script fija la etiqueta y el commit, verifica cada fichero de diseño que incorpora y compara el ZIP con el árbol preparado. Mantener ambos archivos privados. Verificar la huella contra el original local tras la transferencia. La configuración de ensayo, los contenidos editoriales, el entorno Python, los secretos y los medios se gestionan aparte. El paquete contiene los ajustes base de Git. Antes de arrancar, revisar los ajustes de producción, Tiptap, la dependencia histórica de CKEditor, los directorios privados, las migraciones, las tareas y los servicios externos.
+La carpeta nueva bajo `.local/candidato854-*` contiene `codigo.zip` y `SHA256.txt`. Se parte del commit 32 `9deafd0`, que incorpora la adaptación del buscador a googletrans. Se superponen el diseño v1 verificado, `Webb/settings_produccion.py` y el campo histórico que necesitan las migraciones. El ZIP de la etiqueta v2 anterior no incorpora estos cambios. Mantener el paquete privado y verificar la huella tras la transferencia. La instalación del código pertenece a 8.6.
+
+Para repetir la prueba del paquete desde PowerShell, sustituir el sufijo por el de la carpeta creada. Docker usa la imagen de 8.5.3 y datos inventados, sin red.
+
+```powershell
+$lote = (Resolve-Path .\.local\candidato854-SUFIJO).Path
+docker run --rm --network none --read-only --tmpfs /tmp:rw,mode=1777,size=768m -v "${lote}:/lote:ro" -v "${PWD}/scripts/produccion:/pruebas:ro" --entrypoint python radiologymodels-ensayo:produccion853 -B /pruebas/probar_candidata.py
+```
+
+## Preparación privada de la VM · 8.5.4
+
+Con Azure CLI en la suscripción correcta y la huella SSH previamente comprobada, el propietario puede preparar la configuración desde PowerShell. El comando requiere los directorios e intérprete creados en 8.5.2 y 8.5.3.
+
+```powershell
+& 'C:\Program Files\Microsoft SDKs\Azure\CLI2\python.exe' -I -B .\scripts\preparar_servicio_vm.py usuario@servidor
+```
+
+El lanzador comprueba la zona DNS privada de Azure. El programa remoto confirma el alias de WSGI, el registro A y el nombre oficial del certificado. Lee el archivo de la web anterior únicamente dentro de la VM. Guarda el nombre, usuario, contraseña y servidor oficial de PostgreSQL junto a una clave de sesión nueva en `~/webpage_nueva/privado/conexion.json`. Mantiene la clave generada en ejecuciones sucesivas. Si los datos cambian, se detiene sin sobrescribirlos. Nunca publicar ese archivo, mostrarlo en pantalla ni enviarlo al repositorio.
+
+| Ruta bajo webpage_nueva | Uso durante la preparación |
+|---|---|
+| `privado/conexion.json` | Archivo privado 0600 dentro de un directorio 0700. |
+| `preparacion/gunicorn-rm.service` | Unidad renderizada para revisión. No se copia a /etc ni se habilita. |
+| `entorno-tls.conf` | Almacén de certificados del sistema para el nuevo intérprete. |
+| `codigo/MediaPrivada` | Borradores de RM. |
+| `codigo/.local/transferencias` y `codigo/.local/respaldos-articulos` | Paquetes y respaldos editoriales privados. |
+| `publico/static` | Destino de collectstatic, inicialmente restringido. |
+
+La carpeta pública de medios sigue siendo la de la instalación original. El perfil de la candidata mantiene el correo desactivado, cookies separadas y conexiones verificadas con TLS y transacciones de solo lectura por defecto. Esta última opción previene escrituras accidentales, pero no sustituye los permisos del servidor. No utilizar esta configuración para migrar. Para comprobar escrituras, sesiones de administrador y OTP se necesita una base aislada. El servicio está restringido a lectura del sistema de archivos salvo su directorio de ejecución y temporales privados.
+
+La comprobación manual por SSH se limita a `systemd-analyze --man=no verify ~/webpage_nueva/preparacion/gunicorn-rm.service`, `stat -c '%a %n' ~/webpage_nueva/privado{,/conexion.json}` y `systemctl is-active nginx gunicorn`. El comando de validación examina la unidad sin arrancarla.
+
+Antes de la prueba de 8.6, revisar el acceso de Nginx únicamente a los estáticos recopilados, sustituir la cabecera X-Forwarded-Proto por el esquema real del proxy de confianza y definir cómo probar HTTPS de forma privada. Mantener cerradas las rutas de código y secretos. Las carpetas 0700 no deben abrirse en bloque. El aviso security.W004 queda para la decisión de HSTS antes de la publicación. Revisar por separado las integraciones externas, las tareas programadas y los permisos de escritura antes de habilitarlos.
 
 ## Requisitos para habilitar la conmutación en 8.5–8.8
 

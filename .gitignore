@@ -20,6 +20,8 @@ Thumbs.db
 # Configuración privada y exportaciones de recuperación.
 *.rmenc
 *.rmenc.parcial
+/privado/
+conexion.json
 /PostgreSQL-VM-*/
 /Configuracion-VM-*/
 configuracion-recuperada.zip

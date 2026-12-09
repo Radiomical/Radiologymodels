@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Preparación de la candidata 8.5.4
+
+- Publicado y comprobado el commit 32 `9deafd0` en FISICA_RM. main no cambió.
+- Nuevo paquete local con el buscador actualizado, los ajustes privados de Django, Tiptap y el campo de texto compatible con migraciones históricas. Se mantienen separados los secretos, estáticos recopilados, medios y borradores.
+- Preparadas las carpetas privadas y la unidad de Gunicorn. El propietario confirmó su validación en la VM sin instalación ni arranque. Sin actualizaciones de Ubuntu, migraciones de producción ni activación de tráfico.
+- Ensayo aislado del ZIP y el socket Unix. Se comprobaron permisos, 20 aplicaciones, 124 migraciones leídas, recursos de edición y respuestas 301, 200 y 400. HSTS pendiente de revisión antes de publicar. Pasaron 101 pruebas Django, 52 JavaScript y nueve pruebas de conmutación simulada.
+
 ## 2026-12-09 · Dependencias del entorno paralelo 8.5.3
 
 - Fijadas 48 distribuciones Linux con SHA-256 en requirements-production.txt. Añadidos el verificador de PyPI, la réplica de compatibilidad, la instalación sin índice por SSH y la [guía de dependencias](scripts/DEPENDENCIAS.md).

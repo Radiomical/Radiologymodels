@@ -1,0 +1,25 @@
+[Unit]
+Description=RadiologyModels candidata privada
+After=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+Group=www-data
+WorkingDirectory=@HOME@/webpage_nueva/codigo
+Environment=DJANGO_SETTINGS_MODULE=Webb.settings_produccion
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=@HOME@/webpage_nueva/entorno-tls.conf
+RuntimeDirectory=gunicorn-rm
+RuntimeDirectoryMode=0750
+UMask=0077
+# Un worker durante la convivencia con el servicio anterior. Sin puerto TCP.
+ExecStart=@HOME@/webpage_nueva/entorno/bin/gunicorn --workers 1 --timeout 60 --no-control-socket --umask 007 --bind unix:/run/gunicorn-rm/web.sock Webb.wsgi:application
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/run/gunicorn-rm
+Restart=no
+
+# Sin sección Install. No habilitar al arrancar durante las pruebas privadas.

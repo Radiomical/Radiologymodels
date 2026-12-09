@@ -1,4 +1,4 @@
-"""Adaptador exclusivo de la réplica para las importaciones de las migraciones antiguas."""
+"""Campo de texto para las migraciones antiguas en la réplica y la candidata sin CKEditor."""
 from django.db import models
 
 

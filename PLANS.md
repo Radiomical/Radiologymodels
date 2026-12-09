@@ -777,11 +777,11 @@ Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La a
   - [x] **8.2.3** Restauración real en PostgreSQL temporal sin red. El informe local coincide con la salida del operador. Se comprobaron 69 tablas del esquema public, 105 registros de migraciones y 93 tipos de contenido de Django.
 - [x] **8.3 Preparar scripts.** Generar el candidato con diseño v1, comprobar la integridad y preparar el cambio de tráfico y su reversión. Instalación, adaptación a la configuración efectiva y prueba integral en el servidor pendientes.
 - [x] **8.4 Integrar en Git.** Avance directo de main en 30 commits sin divergencia. Tras integrar el commit 30, main quedó en `1d00865`. El commit 31 `70cd584` se publicó únicamente en FISICA_RM. Las etiquetas anotadas `v1.0-antes-fisica-rm` y `v2.0-fisica-rm` identifican respectivamente `c269782` y `1d00865`. La primera identifica la referencia Git previa, con diferencias respecto a la VM. El propietario decidió mantener público el repositorio y autorizó el push del commit 31. Los archivos privados permanecen fuera de Git.
-- [ ] **8.5** Preparar el entorno Python separado, los ajustes de producción y la configuración de servicios.
+- [x] **8.5** Entorno Python separado, ajustes privados y unidad de servicio preparados.
   - [x] **8.5.1** Comprobar arquitectura y recursos. Ensayar Python 3.12.16 en Ubuntu 20.04 con glibc 2.31.
   - [x] **8.5.2** El propietario confirmó «Entorno paralelo verificado» en la VM. El instalador comprobó Python 3.12.16, el entorno nuevo, las raíces TLS y la continuidad del Python anterior y de los procesos principales de Nginx y Gunicorn.
   - [x] **8.5.3** Revisar y fijar las dependencias, probar el lote en Docker e instalarlo en el entorno paralelo. El propietario confirmó las 48 versiones y la continuidad de los procesos principales.
-  - [ ] **8.5.4** Preparar los ajustes, permisos y servicios de la candidata sin activar tráfico.
+  - [x] **8.5.4** Ajustes y paquete comprobados en Docker. El propietario confirmó que la VM validó la unidad de Gunicorn sin instalarla y que los procesos originales siguieron sin cambios.
 - [ ] **8.6** Instalar en paralelo y probar en privado las dos versiones, conmutación y recuperación.
 - [ ] **8.7** Acordar ventana de mantenimiento, renovar copias y validar migraciones, compatibilidad de retorno y transferencia de Física RM.
 - [ ] **8.8** Activar la nueva web únicamente con autorización y comprobaciones favorables.
@@ -807,7 +807,17 @@ Se ensayó la instalación sin red en una imagen local de Ubuntu 20.04 con el mi
 - Docker con Django 5.2.20, PostgreSQL 18.6 temporal, Gunicorn 27.0.1 y Nginx. Cargaron las 11 aplicaciones propias. Pasaron 101 de 102 pruebas, con una omisión conocida en Pensamiento sin imagen del diseño v1. Se comprobaron 17 respuestas HTTP y no se detectaron cambios de modelos pendientes. Las migraciones y collectstatic se ejecutaron solo en la réplica.
 - Desarrollo local con la instalación histórica. Pasaron las 101 pruebas de Django y las 52 de JavaScript. Persisten los avisos de pkg_resources en el entorno anterior y de paginación sin orden explícito en cuestionario.
 - VM. El propietario ejecutó el instalador por SSH y confirmó el inventario exacto, pip check y los procesos principales sin cambios. No se instaló ni actualizó Ubuntu. No se arrancó la web nueva, no se cambió la base de producción ni se reiniciaron los servicios.
-- Para 8.5.4 quedan el adaptador de campos históricos usado por la réplica, la activación de Tiptap en ajustes de producción, la carga de secretos y certificados, los permisos y las unidades del nuevo servicio. Las dos tareas de cron, las integraciones externas y los datos reales requieren validación privada. El paquete del commit 30 necesita incorporar el cambio del buscador antes de su uso con este lote. El commit 32 queda pendiente de revisión.
+- El commit 32 `9deafd0` se publicó únicamente en FISICA_RM. main sigue en `1d00865`.
+
+#### Configuración privada y servicio preparado · 8.5.4
+
+El paquete local parte del commit 32, superpone el diseño v1 y añade los [ajustes de la candidata](Webb/settings_produccion.py) y el campo histórico compatible con las migraciones. Ver [preparación y comprobación](scripts/RECUPERACION.md). El ZIP tiene 1.572 archivos. Se excluyeron los medios, los secretos y los ajustes de ensayo. Tiptap se activa para Física RM y las ocho aplicaciones históricas contempladas.
+
+El preparador SSH contrastó la zona privada de Azure, el servidor oficial y la resolución en la VM. Los datos mínimos de conexión y una clave de sesión independiente se guardan en la VM con modo 0600 dentro de un directorio 0700. Las carpetas de preparación, borradores, transferencias, respaldos y estáticos se han separado. La unidad sin habilitar queda en `~/webpage_nueva/preparacion/gunicorn-rm.service`. El propietario confirmó la validación con systemd-analyze y la continuidad de los procesos de Nginx y Gunicorn.
+
+El ensayo del ZIP sin red cargó 20 aplicaciones y leyó 124 migraciones sin ejecutar ninguna. Se comprobó el rechazo de permisos inseguros, destinos distintos y solapamiento de directorios. Se recogieron los estáticos en el entorno temporal y se probó el formulario del administrador a través del socket Unix, con redirección HTTP y rechazo de un dominio ajeno. Sigue abierto el aviso security.W004 sobre HSTS. No se conectó el candidato a PostgreSQL de producción ni se instaló el código en la VM.
+
+Antes de la prueba privada de 8.6, revisar el acceso de Nginx a los estáticos, HTTPS, el aislamiento de las escrituras y las integraciones externas. No habilitar cron, correo ni el portal con datos reales durante el ensayo. La prueba de OTP y edición necesita una base aislada con escritura. Las migraciones en producción se reservan para 8.7. El commit 33 queda pendiente de revisión.
 
 #### Protección local de la configuración · 8.1 y 8.2
 
