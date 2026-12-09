@@ -2,6 +2,11 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Revisión de cron y organización de la VM
+
+- Publicado el commit 42 `65a5230` en FISICA_RM. Desactivadas dos órdenes de las 02:00 UTC que apuntaban a scripts ausentes. Se verificaron la conservación del resto del crontab y el estado activo de cron.
+- Documentadas las rutas en uso y el [flujo de publicación](PLANS.md#publicar-desde-el-administrador-de-producción). Pasaron dos pruebas de cron en Docker y 35 pruebas de Django. No se publicó contenido, se movieron archivos de la web ni se añadieron copias automáticas.
+
 ## 2026-12-09 · Observación y recuperación posterior al cambio 8.9
 
 - Publicado el commit 41 `4c28243` en FISICA_RM. La web y el administrador responden con la versión nueva. Los 16 capítulos y 34 experimentos permanecen sin publicar y se localizaron las 89 figuras.

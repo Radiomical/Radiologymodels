@@ -23,6 +23,13 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 **Criterio de aceptación.** El administrador puede mover, quitar o reutilizar el experimento sin escribir HTML, JavaScript, rutas ni identificadores. Quitar el bloque de un capítulo conserva el simulador en el laboratorio y en los demás capítulos. Si falta un módulo o el experimento es un borrador, mostrar el problema al editor y evitar su publicación accidental.
 
+### Publicar desde el administrador de producción
+
+1. En «Física RM» → «Experimentos», comprobar «Módulo instalado». Abrir la ficha por su nombre, marcar «Publicado» y guardar. Revisar «Abrir experimento» y el laboratorio en una ventana sin sesión.
+2. En «Física RM» → «Capítulos», revisar «Vista previa». Abrir la ficha por el título y, dentro de «Publicación», cambiar «Estado» a «Publicado». Conservar la fecha si ya ha pasado o escoger una fecha y hora UTC. Guardar.
+3. Una fecha futura deja el capítulo «Programado». La vista comprueba la hora en cada consulta, sin usar cron. Si Django impide guardar, revisar todos los experimentos vinculados, incluso si se repiten en otros capítulos.
+4. Comprobar la biblioteca, las figuras y los simuladores sin iniciar sesión. Para retirar un capítulo, devolverlo a «Borrador». Los experimentos tienen visibilidad propia y pueden compartirse. El administrador actual cambia la publicación ficha por ficha.
+
 ## Decisiones de arquitectura
 
 - **Integración.** Aplicación Django `FISICARM`, rutas bajo `/fisica-rm/` y plantillas en `FISICARM/templates/fisicarm/`. Heredar de `base_nav_footer.html`. Conservar `RM.fisicarm`, sus registros y las direcciones `/rm/fisica/<post_id>/`.
@@ -805,7 +812,8 @@ Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La a
   - [x] **8.9.1** Comprobar navegación pública, privacidad de Física RM y acceso al administrador.
   - [x] **8.9.2** Medir memoria, carga, espacio, reinicios y estado de los servicios. Revisar registros, configuración de OTP y TLS de correo.
   - [x] **8.9.3** Verificar la copia posterior al cambio y la restauración de borradores y figuras en Docker.
-  - [ ] **8.9.4** Comprobar el primer ciclo nocturno tras la activación y la renovación de la hoja de estilos en caché.
+  - [x] **8.9.4** Identificar y desactivar las dos tareas antiguas sin destino. Verificar el crontab restante y revisar las dependencias de la VM.
+  - [ ] **8.9.5** Comprobar la renovación de la hoja de estilos compartida en caché.
 - [ ] **8.10** Retirar el entorno antiguo solo tras confirmar estabilidad y recuperación alternativa.
 
 #### Preparación del intérprete · 8.5
@@ -944,6 +952,12 @@ La segunda lectura a las 20:10:47 de Madrid clasificó 213 respuestas desde la a
 A las 20:08 se inició una copia nueva con la web abierta. A las 20:10 se comprobó su restauración local sin red. Se verificaron 74 tablas, 133 migraciones, 11 aplicaciones, diez rutas y 1.233 referencias a medios sin ausencias. El contenido privado conservó 16 capítulos, 1.088 bloques, 89 figuras y 34 fichas. [Procedimiento y límites](scripts/RECUPERACION.md#observación-y-recuperación-tras-la-activación--89).
 
 La dirección habitual de la hoja de estilos compartida devolvió en Cloudflare una copia idéntica a la versión previa. La consulta con parámetro único coincidió con el nuevo paquete. Afecta al resaltado del menú y márgenes adaptables. No se purgó la caché. Para próximos cambios se propone versionar las URL de los recursos que cambien. Antes de retirar la instalación anterior, comprobar el ciclo de las 02:00 UTC y las dependencias de las dos tareas.
+
+#### Organización y tareas obsoletas · 8.9.4
+
+Las dos órdenes de las 02:00 UTC apuntaban a programas ausentes. Se comentaron las dos entradas tras comprobar el horario, intérprete y rutas, conservando el resto del crontab. Cron sigue activo. Ya no procede esperar el siguiente ciclo de esos programas. El propietario mantiene las copias existentes y descarta añadir copias o programaciones nuevas. [Mapa de la VM y recuperación del crontab](scripts/RECUPERACION.md#organización-de-la-vm-y-cron--894).
+
+Mantener el código y los archivos en sus ubicaciones actuales. Antes de retirar el servicio anterior, revisar el retorno, las rutas de Media en ambos perfiles de Nginx y Django, las excepciones de escritura de systemd y los scripts de recuperación que usan el entorno histórico. La retirada requiere autorización independiente.
 
 #### Protección local de la configuración · 8.1 y 8.2
 

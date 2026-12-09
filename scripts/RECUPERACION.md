@@ -378,6 +378,27 @@ Conservar los cuatro directorios, SHA-256, `resumen.json`, la frase en un gestor
 
 La copia se toma con la web operativa y las lecturas son sucesivas. No es una instantánea del disco ni incluye el sistema operativo, los entornos virtuales, las claves TLS de Let's Encrypt ni la infraestructura de Azure. El ensayo usa ajustes aislados, correo ficticio y las huellas de las rutas de Media. No ejecuta servicios reales de la VM ni reenvía correo.
 
+## Organización de la VM y cron · 8.9.4
+
+| Ruta | Función actual |
+|---|---|
+| `~/webpage_nueva/codigo-6f09ee4/` | Directorio de trabajo de gunicorn-rm. Incluye la aplicación FISICARM. |
+| `~/webpage_nueva/entorno/` | Python 3.12 y dependencias de la web activa. |
+| `~/webpage_nueva/codigo-6f09ee4/MediaPrivada/` | Figuras de Física RM servidas mediante Django según la visibilidad de cada capítulo. |
+| `~/webpage_nueva/privado/` y `codigo-6f09ee4/.local/` dentro de la instalación nueva | Conexión y correo, transferencias y respaldos editoriales. Mantener fuera del árbol público. |
+| `~/webpage/Media/` | Medios compartidos en uso por la instalación activa y la anterior. |
+| `/var/www/radiologymodels-rm/static/` | Estáticos publicados. La recopilación privada está en `~/webpage_nueva/publico/static/`. |
+| `/etc/radiologymodels/` y `/opt/radiologymodels/` | Perfiles de Nginx, gestor de conmutación y perfil de operación. |
+| `~/webpage/` y `~/webpage/appprojectenv/` | Instalación anterior y su entorno. Siguen siendo necesarios para el retorno y utilidades de copia. |
+
+Para confirmar el directorio activo desde SSH, ejecutar `systemctl show gunicorn-rm -p ActiveState -p WorkingDirectory`. No mover directorios ni sustituir el entorno antiguo sin revisar las rutas absolutas y probar la recuperación.
+
+Se desactivaron únicamente las dos entradas históricas para `~/gddrive/gdrivecj.py` y `~/webpage/dash_app/views.py`. No se modificaron los programas, los servicios ni la política de Azure. El original y el resultado quedan en `~/.rm-cron-89/` con acceso exclusivo del propietario. No compartir su contenido.
+
+En caso de tener que recuperar exactamente el crontab previo, revisar primero por qué se quiere reactivar las dos órdenes sin archivo. El modo `--restaurar` de `scripts/produccion/cron_89.py` comprueba que no hay cambios posteriores y que los destinos siguen ausentes. Si reaparecen los scripts, revisar manualmente su código y sus rutas antes de autorizar su ejecución. Las pruebas de `probar_cron_89.py` usan un crontab simulado en Docker.
+
+Se conservan la protección automática existente de PostgreSQL en Azure y las carpetas locales previas y posteriores al despliegue. Los archivos de la VM que cambien posteriormente no se sincronizan automáticamente con Windows. La comprobación de la copia de las 20:08 corresponde al estado anterior a publicar capítulos y experimentos.
+
 ## Requisitos para habilitar la conmutación en 8.5–8.8
 
 - Conservar la instalación original y su entorno en la ruta actual. Instalar la candidata en un directorio independiente. Cada versión debe disponer de su propio Gunicorn, socket y árbol de estáticos. Mantener una sola instancia de cada tarea programada. Confirmar las rutas reales en la VM.
