@@ -2,6 +2,15 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Observación y recuperación posterior al cambio 8.9
+
+- Publicado el commit 41 `4c28243` en FISICA_RM. La web y el administrador responden con la versión nueva. Los 16 capítulos y 34 experimentos permanecen sin publicar y se localizaron las 89 figuras.
+- Añadida una auditoría de solo lectura con recuentos de accesos y errores, servicios, recursos, tareas, OTP y negociación TLS del correo. No se envían mensajes ni datos del registro.
+- [Copia y restauración en Docker](scripts/RECUPERACION.md#observación-y-recuperación-tras-la-activación--89) para la configuración activa, el código, los archivos privados, los medios compartidos y la base migrada. La copia previa se conserva.
+- La copia real restaurada en Docker confirmó 74 tablas, 133 migraciones, 89 imágenes privadas legibles y 1.233 referencias sin ausencias. Pasaron diez rutas de aplicación. Se cotejaron las cuatro huellas SHA-256.
+- Desde la activación hasta las 20:10:47 se clasificaron 213 respuestas sin errores 5xx. Se confirmó uso del segundo factor tras el cambio y no se detectaron migraciones pendientes.
+- Se detectó una respuesta en caché con el CSS antiguo. El origen sirve la huella correcta. Pendiente volver a comprobar la URL habitual y revisar el primer ciclo de cron posterior a la activación.
+
 ## 2026-12-09 · Intervención continua 8.8.2–8.8.5
 
 - Publicado el commit 40 `6c6dc5e` en FISICA_RM. Preparado el [procedimiento de transición y recuperación](scripts/RECUPERACION.md#ventana-continua-de-producción--882-a-885).

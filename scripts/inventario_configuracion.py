@@ -22,7 +22,7 @@ def ejecutar(*orden):
         return b""
 
 
-def recopilar(base, nginx):
+def recopilar(base, nginx, activa=False):
     """Seleccionar los servicios y la configuración sin escribir archivos en la VM."""
     archivos, permisos, pendientes, estado = {}, {}, [], {}
 
@@ -41,6 +41,9 @@ def recopilar(base, nginx):
             if (ruta.parent == nginx / "modules-enabled" and ruta.is_symlink()
                     and real.parent == Path("/usr/share/nginx/modules-available") and real.suffix == ".conf"):
                 pass  # Ubuntu instala fuera de /etc/nginx las definiciones de módulos habilitados.
+            elif (activa and ruta.parent == nginx / "sites-enabled" and ruta.is_symlink()
+                  and real == Path("/etc/radiologymodels/nueva.conf") and real.stat().st_uid == 0):
+                pass  # Único destino externo permitido después de la conmutación.
             else:
                 real.relative_to(limite)
             info = real.stat()
@@ -63,6 +66,22 @@ def recopilar(base, nginx):
             if nombre not in permisos and ruta.suffix.lower() not in (".key", ".pem", ".pfx", ".p12"):
                 leer(ruta, nombre, nginx)
     # Solo validar y leer. Si sudo exige contraseña, informar de la omisión sin solicitarla.
+    if activa:
+        nueva = base.parent / "webpage_nueva"
+        for n in ("privado/conexion.json", "privado/correo.json", "entorno-tls.conf"):
+            leer(nueva / n, "activa/" + n, nueva)
+        for raiz in (Path("/etc/radiologymodels"), Path("/opt/radiologymodels"),
+                     Path("/etc/systemd/system/gunicorn-rm.service.d")):
+            for p in sorted(raiz.iterdir()):
+                if p.is_symlink() or p.stat().st_uid != 0 or p.stat().st_mode & 0o022:
+                    raise RuntimeError("Revisar controles.")
+                if p in (Path("/etc/radiologymodels/enlace.original"), Path("/etc/radiologymodels/sitio.original")):
+                    guardar("activa" + str(p), ejecutar("sudo", "-n", "/bin/cat", str(p)))
+                else:
+                    leer(p, "activa" + str(p), raiz)
+        leer(Path("/etc/systemd/system/gunicorn-rm.service"), "activa/gunicorn-rm.service", Path("/etc/systemd/system"))
+        guardar("activa/gunicorn-efectivo.txt", ejecutar("systemctl", "cat", "gunicorn-rm.service"))
+        guardar("activa/dependencias.txt", ejecutar(str(nueva / "entorno/bin/python"), "-B", "-m", "pip", "freeze", "--all"))
     efectiva = ejecutar("sudo", "-n", "/usr/sbin/nginx", "-T")
     guardar("auditoria/nginx-efectivo.txt", efectiva)
     estado["nginx_validado"] = bool(efectiva)
@@ -110,10 +129,10 @@ def recopilar(base, nginx):
 
 if __name__ == "__main__":
     base = Path.cwd()
-    if (sys.argv[1:] != ["--canal-ssh"] or sys.stdout.isatty() or os.getuid() == 0
+    if (sys.argv[1:] not in (["--canal-ssh"], ["--canal-ssh", "--activa"]) or sys.stdout.isatty() or os.getuid() == 0
             or base != Path.home() / "webpage" or not (base / "Webb/wsgi.py").is_file()):
         sys.exit("Utilizar el descargador desde Windows con el usuario de la web.")
     try:
-        sys.stdout.buffer.write(recopilar(base, Path("/etc/nginx")))
+        sys.stdout.buffer.write(recopilar(base, Path("/etc/nginx"), activa="--activa" in sys.argv))
     except Exception:
         sys.exit("No se pudo completar la lectura. Revisar rutas y permisos de la VM.")

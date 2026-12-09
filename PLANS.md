@@ -802,6 +802,10 @@ Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La a
   - [x] **8.8.4** Validar certificados y configuración real de Nginx. Activar en lectura tras verificar el retorno.
   - [x] **8.8.5** Validar el perfil autorizado de escritura, las subidas nuevas, edición, correo y tareas tras comprobar el sitio en lectura.
 - [ ] **8.9** Monitorizar errores, accesos, tareas, recursos y contenido.
+  - [x] **8.9.1** Comprobar navegación pública, privacidad de Física RM y acceso al administrador.
+  - [x] **8.9.2** Medir memoria, carga, espacio, reinicios y estado de los servicios. Revisar registros, configuración de OTP y TLS de correo.
+  - [x] **8.9.3** Verificar la copia posterior al cambio y la restauración de borradores y figuras en Docker.
+  - [ ] **8.9.4** Comprobar el primer ciclo nocturno tras la activación y la renovación de la hoja de estilos en caché.
 - [ ] **8.10** Retirar el entorno antiguo solo tras confirmar estabilidad y recuperación alternativa.
 
 #### Preparación del intérprete · 8.5
@@ -930,6 +934,16 @@ El ensayo aislado ejecutó el plan en una transacción, comprobó las filas ante
 **Resultado en producción el 9 de diciembre de 2026, hora de Madrid.** A las 19:55:08 se confirmó la lectura y a las 19:56:48 la restauración aislada de las copias. Las tres huellas coincidieron. Se confirmaron 28 migraciones, 40 valores históricos y conservación de las filas previas. Se importaron como privados 16 capítulos, 1.088 bloques, 89 figuras y 34 fichas, con 1.138 huellas. Se verificaron la escritura temporal revertida, las subidas sintéticas y el acceso al panel.
 
 A las 19:57:21 se confirmó la activación y la reapertura. Desde fuera de la VM se obtuvo HTTP 200 con la versión nueva en portada, índice, contacto, Física RM, laboratorio, JS, CSS y acceso al administrador. La ruta privada devolvió 404. La biblioteca y el laboratorio no muestran borradores. Se mantiene la instalación anterior para recuperación y cron. Pendientes para la revisión del propietario y 8.9 el acceso real con OTP, la entrega de correo, las tareas nocturnas y la observación de errores y recursos. No retirar la web antigua.
+
+#### Seguimiento posterior al cambio · 8.9
+
+La auditoría inicial de las 20:04 de Madrid encontró activos Nginx, los dos Gunicorn y cron. El nuevo Gunicorn utilizaba 91 MiB, sin reinicios automáticos. Quedaban 1.982 MiB de RAM y 42.191 MiB de disco. La negociación TLS de correo funcionó sin autenticar ni enviar mensajes. La biblioteca y el laboratorio devolvieron los avisos de contenido sin publicar. Las dos rutas privadas de prueba devolvieron 404. La comprobación de migraciones pendientes dio cero.
+
+La segunda lectura a las 20:10:47 de Madrid clasificó 213 respuestas desde la activación. Se contaron 187 de tipo 2xx, 14 de tipo 3xx, diez 404, un 403 y un 405. No se observaron 5xx ni alertas en la muestra de Nginx, Gunicorn nuevo y cron. Se confirmó uso de OTP de personal autorizado tras el cambio. El nuevo Gunicorn utilizaba 98 MiB, con 2.018 MiB de RAM disponible en la VM. Cron registró dos inicios de tareas web en las 24 horas anteriores y ninguno después de la activación. No se ha comprobado el resultado de las próximas ejecuciones.
+
+A las 20:08 se inició una copia nueva con la web abierta. A las 20:10 se comprobó su restauración local sin red. Se verificaron 74 tablas, 133 migraciones, 11 aplicaciones, diez rutas y 1.233 referencias a medios sin ausencias. El contenido privado conservó 16 capítulos, 1.088 bloques, 89 figuras y 34 fichas. [Procedimiento y límites](scripts/RECUPERACION.md#observación-y-recuperación-tras-la-activación--89).
+
+La dirección habitual de la hoja de estilos compartida devolvió en Cloudflare una copia idéntica a la versión previa. La consulta con parámetro único coincidió con el nuevo paquete. Afecta al resaltado del menú y márgenes adaptables. No se purgó la caché. Para próximos cambios se propone versionar las URL de los recursos que cambien. Antes de retirar la instalación anterior, comprobar el ciclo de las 02:00 UTC y las dependencias de las dos tareas.
 
 #### Protección local de la configuración · 8.1 y 8.2
 

@@ -350,6 +350,34 @@ La carpeta local completa es `../Mantenimiento-VM-20261209-195447`. Verificar `r
 
 La configuración activa es `/etc/radiologymodels/nueva.conf` en operación y el gestor instalado apunta al nombre de enlace real. La opción de retorno utiliza el Gunicorn original con la edición HTTP cerrada. La instancia de lectura temporal ya no es necesaria. No volver a usar la acción de activación como si fuera el perfil de transición inicial, porque ahora `nueva.conf` permite edición. Comprobar el estado real y preparar una nueva ventana antes de cualquier intervención.
 
+## Observación y recuperación tras la activación · 8.9
+
+Desde PowerShell en `webpage`, usar como `$vm` el destino conocido en formato usuario@servidor. No pegar contraseñas ni líneas de registro. La auditoría resume el diario desde las 18:57:21 UTC del 9 de diciembre, hasta 5.000 líneas por servicio y 20.000 líneas del registro de acceso actual. La rotación puede acortar la muestra. Los contadores de cron acreditan inicios. Comprobar el resultado de cada tarea por separado. La sonda de correo negocia TLS sin autenticar ni enviar.
+
+```powershell
+Get-Content -Raw -Encoding utf8 .\scripts\produccion\auditar_89.py | ssh -T -o StrictHostKeyChecking=yes $vm 'cd ~/webpage_nueva/codigo-6f09ee4 && ../entorno/bin/python -B -'
+```
+
+La carpeta verificada el 9 de diciembre de 2026 es `../Produccion-VM-20261209-200800`. La copia de 8.9 corresponde al estado inicial con 16 capítulos y 34 fichas privadas. Se comprueba expresamente ese inventario. Revisar los criterios al editar o publicar y crear un punto nuevo sin sobrescribir el anterior. Asignar a `$zip` la ruta del ZIP web anterior y a `$carpeta` la carpeta completa que se desee verificar.
+
+```powershell
+$python = 'C:\Program Files\Microsoft SDKs\Azure\CLI2\python.exe'
+& $python -I -B .\scripts\copiar_produccion.py --copiar $vm --anterior $zip
+# Repetir solo la restauración local, sin SSH, con Docker y las imágenes de ensayo ya instaladas.
+& $python -I -B .\scripts\copiar_produccion.py --verificar $carpeta
+```
+
+| Pieza | Contenido y función |
+|---|---|
+| `configuracion/configuracion.rmenc` | Configuración anterior y activa, secretos, dependencias, unidades, complemento, controles de conmutación, programación y Nginx. |
+| `activa/instalacion.rmenc` | Código efectivo, estáticos recopilados, MediaPrivada, transferencias y respaldos editoriales existentes. Se compara el código con el manifiesto local y los estáticos con los publicados en la VM. |
+| `web/webpage.zip` | Árbol histórico seleccionado y Media compartida. Permanece **sin cifrar**. Proteger la carpeta y el disco. |
+| `postgresql/base.rmenc` | Volcado lógico tras el cambio. La prueba restaura en PostgreSQL desechable sin red y comprueba la privacidad, las figuras, las rutas y las referencias. |
+
+Conservar los cuatro directorios, SHA-256, `resumen.json`, la frase en un gestor y el lote local de 8.7.5. Las tres piezas cifradas comparten la frase de esta copia. `instalacion.rmenc` usa el mismo formato de cifrado que la configuración, con inventario propio. La función `restaurar` en `copiar_produccion.py` autentica y lee los archivos sin dejar ZIP privados descifrados en Windows. Para recuperar un servidor, preservar primero el estado dañado, reconstruir el entorno en Linux, recuperar la configuración y los directorios privados con permisos restringidos, restaurar la base en destino aislado y verificar antes de conmutar. No publicar los paquetes ni los controles.
+
+La copia se toma con la web operativa y las lecturas son sucesivas. No es una instantánea del disco ni incluye el sistema operativo, los entornos virtuales, las claves TLS de Let's Encrypt ni la infraestructura de Azure. El ensayo usa ajustes aislados, correo ficticio y las huellas de las rutas de Media. No ejecuta servicios reales de la VM ni reenvía correo.
+
 ## Requisitos para habilitar la conmutación en 8.5–8.8
 
 - Conservar la instalación original y su entorno en la ruta actual. Instalar la candidata en un directorio independiente. Cada versión debe disponer de su propio Gunicorn, socket y árbol de estáticos. Mantener una sola instancia de cada tarea programada. Confirmar las rutas reales en la VM.

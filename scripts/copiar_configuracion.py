@@ -72,7 +72,7 @@ def verificar(datos):
                 "omisiones": len(informe["pendientes"]), "estado": informe["estado"]}
 
 
-def descargar(host):
+def descargar(host, activa=False):
     if not re.fullmatch(r"[a-zA-Z0-9_.]+@[a-zA-Z0-9.-]+", host):
         raise ValueError("Se esperaba usuario@servidor.")
     orden = ["ssh", "-T", "-o", "StrictHostKeyChecking=yes", "-o", "UpdateHostKeys=no",
@@ -80,6 +80,8 @@ def descargar(host):
              "-o", "ServerAliveInterval=20", "--", host,
              "cd ~/webpage && /usr/bin/python3 -I -B - --canal-ssh"]
     remoto = Path(__file__).with_name("inventario_configuracion.py").read_bytes()
+    if activa:
+        orden[-1] += " --activa"
     print("Conectando por SSH. Introduce la contraseña de la VM solo si SSH la pide.", flush=True)
     with subprocess.Popen(orden, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as ssh:
         try:
