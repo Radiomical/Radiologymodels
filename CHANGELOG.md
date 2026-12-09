@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Retorno sobre el esquema migrado 8.7.4
+
+- Publicado y comprobado el commit 35 `ff6ceca` en FISICA_RM. main sigue en `1d00865`.
+- Verificados la lectura desde Django 4.2, el retorno HTTPS y la integridad de las filas sobre la copia migrada. La creación antigua de entradas falla por la procedencia editorial obligatoria. Se ensayó un valor predeterminado en una tabla y se deshizo. El retorno requiere mantener cerrada la edición.
+- Localizada la migración histórica de Dash en la VM y comprobadas sus claves y relación bigint frente a integer en ambos ORM. Se preservó el historial.
+- Preparadas dos configuraciones de transición y una de operación normal para revisión. Sin instalación, cambio de tráfico ni escrituras en producción. [Guía de recuperación](scripts/RECUPERACION.md).
+
 ## 2026-12-09 · Ensayo local de migraciones y transferencia 8.7.1–8.7.3
 
 - Publicado y verificado el commit 34 `830aa92` en FISICA_RM. Sin cambios en main.

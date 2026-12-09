@@ -171,6 +171,43 @@ Introducir la frase únicamente en el terminal. El lector comprueba la huella y 
 
 Exigir `paso = completo` y revisar aparte las ausencias de medios y el historial de migraciones ajenas al grafo vigente. Las comprobaciones se refieren a estas copias concretas. Conservar los originales y revisar cualquier discrepancia antes de plantear cambios en producción.
 
+## Retorno después de migrar · 8.7.4
+
+**Mantener cerrada la edición durante el retorno.** La aplicación antigua desconoce la columna obligatoria `editor_origen`. Un alta de prueba produjo el error 23502. Cambiar solo el proxy no restablece la compatibilidad de las escrituras. No ejecutar migraciones inversas para intentar solventarlo. Podrían eliminar datos nuevos.
+
+### Repetir el ensayo
+
+Desde PowerShell en `webpage`, con las imágenes previas de Python 3.8, Nginx y migraciones disponibles en Docker Desktop. La opción sintética utiliza código y dos recursos públicos de la copia histórica, los borradores locales y una base antigua simulada. La segunda orden de ensayo solicita la frase en la consola y restaura la base real en memoria. Nunca usar credenciales reales como argumentos.
+
+```powershell
+docker build --network none -t radiologymodels-ensayo:retorno874 -f scripts/produccion/Dockerfile.retorno scripts/produccion
+$python = 'C:\Program Files\Microsoft SDKs\Azure\CLI2\python.exe'
+& $python -I -B .\scripts\ensayar_migraciones.py --retorno --sintetica --medios ..\Copia-VM-2026-12-09\webpage.zip
+& $python -I -B .\scripts\ensayar_migraciones.py --retorno --copia ..\PostgreSQL-VM-20261209-180238\base.rmenc --medios ..\Copia-VM-2026-12-09\webpage.zip
+```
+
+El informe de la copia está en `.local/resultado_874.json`. Verificar `paso`, `https`, `filas_intactas` y los resultados de `anterior`. Un ensayo completo con `alta=false` confirma la limitación. La opción `alta_default` se refiere únicamente a una única tabla de la réplica y a una transacción revertida. Ninguna prueba altera el esquema de Azure. El cotejo final de filas excluye el estado de las secuencias de la réplica, que PostgreSQL puede avanzar incluso si se deshace el alta.
+
+Para consultar las operaciones de Dash y los permisos desde la VM se puede repetir este diagnóstico por SSH, sustituyendo el destino. Solo devuelve el resumen técnico y las directivas de sitio seleccionadas. No compartir certificados ni archivos de configuración completos.
+
+```powershell
+Get-Content -Raw -Encoding utf8 .\scripts\produccion\auditar_retorno.py | ssh -T -o StrictHostKeyChecking=yes usuario@servidor 'cd ~/webpage && appprojectenv/bin/python -B -'
+```
+
+### Configuraciones de transición
+
+Generar ambos sitios de transición en un directorio local nuevo, sustituyendo usuario_de_la_vm por el propietario real de la web. El generador se detiene si ya existe y resuelve la ruta de administración mediante Django. No instala nada.
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/produccion/sitios.py .local/sitios874-revision --usuario usuario_de_la_vm
+```
+
+- El sitio anterior usa `/run/gunicorn.sock` y los estáticos históricos. La candidata usa `/run/gunicorn-rm/web.sock` y una copia pública separada en `/var/www/radiologymodels-rm/static`. Ambos conservan la ruta existente de Media. No abrir el directorio privado de la candidata. Antes de activar, copiar únicamente los estáticos recopilados y verificar sus huellas, la lectura por el usuario de Nginx y el acceso al socket.
+- Se conserva el dominio canónico, la redirección de www y las rutas de Certbot. El ensayo usa certificados desechables. Verificar `nginx -t` con los certificados, inclusiones y permisos efectivos en la VM antes de cualquier recarga. Comprobar la renovación de certificados. No se activó HSTS.
+- Durante la transición se permiten GET y HEAD, se bloquea el panel y se eliminan cookies y autorización antes de llegar al proxy. Esto también deshabilita temporalmente los formularios. Asegurar la lectura en la conexión de **ambos** servicios y controlar las tareas programadas por separado. El rol actual tiene permisos de escritura. Nginx no puede impedir una escritura interna.
+- Si es necesario volver, mantener la edición cerrada y usar la configuración anterior solo tras verificar el contrato de conmutación descrito abajo. Confirmar la versión de la portada y los estáticos, revisar errores y conservar todos los datos nuevos. Si falla la lectura, mantener la página en mantenimiento. No reabrir el editor antiguo sobre contenido Tiptap sin validar su conservación.
+- El perfil separado `operacion/nueva.conf` admite sesiones y formularios. Para reabrir escrituras habrá que aprobar su activación y ajustar Django y Gunicorn. Revisar la compatibilidad de las altas históricas, los permisos de escritura de la unidad, las integraciones y las copias recientes. Las configuraciones de transición por sí solas no habilitan la edición.
+
 ## Requisitos para habilitar la conmutación en 8.5–8.8
 
 - Conservar la instalación original y su entorno en la ruta actual. Instalar la candidata en un directorio independiente. Cada versión debe disponer de su propio Gunicorn, socket y árbol de estáticos. Mantener una sola instancia de cada tarea programada. Confirmar las rutas reales en la VM.

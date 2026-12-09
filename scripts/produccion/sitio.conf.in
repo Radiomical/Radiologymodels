@@ -1,0 +1,36 @@
+# @PERFIL@
+server {
+    listen @HTTP@;
+    server_name radiologymodels.com www.radiologymodels.com;
+    if ($host !~ ^(www\.)?radiologymodels\.com$) { return 404; }
+    return 301 https://radiologymodels.com$request_uri;
+}
+server {
+    listen @HTTPS@ ssl;
+    server_name www.radiologymodels.com;
+    @TLS@
+    return 301 https://radiologymodels.com$request_uri;
+}
+server {
+    listen @HTTPS@ ssl default_server;
+    server_name radiologymodels.com;
+    @TLS@
+    if ($host != radiologymodels.com) { return 404; }
+    add_header X-RM-Version @VERSION@ always;
+    @METODOS@
+    location ~* (^|/)(\.|MediaPrivada/|secrets/|Webb/|privado/|appprojectenv/) { return 404; }
+    location ~* \.(py|sqlite3|sql|rmenc|pem|key)$ { return 404; }
+    location = /favicon.ico { access_log off; log_not_found off; return 404; }
+    location /static/ { alias @STATIC@/; disable_symlinks on; }
+    location /img/ { alias @MEDIA@/; disable_symlinks on; }
+    @PANEL@
+    location / {
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
+        @SESION@
+        proxy_hide_header X-RM-Version;
+        proxy_pass http://unix:@SOCKET@;
+    }
+}

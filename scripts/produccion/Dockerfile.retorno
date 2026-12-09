@@ -1,0 +1,9 @@
+# Contenedor local sin red. Los dos intérpretes usan la misma base efímera.
+FROM radiologymodels-ensayo:py38 AS anterior
+FROM radiologymodels-ensayo:previa86 AS proxy
+FROM radiologymodels-ensayo:migraciones87
+COPY --from=anterior /usr/local/ /opt/anterior/
+COPY --from=anterior /usr/lib/x86_64-linux-gnu/libssl.so.1.1 /usr/lib/x86_64-linux-gnu/libcrypto.so.1.1 /usr/lib/x86_64-linux-gnu/libffi.so.6* /opt/anterior/lib/
+COPY --from=anterior /lib/x86_64-linux-gnu/libexpat.so.1* /usr/lib/x86_64-linux-gnu/libreadline.so.7* /opt/anterior/lib/
+COPY --from=proxy /opt/proxy/ /opt/proxy/
+COPY --from=proxy /etc/nginx/mime.types /etc/nginx/mime.types

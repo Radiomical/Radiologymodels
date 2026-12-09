@@ -60,47 +60,77 @@ def inventario(medios):
     return json.dumps([hashlib.sha256(n.encode()).hexdigest() for n in nombres]).encode()
 
 
+def codigo_anterior(medios):
+    """Solo código, plantillas y dos estáticos del ZIP ya cotejado. Excluir Media y secretos."""
+    salida = io.BytesIO()
+    with ZipFile(medios) as origen, ZipFile(salida, "w") as destino:
+        for nombre in origen.namelist():
+            partes = nombre.split("/")
+            if any(not p or p.startswith(".") or p.lower() == "secrets" for p in partes):
+                continue
+            if (partes[0] in {"Webb", "AVANCE", "BUSCADORRX", "MAS", "RM", "TC", "algoritmos",
+                              "blog", "cuestionario", "medicina", "placa", "templates"} and nombre.endswith(
+                                  (".py", ".html"))) or nombre in {
+                    "BUSCADORRX/referencias.json", "static/radiologymodels-v1.js",
+                    "static/assets/css/radiologymodels-v1.css"}:
+                destino.writestr(nombre, origen.read(nombre))
+    return salida.getvalue()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     opciones = parser.add_mutually_exclusive_group(required=True)
     opciones.add_argument("--sintetica", action="store_true")
     opciones.add_argument("--copia", type=Path)
     parser.add_argument("--medios", type=Path)
+    parser.add_argument("--retorno", action="store_true", help="Probar también Python 3.8, Dash y Nginx")
     args = parser.parse_args()
-    if bool(args.copia) != bool(args.medios):
-        parser.error("Indicar la base y los medios juntos.")
+    imagen = "radiologymodels-ensayo:retorno874" if args.retorno else IMAGEN
+    if bool(args.copia or args.retorno) != bool(args.medios):
+        parser.error("Indicar --medios con --copia o con --retorno.")
     contexto = sp.check_output(DOCKER + ["context", "inspect", "desktop-linux", "--format",
                                         "{{.Endpoints.docker.Host}}"], text=True).strip()
     if contexto != "npipe:////./pipe/dockerDesktopLinuxEngine":
         raise RuntimeError("Se requiere Docker Desktop local.")
-    sp.run(DOCKER + ["image", "inspect", IMAGEN], check=True, stdout=sp.DEVNULL)
+    sp.run(DOCKER + ["image", "inspect", imagen], check=True, stdout=sp.DEVNULL)
     volcado = leer_copia(args.copia) if args.copia else b""
     print("Cotejando archivos y preparando borradores desde SQLite en memoria…", flush=True)
     codigo = modulo("ensayar_vm").cargar()
-    medios = inventario(args.medios)
+    medios = inventario(args.medios if args.copia else None)
+    if args.retorno and not args.copia:
+        comprobar(args.medios)
     editorial = sp.check_output([RAIZ / ".venv/Scripts/python.exe", "-B", "-m", "scripts.origen_migraciones"],
                                 cwd=RAIZ, stderr=sp.DEVNULL)
     partes = [codigo, editorial, medios, volcado]
+    extras = []
+    if args.retorno:
+        partes.append(codigo_anterior(args.medios))
+        extras = ["produccion/" + n for n in ("retorno.py", "lector_anterior.py", "ajustes_retorno.py",
+                                              "previa.py", "sitios.py", "sitio.conf.in")]
     modo = "copia" if args.copia else "sintetica"
     print("Restaurando y comprobando en PostgreSQL temporal sin red…", flush=True)
     with TemporaryDirectory(dir=RAIZ / ".local") as carpeta:
         # Solo montar scripts de prueba. Todos los datos entran por stdin y residen en tmpfs.
         for nombre in ("ensayar_vm.py", "verificar_transferencia.py", "produccion/ajustes_previa.py",
-                       "produccion/migraciones.py"):
+                       "produccion/migraciones.py", *extras):
             (Path(carpeta) / Path(nombre).name).write_bytes((SCRIPTS / nombre).read_bytes())
         orden = DOCKER + ["run", "--rm", "-i", "--network=none", "--read-only", "--pull=never",
                           "--log-driver=none", "--security-opt=no-new-privileges", "--user=postgres",
                           "--memory=7g", "--memory-swap=7g", "--tmpfs=/tmp:rw,mode=1777,size=6g",
-                          "-v", carpeta + ":/pruebas:ro", "--entrypoint", "python", IMAGEN,
+                          "-v", carpeta + ":/pruebas:ro", "--entrypoint", "python", imagen,
                           "-B", "/pruebas/migraciones.py", modo]
+        if args.retorno:
+            orden.append("--retorno")
         entrada = (json.dumps(list(map(len, partes))) + "\n").encode() + b"".join(partes)
         resultado = sp.run(orden, input=entrada, stdout=sp.PIPE, stderr=sp.DEVNULL if args.copia else None,
                            check=True)
     informe = json.loads(resultado.stdout.splitlines()[-1])
     print("Resultado", modo, informe)
+    if informe.get("retorno_solo_lectura"):
+        print("AVISO: mantener cerrada la edición durante el retorno. El alta antigua es incompatible.")
     if args.copia:
         # Guardar solo contadores e identificadores técnicos, sin rutas de pacientes, SQL ni texto editorial.
-        destino = RAIZ / ".local" / "resultado_87.json"
+        destino = RAIZ / ".local" / ("resultado_874.json" if args.retorno else "resultado_87.json")
         destino.write_text(json.dumps(informe, indent=2), encoding="utf-8")
     if informe.get("paso") != "completo" or "error" in informe:
         raise RuntimeError("Ensayo incompleto. Revisar la etapa indicada.")

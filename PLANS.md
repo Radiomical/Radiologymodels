@@ -787,7 +787,7 @@ Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La a
   - [x] **8.7.1** Restaurar la copia real cifrada en PostgreSQL local aislado.
   - [x] **8.7.2** Ensayar las migraciones y comprobar registros históricos, aplicaciones y referencias de medios.
   - [x] **8.7.3** Verificar transferencia privada, repetición y reexportación de Física RM.
-  - [ ] **8.7.4** Comprobar la compatibilidad de la versión anterior con el esquema migrado y preparar la configuración definitiva de Nginx.
+  - [x] **8.7.4** Ensayo de retorno y preparación de Nginx completados. Retorno limitado a lectura por incompatibilidad de altas antiguas.
   - [ ] **8.7.5** Acordar la ventana de mantenimiento y renovar copias.
 - [ ] **8.8** Activar la nueva web únicamente con autorización y comprobaciones favorables.
 - [ ] **8.9** Monitorizar errores, accesos, tareas, recursos y contenido.
@@ -849,7 +849,7 @@ Quedaban 1.985 MiB disponibles. RSS puede contar memoria compartida varias veces
 
 #### Restauración, migraciones y transferencia · 8.7.1–8.7.3
 
-El commit 34 `830aa92` se publicó y verificó en FISICA_RM. main sigue en `1d00865`. [Guía de repetición](scripts/RECUPERACION.md). El commit 35 queda pendiente de revisión.
+El commit 34 `830aa92` se publicó y verificó en FISICA_RM. main sigue en `1d00865`. [Guía de repetición](scripts/RECUPERACION.md). El commit 35 se publicó tras la revisión.
 
 **8.7.1.** El [lanzador de Windows](scripts/ensayar_migraciones.py) verifica las huellas SHA-256, autentica la copia cifrada en memoria y entrega los datos por entrada estándar. [La imagen](scripts/produccion/Dockerfile.migraciones) combina los binarios de la candidata con PostgreSQL 18.6 en Debian Bookworm. Se usó el paquete exacto de 8.6. Se comprobó el contenedor local sin red, sin persistencia de logs Docker, con sistema de archivos de solo lectura y datos temporales en memoria. Se recuperaron las 69 tablas, 105 migraciones registradas y 93 tipos de contenido de la copia del 9 de diciembre. Los permisos y propietarios reales no se reprodujeron.
 
@@ -865,9 +865,22 @@ El commit 34 `830aa92` se publicó y verificó en FISICA_RM. main sigue en `1d00
 
 **8.7.3.** [El exportador local de ensayo](scripts/origen_migraciones.py) lee SQLite en modo de solo lectura, la clona en memoria y compara las huellas de la fuente y sus imágenes antes y después. Se importaron como borradores 16 capítulos, 1.088 bloques, 89 figuras y 34 fichas, con 50 bloques de ecuación. Se verificaron 1.138 huellas, la protección anónima, las vistas con OTP y los bytes de las figuras. La reexportación coincidió con el contenido original y la repetición no alteró registros ni archivos. Las 70 tablas externas conservaron sus filas. El informe local se guarda en `.local/resultado_87.json`.
 
-**Historial de Dash.** La copia real ya registraba `django_plotly_dash.0003_auto_20230611_0957`. La distribución 2.5.1 instalada en la candidata contiene solo 0001 y 0002. Así se explica la diferencia entre las 124 migraciones del ensayo sintético y las 125 registradas en la copia real tras migrar. La entrada se ha conservado. El plan de Django terminó sin migraciones pendientes y la lectura de modelos funcionó. No se conoce aún la operación exacta de ese archivo histórico. Antes del cambio público, contrastar las columnas y restricciones de Dash con ambas versiones e intentar localizar el archivo en el entorno original. No borrar el registro ni simular migraciones.
+**Historial de Dash.** La copia real ya registraba `django_plotly_dash.0003_auto_20230611_0957`. La distribución 2.5.1 instalada en la candidata contiene solo 0001 y 0002. Así se explica la diferencia entre las 124 migraciones del ensayo sintético y las 125 registradas en la copia real tras migrar. La entrada se ha conservado. El plan de Django terminó sin migraciones pendientes y la lectura de modelos funcionó. La operación y los tipos de ambas versiones se comprobaron en 8.7.4. No borrar el registro ni simular migraciones.
 
 **Límites.** El ensayo utiliza un rol local privilegiado y otra distribución Linux. No sustituye a la validación de permisos, la prueba de retorno de la aplicación antigua ni la comprobación de Nginx en la VM. Las copias de base y archivos proceden de distintos momentos del día. No se ejecutaron acciones en producción.
+
+#### Compatibilidad de retorno y Nginx · 8.7.4
+
+El commit 35 `ff6ceca` se publicó y verificó en FISICA_RM. main sigue en `1d00865`. [Procedimiento de repetición](scripts/RECUPERACION.md). El commit 36 queda pendiente de revisión.
+
+**Resultado para decidir.** Se puede ensayar el retorno de lectura tras migrar y transferir. El alta desde la versión anterior falla. No activar en público hasta tener controladas las escrituras de ambos procesos, la edición, las tareas y los permisos. Se propone mantener la edición cerrada durante un retorno de emergencia. Si se necesita volver con edición, aprobar y ensayar aparte la compatibilidad completa antes de migrar.
+
+- [Auditoría por SSH](scripts/produccion/auditar_retorno.py). La VM contiene la migración histórica de Dash. Modifica los identificadores de DashApp y StatelessApp. En la copia real, ambas claves y la relación son bigint. Ambos ORM esperan integer. Las claves primarias, relaciones y restricciones únicas comprobadas existen. Se conservó la migración y el esquema. Antes de admitir escrituras de Dash conviene revisar altas y rangos de identificadores. No reducir los tipos ni falsear el historial.
+- La consulta de solo lectura confirmó uso y creación sobre public, privilegios efectivos de propietario y lectura, alta, cambio y borrado en las 69 tablas y uso de las 68 secuencias. No garantiza permisos sobre objetos futuros. El rol actual permite escritura.
+- [Lanzador](scripts/ensayar_migraciones.py) y [ensayo](scripts/produccion/migraciones.py). Se restauró de nuevo la copia cifrada en un [contenedor sin red](scripts/produccion/Dockerfile.retorno). Los dos intérpretes recibieron [ajustes de prueba](scripts/produccion/ajustes_retorno.py) y usaron la misma base PostgreSQL 18.6 después de las 20 migraciones y la transferencia. Se empleó el código histórico del ZIP de la VM y la réplica de dependencias de Python 3.8.10 con Django 4.2.11. No es una reproducción del SO de Azure.
+- [Lector anterior](scripts/produccion/lector_anterior.py). Se consultaron 54 modelos y ocho rutas. El portal externo recibió una respuesta simulada. Django 4.2 leyó el HTML Tiptap de una entrada artificial y actualizó su título con reversión. Un alta falló por ausencia de editor_origen, obligatorio sin valor predeterminado en PostgreSQL en 40 tablas. En una tabla se probó un valor predeterminado temporal histórico. Funcionó el alta y se revirtió la transacción. No se demostró que CKEditor pueda reeditar sin pérdida el contenido de Tiptap.
+- [Ensayo HTTPS](scripts/produccion/retorno.py). Dos Gunicorn, Nginx y un enlace temporal permitieron pasar de anterior a nueva y volver a anterior. Se verificaron portada, versión, JS, CSS, imagen sintética, redirecciones, restricciones de acceso y conservación de las filas. Los procesos HTTP usaron conexiones de solo lectura. Se ejecutaron además las nueve pruebas simuladas del conmutador.
+- [Plantilla](scripts/produccion/sitio.conf.in) y [generador](scripts/produccion/sitios.py). Se prepararon dos sitios de transición y el sitio de operación de la candidata por separado. Los tres pasaron nginx -t en Docker con certificados e inclusiones de ensayo. Con base sintética, el perfil normal entregó el formulario y la cookie y rechazó un POST sin CSRF. No se instalaron en la VM. Siguen pendientes los permisos efectivos del socket y los estáticos, la configuración real de Certbot y los servicios y la validación previa a la activación.
 
 #### Protección local de la configuración · 8.1 y 8.2
 
