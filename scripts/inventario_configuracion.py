@@ -41,6 +41,9 @@ def recopilar(base, nginx, activa=False):
             if (ruta.parent == nginx / "modules-enabled" and ruta.is_symlink()
                     and real.parent == Path("/usr/share/nginx/modules-available") and real.suffix == ".conf"):
                 pass  # Ubuntu instala fuera de /etc/nginx las definiciones de módulos habilitados.
+            elif (ruta == base / "Media" and ruta.is_symlink() and real == base.parent / "Media"
+                  and real.is_dir() and os.readlink(ruta) == str(real)):
+                pass  # 8.10.2. Solo registrar los permisos del directorio compartido.
             elif (activa and ruta.parent == nginx / "sites-enabled" and ruta.is_symlink()
                   and real == Path("/etc/radiologymodels/nueva.conf") and real.stat().st_uid == 0):
                 pass  # Único destino externo permitido después de la conmutación.

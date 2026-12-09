@@ -31,7 +31,8 @@ def probar():
     Path("/tmp/publico/static").mkdir(parents=True)
     datos, _ = a.paquete(Path("/tmp"))
     cabecera = json.dumps([len(datos), [hashlib.sha256(b"ensayo.png").hexdigest()]]).encode() + b"\n"
-    sp.run([sys.executable, "-B", "/pruebas/restaurar_89.py"], input=cabecera + datos + volcado[0], check=True)
+    sp.run([sys.executable, "-B", "/pruebas/restaurar_89.py", "--publicacion"],
+           input=cabecera + datos + volcado[0], check=True)
 
 
 if __name__ == "__main__":

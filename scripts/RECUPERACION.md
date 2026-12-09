@@ -358,7 +358,7 @@ Desde PowerShell en `webpage`, usar como `$vm` el destino conocido en formato us
 Get-Content -Raw -Encoding utf8 .\scripts\produccion\auditar_89.py | ssh -T -o StrictHostKeyChecking=yes $vm 'cd ~/webpage_nueva/codigo-6f09ee4 && ../entorno/bin/python -B -'
 ```
 
-La carpeta verificada el 9 de diciembre de 2026 es `../Produccion-VM-20261209-200800`. La copia de 8.9 corresponde al estado inicial con 16 capítulos y 34 fichas privadas. Se comprueba expresamente ese inventario. Revisar los criterios al editar o publicar y crear un punto nuevo sin sobrescribir el anterior. Asignar a `$zip` la ruta del ZIP web anterior y a `$carpeta` la carpeta completa que se desee verificar.
+La carpeta verificada el 9 de diciembre de 2026 es `../Produccion-VM-20261209-200800`. La copia de 8.9 corresponde al estado inicial con 16 capítulos y 34 fichas privadas. El verificador reconoce dos inventarios, los borradores iniciales y la selección publicada de 15 capítulos y 34 fichas. Revisar los criterios si cambia el contenido. Asignar a `$zip` la ruta del ZIP web anterior y a `$carpeta` la carpeta completa que se desee verificar.
 
 ```powershell
 $python = 'C:\Program Files\Microsoft SDKs\Azure\CLI2\python.exe'
@@ -386,10 +386,11 @@ La copia se toma con la web operativa y las lecturas son sucesivas. No es una in
 | `~/webpage_nueva/entorno/` | Python 3.12 y dependencias de la web activa. |
 | `~/webpage_nueva/codigo-6f09ee4/MediaPrivada/` | Figuras de Física RM servidas mediante Django según la visibilidad de cada capítulo. |
 | `~/webpage_nueva/privado/` y `codigo-6f09ee4/.local/` dentro de la instalación nueva | Conexión y correo, transferencias y respaldos editoriales. Mantener fuera del árbol público. |
-| `~/webpage/Media/` | Medios compartidos en uso por la instalación activa y la anterior. |
+| `~/Media/` | Directorio real de medios públicos. Django, systemd y ambos perfiles Nginx lo usan directamente desde 8.10.2. |
+| `~/webpage/Media/` | Enlace de compatibilidad a `~/Media/`. No es otra copia de las imágenes. |
 | `/var/www/radiologymodels-rm/static/` | Estáticos publicados. La recopilación privada está en `~/webpage_nueva/publico/static/`. |
 | `/etc/radiologymodels/` y `/opt/radiologymodels/` | Perfiles de Nginx, gestor de conmutación y perfil de operación. |
-| `~/webpage/` y `~/webpage/appprojectenv/` | Instalación anterior y su entorno. Siguen siendo necesarios para el retorno y utilidades de copia. |
+| `~/webpage/` y `~/webpage/appprojectenv/` | Código y Python 3.8 conservados para retorno y utilidades de copia. El servicio y su socket están deshabilitados. |
 
 Para confirmar el directorio activo desde SSH, ejecutar `systemctl show gunicorn-rm -p ActiveState -p WorkingDirectory`. No mover directorios ni sustituir el entorno antiguo sin revisar las rutas absolutas y probar la recuperación.
 
@@ -398,6 +399,41 @@ Se desactivaron únicamente las dos entradas históricas para `~/gddrive/gdrivec
 En caso de tener que recuperar exactamente el crontab previo, revisar primero por qué se quiere reactivar las dos órdenes sin archivo. El modo `--restaurar` de `scripts/produccion/cron_89.py` comprueba que no hay cambios posteriores y que los destinos siguen ausentes. Si reaparecen los scripts, revisar manualmente su código y sus rutas antes de autorizar su ejecución. Las pruebas de `probar_cron_89.py` usan un crontab simulado en Docker.
 
 Se conservan la protección automática existente de PostgreSQL en Azure y las carpetas locales previas y posteriores al despliegue. Los archivos de la VM que cambien posteriormente no se sincronizan automáticamente con Windows. La comprobación de la copia de las 20:08 corresponde al estado anterior a publicar capítulos y experimentos.
+
+## Medios independientes y retirada reversible · 8.10
+
+La copia de las 20:08 conserva las rutas anteriores, el estado editorial de borrador y la figura de prueba. En una reconstrucción, recuperar primero esa disposición. Los cambios posteriores deben conciliarse con la base y los medios que se vayan a recuperar. El ensayo no recupera ediciones posteriores a la copia. No ejecutar el simulador de publicación en producción.
+
+Desde PowerShell en `webpage`, con Docker abierto y la frase de la copia en la consola, se puede repetir la recuperación sin crear otra copia:
+
+```powershell
+& 'C:\Program Files\Microsoft SDKs\Azure\CLI2\python.exe' -I -B .\scripts\copiar_produccion.py --verificar ..\Produccion-VM-20261209-200800 --publicacion
+```
+
+El contenedor sin red restaura el código y PostgreSQL. Lee los archivos de las figuras privadas y comprueba las referencias públicas contra el inventario del ZIP. Reproduce la retirada del capítulo de prueba y la publicación dentro de una transacción desechable. Se esperan diez rutas generales y `rutas_publicacion=137` (15 capítulos, 34 experimentos y 88 figuras). La VM queda fuera del ensayo.
+
+El [control de la VM](produccion/revisar_810.py) resume rutas y estados. La [transición](produccion/transicion_810.py) se envía por entrada estándar con sudo. Usar desde PowerShell en la raíz del proyecto y sustituir el destino por el de la VM:
+
+```powershell
+$vm = 'adminuser@SERVIDOR'
+gc -Raw -Encoding utf8 .\scripts\produccion\revisar_810.py | ssh -T -o StrictHostKeyChecking=yes $vm 'python3 -B -'
+```
+
+Tras el cierre, esperar `active/enabled` en Nginx y gunicorn-rm, e `inactive/disabled` en gunicorn.service y gunicorn.socket. El socket vigente es `/run/gunicorn-rm/web.sock`. La entrada de archivo `/run/gunicorn.sock` puede persistir. Comprobar que `ss -H -xl` registra cero escuchas en esa ruta y que el servicio anterior tiene PID principal cero. No conectar al socket viejo para probarlo. Verificar la ruta de escritura de systemd, los dos alias de medios y la sintaxis de Nginx con el sitio activo.
+
+El inventario calcula el SHA-256 de cada archivo y después el de un JSON con las rutas relativas ordenadas y sus huellas. Se puede comparar con la misma operación sobre las entradas `Media/` de `SHA256.json` del ZIP, quitando el prefijo. Una subida o edición legítima posterior también cambia el resultado. No ejecutar `completar` para repetir la comprobación.
+
+El modo `completar` combina `trasladar` y `retirar`. Solo se usa al partir de la instalación de 8.9 y tras verificar la recuperación. El directorio se intercambia con un enlace en el mismo disco. Los dos perfiles Nginx apuntan directamente a `~/Media` porque bloquean enlaces en la ruta pública. El perfil de Django y la excepción de escritura de systemd usan la misma carpeta. El enlace histórico mantiene el acceso para el código anterior. Se comprueban las huellas de los 1.361 archivos, una imagen por HTTPS y las páginas principales, y después se retira el servicio anterior. No repetir el modo completo tras un fallo. Verificar primero qué etapa terminó.
+
+**Recuperar el servicio histórico sin cambiar el tráfico.** En SSH, ejecutar solo si se necesita el retorno:
+
+```bash
+sudo systemctl enable --now gunicorn.socket
+sudo systemctl start gunicorn.service
+systemctl is-active gunicorn.socket gunicorn.service
+```
+
+Comprobar el socket y la compatibilidad con los datos actuales antes de usar el conmutador de la sección siguiente. El perfil anterior cierra la edición y no ofrece Física RM. Conservar los dos árboles de código y el entorno de Python 3.8 para esta contingencia y las herramientas históricas. Para volver únicamente a las **rutas de medios anteriores**, con el sitio nuevo activo y sin ediciones concurrentes, el modo `revertir` de la transición invierte el intercambio y los cuatro archivos de control. Requiere autorización operativa. No restaura datos ni cambia el sitio activo.
 
 ## Requisitos para habilitar la conmutación en 8.5–8.8
 

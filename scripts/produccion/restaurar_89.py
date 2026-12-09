@@ -31,7 +31,7 @@ def comprobar(medios):
                 imagen.verify()
             figuras += 1
     m.INFORME.update(tablas=len(m.columnas()), migraciones=migraciones, capitulos=Capitulo.objects.count(),
-                     publicados=Capitulo.objects.exclude(estado="borrador").count(),
+                     publicados=Capitulo.objects.publicados().count(),
                      bloques=BloqueContenido.objects.count(), figuras=figuras, fichas=Experimento.objects.count(),
                      visibles=Experimento.objects.filter(publicado=True).count(), huellas=BaseTransferencia.objects.count())
     # Las referencias privadas de los bloques ya se comprobaron contra sus bytes.
@@ -39,6 +39,43 @@ def comprobar(medios):
                   BloqueContenido.objects.exclude(imagen="").values_list("imagen", flat=True) if n)
     m.aplicaciones(medios)
     m.exigir(not m.INFORME["rutas_fallidas"] and not m.INFORME["sin_archivo"], "Revisar rutas y medios.")
+
+
+def ensayar_publicacion():
+    """Reproducir la selección del autor solo en PostgreSQL desechable y revertirla."""
+    from django.db import transaction
+    from django.test import Client
+    from django.urls import reverse
+    from django.utils import timezone
+    from FISICARM.models import Capitulo, Experimento, BloqueContenido
+
+    m.verificar_destino()
+    with transaction.atomic():
+        if Capitulo.objects.count() == 16:
+            prueba = Capitulo.objects.get(slug="prueba-de-ddicion")
+            m.exigir(prueba.bloques.count() == 3 and prueba.bloques.exclude(imagen="").count() == 1,
+                     "El capítulo de prueba difiere.")
+            prueba.delete()
+            Capitulo.objects.update(estado=Capitulo.Estado.PUBLICADO, fecha_publicacion=timezone.now())
+            Experimento.objects.update(publicado=True)
+        capitulos = Capitulo.objects.publicados()
+        fichas = Experimento.objects.filter(publicado=True)
+        figuras = BloqueContenido.objects.exclude(imagen="")
+        m.exigir((capitulos.count(), fichas.count(), figuras.count(), BloqueContenido.objects.count())
+                 == (15, 34, 88, 1085), "Selección editorial diferente.")
+        cliente = Client()
+        for nombre, filas, campo in (("capitulo", capitulos, "slug"), ("experimento", fichas, "slug"),
+                                     ("figura", figuras, "uuid")):
+            for clave in filas.values_list(campo, flat=True):
+                respuesta = cliente.get(reverse("fisicarm:" + nombre, args=[clave]))
+                m.exigir(respuesta.status_code == 200, "Fallo en " + nombre)
+                # El cliente de Django cierra la respuesta al consumirla. Un segundo
+                # cierre emitiría request_finished dentro de la transacción de prueba.
+                if respuesta.streaming:
+                    m.exigir(sum(map(len, respuesta.streaming_content)) > 0, "Figura vacía.")
+        transaction.set_rollback(True)
+    m.exigir(Capitulo.objects.count() == m.INFORME["capitulos"], "No se revirtió la prueba.")
+    m.INFORME["rutas_publicacion"] = 15 + 34 + 88
 
 
 def restaurar():
@@ -70,6 +107,8 @@ def restaurar():
         m.ejecutar("pg_restore", "--single-transaction", "--exit-on-error", "--no-owner", "--no-acl",
                    "-d", "ensayo", datos=entrada.read())
         comprobar(set(medios))
+        if "--publicacion" in sys.argv:
+            ensayar_publicacion()
         print(json.dumps(m.INFORME))
     finally:
         m.ejecutar("pg_ctl", "-D", "/tmp/pgdata", "-m", "fast", "-w", "stop")

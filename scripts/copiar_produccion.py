@@ -60,7 +60,7 @@ def comprobar_activa(datos):
                     auxiliares=sum(n.startswith(CODIGO + ".local/") for n in huellas))
 
 
-def restaurar(carpeta, frase):
+def restaurar(carpeta, frase, publicacion=False):
     rutas = [carpeta / n for n in ("configuracion/configuracion.rmenc", "activa/instalacion.rmenc",
                                     "web/webpage.zip", "postgresql/base.rmenc")]
     for ruta in rutas:
@@ -77,6 +77,8 @@ def restaurar(carpeta, frase):
     orden = pg.DOCKER + ["--network", "none", "--memory=6g", "--memory-swap=6g",
                          "--tmpfs=/tmp:rw,mode=1777,size=5g", "-v", str(SCRIPTS / "produccion") + ":/pruebas:ro",
                          "--entrypoint", "python", "radiologymodels-ensayo:retorno874", "-B", "/pruebas/restaurar_89.py"]
+    if publicacion:
+        orden.append("--publicacion")
     print("Restaurando PostgreSQL, código y figuras en Docker sin red…", flush=True)
     r = sp.run(orden, input=cabecera + datos + volcado.getvalue(), capture_output=True, timeout=600)
     if r.returncode:
@@ -84,9 +86,13 @@ def restaurar(carpeta, frase):
             print(r.stdout.splitlines()[-1].decode(errors="replace"))
         raise RuntimeError("Revisar el ensayo local. Se conservan las copias.")
     resultado = json.loads(r.stdout.splitlines()[-1])
-    if not all(resultado.get(n) == v for n, v in dict(tablas=74, migraciones=133, capitulos=16, bloques=1088,
-            figuras=89, fichas=34, publicados=0, visibles=0, huellas=1138, rutas_ok=10, sin_archivo=0).items()):
-        raise RuntimeError("El contenido restaurado difiere del estado de 8.8.")
+    # La copia de borradores y una publicación posterior son dos estados completos distintos.
+    editorial = tuple(resultado.get(n) for n in ("capitulos", "bloques", "figuras", "publicados", "visibles"))
+    if (editorial not in ((16, 1088, 89, 0, 0), (15, 1085, 88, 15, 34))
+            or not all(resultado.get(n) == v for n, v in dict(tablas=74, migraciones=133, fichas=34,
+                    huellas=1138, rutas_ok=10, sin_archivo=0).items())
+            or (publicacion and resultado.get("rutas_publicacion") != 137)):
+        raise RuntimeError("El contenido restaurado difiere de los inventarios revisados.")
     return dict(instalacion=estado, restauracion=resultado, verificacion=copias.ahora())
 
 
@@ -109,13 +115,16 @@ def main():
     opciones = parser.add_mutually_exclusive_group(required=True)
     opciones.add_argument("--copiar")
     opciones.add_argument("--verificar", type=Path)
+    parser.add_argument("--publicacion", action="store_true", help="Ensayar 137 rutas solo en la base desechable")
     parser.add_argument("--anterior", type=Path)
     args = parser.parse_args()
     if not sys.stdin.isatty():
         parser.error("Se necesita una consola interactiva.")
     if args.verificar:
-        print(restaurar(args.verificar, getpass.getpass("Frase de esta copia: ")))
+        print(restaurar(args.verificar, getpass.getpass("Frase de esta copia: "), args.publicacion))
         return
+    if args.publicacion:
+        parser.error("--publicacion requiere --verificar")
     if not re.fullmatch(r"[a-z_][a-z0-9_-]*@[a-zA-Z0-9.-]+", args.copiar) or not args.anterior:
         parser.error("Indicar usuario@servidor y --anterior con el ZIP de la web.")
     if shutil.disk_usage(RAIZ.parent).free < args.anterior.stat().st_size + 2**30:

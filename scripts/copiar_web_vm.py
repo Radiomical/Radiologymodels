@@ -24,9 +24,26 @@ omitidos = {"secrets", "__pycache__", "appprojectenv", "node_modules", "venv", "
 def error(exc):
     raise exc
 
+def arboles():
+    # Tras 8.10.2 solo se admite el enlace de compatibilidad a la raíz Media del usuario.
+    # Mantener Media/... en el ZIP y rechazar enlaces dentro de ese árbol.
+    enlace = base / "Media"
+    separado = enlace.is_symlink()
+    if separado:
+        destino = Path.home() / "Media"
+        if (base != Path.home() / "webpage" or enlace.resolve(strict=True) != destino
+                or destino.is_symlink() or os.readlink(enlace) != str(destino)):
+            raise RuntimeError("Destino de Media inesperado.")
+    for carpeta, dirs, nombres in os.walk(base, onerror=error):
+        if separado and Path(carpeta) == base:
+            dirs.remove("Media")
+        yield carpeta, dirs, nombres
+    if separado:
+        yield from os.walk(enlace, onerror=error)
+
 def inventario():
     datos = {}
-    for carpeta, dirs, nombres in os.walk(base, onerror=error):
+    for carpeta, dirs, nombres in arboles():
         raiz = Path(carpeta)
         dirs[:] = sorted(d for d in dirs if d not in omitidos and not d.startswith(".")
                          and not (raiz / d / "pyvenv.cfg").exists())

@@ -814,11 +814,12 @@ Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La a
   - [x] **8.9.3** Verificar la copia posterior al cambio y la restauración de borradores y figuras en Docker.
   - [x] **8.9.4** Identificar y desactivar las dos tareas antiguas sin destino. Verificar el crontab restante y revisar las dependencias de la VM.
   - [ ] **8.9.5** Comprobar la renovación de la hoja compartida. Pendiente de caducidad natural por decisión del propietario.
-- [ ] **8.10** Retirar el entorno antiguo solo tras confirmar estabilidad y recuperación alternativa.
+- [x] **8.10** Retirar del servicio la versión antigua y conservar sus archivos para el retorno autorizado.
   - [x] **8.10.1** Comprobar el funcionamiento público y los registros tras la publicación. Revisión puntual, con una incidencia registrada.
-  - [ ] **8.10.2** Independizar los medios compartidos del proyecto anterior.
-  - [ ] **8.10.3** Adaptar y probar la recuperación con el contenido publicado y sin depender del entorno histórico.
-  - [ ] **8.10.4** Retirar gradualmente el servicio y el entorno antiguos tras revisar la estabilidad y el retorno.
+  - [x] **8.10.1.1** Clasificar el aviso aislado de negociación TLS de Nginx. El propietario conoce la incidencia de placa y descarta modificarla en este bloque.
+  - [x] **8.10.2** Independizar los medios compartidos del proyecto anterior. Directorio real en `~/Media` y enlace de compatibilidad desde `~/webpage/Media`.
+  - [x] **8.10.3** Ensayar en Docker la recuperación sin el entorno antiguo de la VM y reproducir la selección publicada en la base temporal.
+  - [x] **8.10.4** Detener y deshabilitar el servicio Gunicorn antiguo y su socket tras verificar la recuperación. Conservar código y entorno.
 
 #### Preparación del intérprete · 8.5
 
@@ -975,7 +976,19 @@ Nginx, Gunicorn nuevo y cron activos, sin reinicios automáticos ni alertas en l
 
 Desde la activación hasta las 20:43:37 se clasificaron 1.046 respuestas, incluidas las comprobaciones propias. Hubo 931 de tipo 2xx, 88 de tipo 3xx, 26 de tipo 4xx y un 500 en una petición GET a las 20:26:59. La ruta corresponde a [la vista de placa de abdomen](placa/views.py#L33). Con SQLite en memoria, consultar un identificador inexistente reproduce un 500 por `caso_placa_abdomen.DoesNotExist`. Falta confirmar la causa real. La última lectura registró también un error en el archivo de Nginx que no figuraba en la lectura de las 20:42:47, sin relación demostrada con aquel 500.
 
-**Pendiente antes de retirar el entorno anterior.** Revisar por separado el error de Nginx y la petición de placa. Se propone devolver 404 para casos inexistentes y comprobar los casos válidos, previa autorización. No se modificó esa aplicación.
+#### Medios y continuidad del servicio · 8.10.1.1–8.10.4
+
+Publicado el commit 44 `11571e0` en FISICA_RM. El único error registrado por Nginx hasta la inspección de 8.10.1.1 fue una negociación TLS fallida a las 19:43:18 UTC. No se deduce su causa ni una relación con la consulta anterior. El autor conoce el error de placa y pidió dejarlo fuera. No se modificaron placa, certificados ni políticas TLS.
+
+La [prueba de recuperación](scripts/RECUPERACION.md#medios-independientes-y-retirada-reversible--810) terminó a las 20:50:30 de Madrid. La copia de las 20:08 se restauró sin red con 74 tablas, 133 migraciones, 11 aplicaciones, 1.233 referencias sin ausencias y diez rutas generales. Sobre esa restauración se reprodujo la selección editorial en una transacción temporal revertida. Pasaron 137 rutas adicionales. El contenido original de la copia sigue en borrador. Una recuperación real debe conciliar los cambios posteriores.
+
+El traslado comprobó las 1.361 huellas antes y después, los permisos de systemd, la ruta de Django y la respuesta HTTPS. El proceso verificó que el servicio anterior y su socket quedaron inactivos y deshabilitados y volvió a probar HTTPS. Desde el exterior, la portada, el índice, la biblioteca y el laboratorio devolvieron 200 con la marca de versión nueva. Seis imágenes de ecografía solicitadas por `/img/` con fallo de caché (MISS) coincidieron con el ZIP local. Las 88 figuras de Física RM se sirven por separado. Se verificaron también 15 capítulos, 34 experimentos y 37 recursos propios.
+
+La lectura independiente posterior confirmó que los nombres y contenidos de los 1.361 archivos coinciden con el ZIP de las 20:08. El SHA-256 del inventario ordenado fue `b9b3f0c86b5449e143e7075fb19713970268e4235232c0db1a8adc0875e5d7f6`. El enlace de compatibilidad es correcto. No hay enlaces dentro de Media. Nginx validó su configuración y ambos perfiles apuntan al directorio real.
+
+El servicio y el socket anteriores quedaron inactivos y deshabilitados. El archivo `/run/gunicorn.sock` permanece sin escuchas ni proceso principal. Nginx y gunicorn-rm están activos y habilitados, con una escucha en `/run/gunicorn-rm/web.sock`. A las 19:54:05 UTC Nginx registró una conexión HTTP fallida a ese socket por ausencia del archivo, compatible con el reinicio. No se repitió en la muestra posterior. No se determinó el código final entregado a ese cliente.
+
+Se conservan los archivos de la instalación antigua. La restauración aislada usa Docker, pero la extracción de configuración y ciertas consultas de las herramientas históricas siguen usando `~/webpage` y `appprojectenv`. No eliminar esas carpetas. La renovación natural del CSS continúa pendiente.
 
 #### Organización y tareas obsoletas · 8.9.4
 

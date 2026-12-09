@@ -2,6 +2,14 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Continuidad de la web y organización de Media · 8.10
+
+- Publicado el commit 44 `11571e0` en FISICA_RM. El [diagnóstico de Nginx](scripts/produccion/revisar_810.py) identificó un fallo aislado de negociación TLS. Se dejó sin cambios la incidencia conocida de placa.
+- Completada la [transición reversible](scripts/produccion/transicion_810.py). Se trasladaron 1.361 archivos a `~/Media` sin cambios de contenido. Se detuvieron y deshabilitaron el Gunicorn anterior y su socket. Se conservaron el código, el entorno histórico y el enlace de compatibilidad.
+- La revisión posterior confirmó cero escuchas en el socket antiguo y una en el nuevo. Nginx registró una conexión fallida al socket nuevo a las 19:54:05 UTC, sin repetición en la muestra posterior. Las comprobaciones HTTPS posteriores fueron satisfactorias.
+- Los inventarios de web y configuración admiten el destino exacto de Media y rechazan enlaces imprevistos. Pasaron siete pruebas Linux en Docker y seis de configuración con datos sintéticos. El inventario completo de la VM y seis imágenes descargadas por HTTPS coincidieron con el ZIP original. La hoja compartida sigue pendiente de renovación en caché.
+- Ampliado el [ensayo de recuperación](scripts/RECUPERACION.md#medios-independientes-y-retirada-reversible--810). Se restauró la copia existente en PostgreSQL desechable y se simularon los cambios editoriales. Pasaron las diez rutas generales y las 137 de la publicación. Sin nuevas copias de producción.
+
 ## 2026-12-09 · Caché y estabilidad tras publicar Física RM · 8.9.5 y 8.10.1
 
 - Publicado el commit 43 `3675c9e` en FISICA_RM. Añadido el [control público](scripts/comprobar_publicacion.py) con comparación SHA-256. La hoja compartida sigue pendiente de caducidad natural. Sin purgas ni cambios de producción.
