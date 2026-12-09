@@ -1,4 +1,9 @@
 {% extends "fisicarm/base.html" %}
+{% load static %}
+{% block estilos_seccion %}
+    {{ block.super }}
+    <script defer src="{% static 'fisicarm/js/lectura.js' %}"></script>
+{% endblock %}
 {% block title %}{% if vista_previa_rm %}Vista previa · {% endif %}{{ capitulo.titulo }} · Física RM · RadiologyModels{% endblock %}
 {% block content %}
 <main class="container rm-lector" id="inicio">

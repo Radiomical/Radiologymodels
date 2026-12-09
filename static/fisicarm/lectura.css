@@ -69,6 +69,7 @@
 .rm-texto .ecuacion math { font-size: 1.2em; math-style: normal; }
 .rm-texto .ecuacion figcaption { margin: 0 0 .75rem; }
 .rm-texto math { max-width: 100%; overflow-x: auto; }
+.rm-texto math:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .rm-texto .bibliografia { padding-left: 1rem; border-left: 3px solid var(--blue); font-size: 1rem; }
 .rm-arriba { display: inline-block; margin-top: 1.2rem; }
 .rm-pasos { display: grid; gap: 1rem; margin-top: 1.25rem; }

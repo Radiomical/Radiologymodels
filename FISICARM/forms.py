@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from ckeditor.widgets import CKEditorWidget
 from django import forms
+from django.conf import settings
 from django.core.validators import MaxValueValidator
 
 from .lectura import formato_seguro, validar_ecuacion, validar_fragmento, validar_tabla
@@ -19,6 +20,8 @@ MARCADOR = re.compile(r"\[\[F([0-9]+)\]\]")
 
 def editor(tipo):
     """La configuración pertenece a este widget y no altera los artículos de RM."""
+    if not getattr(settings, "FISICARM_CKEDITOR_LOCAL", False):
+        return forms.Textarea(attrs={"rows": 12})
     widget = CKEditorWidget()
     barra = [["Bold", "Italic", "Underline", "Subscript", "Superscript"],
              ["Link", "Unlink"], ["Undo", "Redo"]]

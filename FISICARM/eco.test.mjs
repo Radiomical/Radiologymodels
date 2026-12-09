@@ -55,6 +55,15 @@ test("Sin dispersión ambas curvas siguen T2. Con dispersión están acotadas po
     }
 });
 
+test("Nueve fases equiespaciadas se anulan antes del pulso y se reúnen en TE", () => {
+    // A los 40 ms, Δf = 1/(9·0,040 s) da 2π/9 entre grupos consecutivos.
+    // La semiamplitud del modelo abarca cuatro intervalos de frecuencia en Hz.
+    const df = 4 / (9 * 0.040);
+    cerca(estadoEco(40, 80, 100, df, true).eco, 0);
+    cerca(estadoEco(80, 80, 100, df).libre, 0);
+    cerca(estadoEco(80, 80, 100, df).eco, Math.exp(-0.8));
+});
+
 test("Se rechazan duraciones inválidas, tiempos negativos y valores no finitos", () => {
     for (const args of [[-1,80,100,8], [0,0,100,8], [0,80,-1,8], [0,80,100,-1],
         [0,80,NaN,8], [Infinity,80,100,8], [0,"80",100,8]]) {

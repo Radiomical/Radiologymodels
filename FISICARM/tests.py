@@ -230,6 +230,22 @@ class CapituloAdminTests(TestCase):
         bloque.refresh_from_db()
         self.assertEqual(bloque.contenido, html.replace("[[F1]]", formula))
 
+    def test_edicion_sin_ckeditor_local_conserva_el_mathml(self):
+        self.acceder()
+        cap = Capitulo.objects.create(titulo="Texto", slug="sin-editor")
+        formula = "<math><mi>T</mi></math>"
+        bloque = cap.bloques.create(orden=10, tipo="texto", contenido=f"<p>{formula}</p>")
+        url = reverse("admin:fisicarm_editar", args=[cap.pk, bloque.uuid])
+        with self.settings(FISICARM_CKEDITOR_LOCAL=False):
+            pagina = self.client.get(url)
+            self.assertNotContains(pagina, "ckeditor.js")
+            self.assertContains(pagina, "[[F1]]")
+            datos = {"version": cap.actualizado.isoformat(), "posicion": 1,
+                     "contenido": "<p>Texto [[F1]]</p>"}
+            self.assertEqual(self.client.post(url, datos).status_code, 302)
+        bloque.refresh_from_db()
+        self.assertEqual(bloque.contenido, f"<p>Texto {formula}</p>")
+
     def test_editar_tabla_epigrafe_ecuacion_y_separador(self):
         self.acceder()
         cap = Capitulo.objects.create(titulo="Formatos", slug="formatos")
@@ -668,6 +684,31 @@ class BibliotecaPublicaTests(TestCase):
             self.futuro.save()
             self.assertEqual(self.client.get(url).status_code, 404)
             self.assertEqual(self.client.get(self.enlace(self.futuro)).status_code, 404)
+
+    def test_enlaces_del_word_sin_paradas_vacias_ni_perdida_de_fuentes(self):
+        fuente = "https://example.org/fuente"
+        otra = "https://example.org/otra"
+        original = (f'<p>Autor<a href="{fuente}"><em> </em></a><a href="{fuente}">Fuente</a>'
+                    f' <a href="{otra}"> </a></p>')
+        bloque = self.primero.bloques.create(tipo="texto", contenido=original, orden=10)
+        pagina = BeautifulSoup(self.client.get(self.enlace(self.primero)).content, "html.parser")
+        enlaces = pagina.select(".rm-texto a")
+        self.assertEqual([(a["href"], a.get_text(strip=True)) for a in enlaces],
+                         [(fuente, "Fuente"), (otra, otra)])
+        bloque.refresh_from_db()
+        self.assertEqual(bloque.contenido, original)
+
+    def test_html_profundo_y_enlaces_ofuscados_se_rechazan_y_se_leen_como_texto(self):
+        from .lectura import formato_seguro, validar_fragmento
+
+        for html in ("<em>" * 1200 + "Texto" + "</em>" * 1200,
+                     '<a href="jav&#x61;script:alert(1)">X</a>',
+                     '<math><mi onclick="x">T</mi></math>', '<svg onload="x"/>',
+                     '<!DOCTYPE p><p>Texto</p>'):
+            with self.subTest(inicio=html[:40]):
+                with self.assertRaises(ValidationError):
+                    validar_fragmento(html)
+                self.assertNotIn("<", formato_seguro(html))
 
     def test_lector_sanea_bloques_y_no_muestra_datos_editoriales(self):
         self.primero.fuente_editorial = "Notas internas"

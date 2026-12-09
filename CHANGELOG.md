@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Auditoría local 7.1 aprobada
+
+- Se verificó el decimoquinto commit `d36e980` en la rama remota `FISICA_RM`. El autor revisó y aprobó la [auditoría local](PLANS.md#auditoría-local-71).
+- Se limitó el widget clásico de Física RM a la configuración local y de pruebas por decisión del autor. Se conserva la edición validada mediante un área de texto en las demás configuraciones. Quedan pendientes la licencia y la actualización de las dependencias sin soporte antes del despliegue.
+- Se corrigieron 88 enlaces vacíos duplicados al presentar las referencias del Word. Las fórmulas anchas admiten desplazamiento por teclado. E01 vuelve a TE/2 antes del pulso al reiniciar. No se cambiaron los datos del Word ni las ecuaciones físicas.
+- Pasaron 74 pruebas de Django y 52 de cálculo, el ensayo integral de transferencia y la revisión automatizada de 52 páginas en tres anchuras. No se añadió ninguna dependencia a la aplicación.
+
 ## 2026-12-09 · Verificación integral de la transferencia aprobada
 
 - Se verificó el decimocuarto commit `df2dd7d` en la rama remota `FISICA_RM`. El autor aprobó la [subfase 6.5](PLANS.md#verificación-integral-de-la-transferencia) y cerró la fase 6.

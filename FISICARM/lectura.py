@@ -27,7 +27,14 @@ def validar_fragmento(fragmento):
         raiz = ET.fromstring(f"<div>{xml}</div>")
     except ET.ParseError as error:
         raise ValidationError("Revisa las etiquetas y los caracteres especiales.") from error
-    for nodo in raiz.iter():
+    # La serialización de ElementTree es recursiva. Limitar la profundidad
+    # antes de reconstruir HTML, incluso al leer contenido antiguo.
+    pendientes = [(raiz, 0)]
+    while pendientes:
+        nodo, nivel = pendientes.pop()
+        if nivel > 64:
+            raise ValidationError("El contenido tiene demasiados niveles de anidamiento.")
+        pendientes.extend((hijo, nivel + 1) for hijo in nodo)
         if nodo is raiz:
             continue
         if nodo.tag not in ETIQUETAS:
@@ -83,6 +90,19 @@ def formato_seguro(fragmento):
         raiz = validar_fragmento(fragmento)
     except ValidationError:
         return escape(fragmento)
+    # El Word puede enlazar por separado el espacio antes de una referencia.
+    # Mantener el espacio y el enlace con texto, sin duplicar la parada de teclado.
+    enlaces = list(raiz.iter("a"))
+    rotulados = {a.get("href") for a in enlaces if "".join(a.itertext()).strip()}
+    for enlace in enlaces:
+        if not "".join(enlace.itertext()).strip():
+            destino = enlace.get("href")
+            if destino and destino not in rotulados:
+                # Si es la única referencia, su URL validada conserva el acceso.
+                enlace.text = destino
+            else:
+                enlace.tag = "span"
+                enlace.attrib.clear()
     # Solo se marca como seguro el HTML reconstruido, nunca la entrada original.
     html = ET.tostring(raiz, encoding="unicode", method="html")
     return mark_safe(html.removeprefix("<div>").removesuffix("</div>"))

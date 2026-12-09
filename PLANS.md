@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo y la fase 6 completa, verificada en SQLite aislada. La relajación inicial se cuenta aparte. Quedan la fase 7 y la sustitución de CKEditor 4.17.1 antes de producción.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 completa y la auditoría local 7.1. La relajación inicial se cuenta aparte. Siguen pendientes la elección de editor y licencia, la actualización de Django, las comprobaciones 7.2 y 7.3 y la decisión de despliegue.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -263,9 +263,31 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
 
 ### 7. Validación previa a producción
 
-- [ ] 7.1 Ejecutar regresión, pruebas científicas, seguridad editorial, accesibilidad y rendimiento.
+- [x] 7.1 Ejecutar regresión, pruebas numéricas, seguridad editorial, accesibilidad y rendimiento en local.
+- [x] El autor revisó y aprobó el resultado de 7.1 antes del decimosexto commit.
 - [ ] 7.2 Probar con PostgreSQL aislado y comprobar la distribución de estáticos y módulos.
 - [ ] 7.3 Con autorización, revisar Azure, Nginx, Gunicorn, permisos, copias y recuperación. Presentar resultados antes de plantear un despliegue.
+
+#### Auditoría local 7.1
+
+Se generaron 52 páginas con el cliente de Django en una copia en memoria. Se activaron allí temporalmente los capítulos y fichas para comprobar las rutas públicas. Chrome 158 abrió las respuestas con recursos locales y sin acceso a servicios externos. La base editorial no se modificó.
+
+| Comprobación | Resultado |
+|---|---|
+| Regresión | 74 pruebas de Django y 52 de cálculo. La transferencia integral conservó el ZIP y las vistas entre el origen y el destino del ensayo de ida y vuelta. |
+| Seguridad editorial | Se rechazan anidamientos de más de 64 niveles antes de serializar el HTML. Se probaron enlaces ofuscados, atributos ejecutables, declaraciones XML y conservación de MathML con el editor desactivado. |
+| Accesibilidad | 52 páginas a 320, 375 y 1280 píxeles. En las 156 cargas finales, axe-core 4.14.1 no detectó infracciones en las reglas automatizadas WCAG A y AA ejecutadas. Sin desplazamiento horizontal de página. |
+| Teclado | Se verificaron el primer deslizador y el reinicio en las 34 fichas. Se desplazaron 14 fórmulas anchas a 320 píxeles y 8 a 375. No se observaron peticiones fetch o XHR al ajustar esos controles. |
+| Rendimiento | Una consulta SQL para portada, laboratorio y cada ficha. Dos por capítulo. Con tres peticiones por ruta, la mediana de las medianas de generación fue de 5,61 ms en los 16 capítulos y 0,92 ms en las 34 fichas. |
+
+Las mediciones de generación excluyen red, descarga de imágenes y ejecución del navegador. Las pruebas numéricas comprueban los modelos docentes, incluida la anulación de nueve fases equiespaciadas y su recuperación en TE. Falta la revisión científica independiente. La auditoría automática tampoco sustituye la evaluación manual con lectores de pantalla o en dispositivos físicos.
+
+**Revisión manual.** En el capítulo 15, recorrer con Tab las referencias y comprobar que el foco llega al texto visible. En el 14, estrechar la pantalla a 320 píxeles y desplazar una fórmula larga con las flechas. En E01, acortar TE, pulsar «Reiniciar» y verificar TE de 80 ms, T2 de 100 ms y el instante previo al pulso de 180° a los 40 ms.
+
+**Decisiones antes de producción**
+
+- [ ] Por decisión del autor, conservar CKEditor 4.17.1 únicamente en el entorno local de Física RM. La opción `FISICARM_CKEDITOR_LOCAL` se activa en `Webb.settings_local` y se hereda en pruebas. En su ausencia se edita el código del bloque en un área de texto con validación del servidor. Las otras ocho aplicaciones que importan CKEditor conservan sus widgets. Elegir una versión con soporte, acordar la licencia y comprobar los artículos existentes. Véanse el [fin del soporte estándar de CKEditor 4](https://ckeditor.com/ckeditor-4/) y las [opciones de licencia de CKEditor 5](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-key-and-activation.html).
+- [ ] Planificar por separado la actualización del Django 4.2.11 fijado en las dependencias comunes. Según el [calendario oficial de Django](https://www.djangoproject.com/download/), la rama 4.2 terminó su soporte el 7 de abril de 2026. Comprobar la compatibilidad con OTP, el editor y las aplicaciones existentes antes de desplegar.
 
 ## Comandos de referencia para desarrollo local
 

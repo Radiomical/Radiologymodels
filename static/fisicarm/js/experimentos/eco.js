@@ -115,13 +115,17 @@ function iniciar(panel) {
     leer("antes").onclick = () => ir(+te.value/2, true);
     leer("despues").onclick = () => ir(+te.value/2);
     leer("te-eco").onclick = () => ir(+te.value);
-    leer("reinicio").onclick = () => {
+    function reiniciar() {
         parar();
         for (const control of [te,t2,df]) control.value = control.defaultValue;
-        tiempo.value = 0;
-        antes = false;
+        // Restaurar la escala antes de elegir TE/2. Un TE anterior corto
+        // podría recortar la posición inicial de 40 ms.
+        tiempo.max = +te.value * 1.25;
+        tiempo.value = +te.value / 2;
+        antes = true;
         ajustar();
-    };
+    }
+    leer("reinicio").onclick = reiniciar;
     leer("play").onclick = () => {
         if (fotograma !== null) { parar(); mostrar(); return; }
         if (+tiempo.value === +tiempo.max) tiempo.value = 0;
@@ -141,8 +145,7 @@ function iniciar(panel) {
         fotograma = requestAnimationFrame(avanzar);
     };
     panel.querySelector(".sim-panel").hidden = false;
-    ajustar();
-    ir(+te.value/2, true);
+    reiniciar();
     new ResizeObserver(curvas).observe(panel);
 }
 

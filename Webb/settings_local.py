@@ -6,6 +6,8 @@ from .settings import *
 
 SECRET_KEY = get_random_secret_key()
 DEBUG = True
+# Solo Física RM usa esta opción. Los widgets de otras aplicaciones no cambian.
+FISICARM_CKEDITOR_LOCAL = True
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 
 DATABASES = {
