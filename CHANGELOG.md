@@ -2,7 +2,14 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
-## 2026-12-09 · Estrategia de edición histórica 7.8.3.5 pendiente de revisión
+## 2026-12-09 · Piloto local de Física de TC pendiente de revisión
+
+- Publicado y verificado el commit 25 `1367af6` en `FISICA_RM`. Las subfases 7.8.3.5.1 a 7.8.3.5.3 quedan en local para el commit 26.
+- Dos editores Tiptap independientes en altas y reaperturas de Física de TC. Validación de títulos, formatos y enlaces. Corregida la búsqueda del administrador para consultar los dos campos reales.
+- Migración local 0013 con respaldo previo. Se conservaron las cinco entradas y las nueve huellas de contenido. Consulta histórica sin editor y escritura limitada a los metadatos cambiados.
+- Pasaron 87 pruebas en SQLite y 87 en PostgreSQL 18.6 desechable. Chrome comprobó el editor en escritorio y móvil. Se validaron 902 bloques de RM. Véanse las [pruebas y los límites del piloto](PLANS.md#piloto-local-de-física-de-tc-78351-a-78353).
+
+## 2026-12-09 · Estrategia de edición histórica 7.8.3.5 aprobada
 
 - Se verificó el vigesimocuarto commit `accd184` en la rama remota `FISICA_RM`. La [estrategia de transición](PLANS.md#estrategia-para-las-aplicaciones-históricas-7835) propone empezar por Física de TC, con altas en Tiptap y conservación explícita del HTML histórico.
 - Se probaron en memoria 91 cambios de título con reversión y sin alterar el HTML. Entre 303 valores históricos, el perfil de texto de Física RM se abrió visualmente en 65. De estos, 22 cambiaron de representación al serializar y 17 presentaron diferencias de estilo. Los otros 238 quedaron en modo de código. El formulario sintético de ocho campos activó un solo editor.

@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || '../.local/frontend-tools/node_modules/playwright-core');
-const {campos, paginas, admin} = JSON.parse(fs.readFileSync(0, 'utf8'));
+const {campos, paginas, admin, traducciones} = JSON.parse(fs.readFileSync(0, 'utf8'));
 const origen = 'http://127.0.0.1:8397';
 
 async function revisar(browser) {
@@ -14,6 +14,7 @@ async function revisar(browser) {
   await page.route('**/*', route => {
     const url = new URL(route.request().url()), ruta = url.pathname;
     if (url.origin === origen && route.request().method() === 'GET') {
+      if (ruta === traducciones.ruta) return route.fulfill({body:traducciones.js, contentType:'text/javascript'});
       if (Object.hasOwn(paginas, ruta.slice(1))) return route.fulfill({body:paginas[ruta.slice(1)], contentType:'text/html; charset=utf-8'});
       if (ruta.startsWith('/static/')) {
         const raiz = path.resolve(ruta.startsWith('/static/admin/') ? admin : 'static');
@@ -29,6 +30,36 @@ async function revisar(browser) {
   for (const [i, tipo] of Object.keys(paginas).entries()) {
     await page.setViewportSize({width: i % 2 ? 390 : 1440, height: 900});
     await page.goto(origen + '/' + tipo);
+    if (tipo === 'tc') {
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({width, height:900});
+        await page.goto(origen + '/tc');
+        const cajas = page.locator('.rm-editor');
+        assert.equal(await cajas.count(), 2);
+        for (const [indice, texto] of ['Primero', 'Segundo'].entries()) {
+          const caja = cajas.nth(indice);
+          await caja.locator('.tiptap').click();
+          await page.keyboard.type(texto);
+        }
+        await page.keyboard.press('Control+z');
+        assert.equal(await cajas.first().locator('.tiptap').textContent(), 'Primero');
+        assert.equal(await cajas.last().locator('.tiptap').textContent(), '');
+        await page.keyboard.press('Control+y');
+        await cajas.first().getByText('H4', {exact:true}).click();
+        await cajas.last().getByText('Insertar tabla', {exact:true}).click();
+        await cajas.last().locator('th').first().click();
+        await page.keyboard.type('Dato');
+        await cajas.last().screenshot({path:path.join(salida, 'tc-' + width + '.png')});
+        assert.ok(await page.evaluate(() => [...document.querySelectorAll('.rm-editor')]
+          .every(n => n.getBoundingClientRect().right <= innerWidth && n.clientWidth >= 200)));
+        formularios.tc = await page.locator('#fisicatc_form').evaluate(form =>
+          Object.fromEntries([...new FormData(form)].filter(([,v]) => typeof v === 'string')));
+        Object.assign(formularios.tc, {title:'Ensayo aislado TC', subtitulo:'TC', title2:'A', title3:'B'});
+        assert.equal(formularios.tc.contenido2, '<h4>Primero</h4>');
+        assert.match(formularios.tc.contenido3, /Segundo.*<table>.*Dato/);
+      }
+      continue;
+    }
     const area = page.locator('.rm-editor .tiptap');
     await area.waitFor();
     const boton = name => page.getByRole('button', {name, exact:true}).click();

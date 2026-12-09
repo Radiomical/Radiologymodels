@@ -286,7 +286,13 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
     - [x] Integrar Tiptap en Física RM y ensayar el alta, la edición y la reapertura en una copia.
     - [x] El autor revisó el editor local antes del vigesimocuarto commit.
     - [x] 7.8.3.5 Diagnosticar los artículos locales y proponer la transición para las aplicaciones históricas.
-    - [ ] Revisar la propuesta y autorizar el primer piloto antes de modificar formularios o modelos históricos.
+    - [x] Autorizar el piloto en Física de TC y publicar el commit 25 de diagnóstico.
+    - [x] 7.8.3.5.1 Inicializar por separado cada editor. Comprobar dos campos de TC y ocho sintéticos.
+    - [x] 7.8.3.5.2 Crear y reabrir entradas locales de Física de TC con Tiptap.
+    - [x] 7.8.3.5.3 Proteger los textos y archivos históricos al editar metadatos.
+    - [ ] Revisión del autor antes del commit 26. Probar aparte la sustitución de archivos históricos.
+    - [ ] 7.8.3.5.4 Diseñar una conversión voluntaria con copia, comparación y restauración.
+    - [ ] 7.8.3.5.5 Evaluar la extensión por modelo y aplicación con muestras propias.
     - [ ] 7.8.3.6 Ensayar la retirada segura de CKEditor 4 tras validar la transición.
 - [ ] 7.9 Ensayar el despliegue y la recuperación en la copia. Requerir una decisión separada antes de la fase 8 de integración y despliegue.
 
@@ -578,9 +584,32 @@ El [ensayo de Django](scripts/verificar_editor.py) abre SQLite en modo lectura y
 
 **Resultados del 9 de diciembre.** Los 902 bloques visuales conservaron su HTML al abrirlos sin cambios y aceptaron una inserción simulada con validación de servidor. Ninguno necesitó el modo de respaldo. Se guardaron y reabrieron tres altas y cuatro ediciones sintéticas con OTP. El hash de SQLite permaneció idéntico. En desarrollo pasaron 82 pruebas Django y 52 de cálculo. La réplica temporal se probó con los cambios locales superpuestos al commit 23, antes del ajuste final de estilos y del texto de ayuda. Pasaron 82 pruebas y se reprodujo la omisión de Pensamiento sin imagen. Coincidieron 83 estáticos y 1.138 huellas. Las 142 rutas privadas devolvieron 404. El lanzador habitual `--fisica` usa el código y los ajustes de edición de la revisión confirmada.
 
+#### Piloto local de Física de TC 7.8.3.5.1 a 7.8.3.5.3
+
+El commit 25 `1367af6` está en GitHub. El piloto queda pendiente de revisión para el commit 26. [La migración 0013](TC/migrations/0013_origen_editor_fisica.py) añade el origen por entrada. Se aplicó únicamente en la SQLite local tras comprobar una copia privada en `.local/antes-tc-0013-20261209-161135.sqlite3`. Las cinco filas conservaron sus 22 columnas anteriores y las nueve huellas SHA-256 de los textos. Se compararon las fechas con el mismo lector SQLite para evitar diferencias entre cadenas y objetos datetime.
+
+[El administrador](TC/admin.py) usa [el formulario](TC/forms.py) con `TC_TIPTAP_LOCAL` activo en desarrollo y pruebas. Al dar de alta asigna el origen en el servidor. Los campos de contenido usan [el editor compartido](frontend/fisicarm/editor.js) con H4 bajo los títulos H3, listas, enlaces HTTP(S) y tablas sencillas. Los archivos siguen separados. El servidor valida y reconstruye el HTML antes de guardarlo. Si un texto tiene contenido, la plantilla necesita su título para mostrarlo. Las entradas antiguas o de origen desconocido se consultan como texto simple y solo se guardan los metadatos modificados. Los archivos, la fecha de publicación y ambos textos quedan fuera de ese formulario.
+
+**Comprobación manual.** Reiniciar el lanzador local porque usa `--noreload`. Entrar con OTP, abrir TC → Entradas físicas y comprobar la columna Origen. Abrir una histórica y salir sin guardar. En Añadir, escribir en los dos campos, deshacer solo en el segundo y probar una tabla. Cancelar para no crear una entrada. Si se guarda una prueba, usar datos sintéticos y reabrirla. La vista local permite consultar las altas por su URL sin un paso de publicación.
+
+**Verificación reproducible desde webpage**
+
+```powershell
+npm.cmd --prefix frontend/fisicarm run build
+.\.venv\Scripts\python.exe -B manage.py check --settings=Webb.settings_test
+.\.venv\Scripts\python.exe -B manage.py makemigrations --dry-run --check --settings=Webb.settings_test
+.\.venv\Scripts\python.exe -B manage.py test --settings=Webb.settings_test --noinput
+.\.venv\Scripts\python.exe -B -m scripts.verificar_editor
+.\.venv\Scripts\python.exe -B -m scripts.auditar_historicos
+# Con Docker Desktop local y el PYTHONPATH temporal de 7.2
+.\.venv\Scripts\python.exe -B -m scripts.verificar_postgresql --version-pg 18.6
+```
+
+Pasaron 87 pruebas en cada motor. [Las pruebas de TC](TC/tests.py) incluyen OTP, permisos, HTML rechazado, POST manipulado y lectura pública. [El ensayo de conservación](scripts/verificar_tc.py) trabaja en memoria. [Chrome](scripts/verificar_editor.cjs) comprobó 390 y 1440 px, deshacer y rehacer, tabla y encabezado. [Django](scripts/verificar_editor.py) validó alta y reapertura y 902 bloques de RM. La auditoría inició ocho editores. Se ensayó la vuelta a 0012 y la reaplicación en copias desechables de SQLite y PostgreSQL 18.6. Una reversión elimina la procedencia de las altas nuevas, por lo que hay que respaldarla antes de retroceder. La copia de SQLite no contiene los archivos multimedia. Sin conversión de históricos, retirada de CKEditor, despliegue ni cambios en Azure.
+
 #### Estrategia para las aplicaciones históricas 7.8.3.5
 
-**Alcance.** Diagnóstico del 9 de diciembre, pendiente de revisión. No se han cambiado los modelos ni los formularios activos. Se conservan las entradas actuales y la forma en que las plantillas públicas las muestran.
+**Alcance inicial.** Diagnóstico del 9 de diciembre aprobado en el commit 25. Las cifras siguientes son anteriores al piloto. Se conservan las entradas actuales y la forma en que las plantillas públicas las muestran.
 
 Desde PowerShell en `webpage`, con Chrome y Playwright Core de 7.4, ejecutar lo siguiente para obtener únicamente cifras agregadas.
 
@@ -603,7 +632,7 @@ Los 17 valores con cambios de estilo forman parte de los 22 con diferencias. En 
 
 La auditoría contabilizó 169 campos en 42 modelos y 165 editores en 40 formularios de alta. `TC.novedadestc` y `RM.novedadesrm` no están registrados en Admin. En un formulario sintético de ocho campos el inicializador actual activó solo el primero. Las cinco aplicaciones sin muestras locales (AVANCE, MAS, RM, medicina y placa) requieren casos propios antes de ampliar el piloto. La prueba no inspeccionó producción.
 
-**Propuesta para el primer piloto, sin aplicar**
+**Diseño aprobado y pasos posteriores**
 
 1. Empezar por [TC.fisicatc](TC/models.py) y su [administración](TC/admin.py). Tiene dos campos enriquecidos, cuatro imágenes independientes y un vídeo. En la copia local hay cinco registros y nueve valores con contenido. Los nueve activaron el respaldo. Probar también ocho editores simultáneos antes de extender el cambio al blog.
 2. Distinguir el origen con un campo explícito por entrada, no editable desde el formulario. La migración propuesta marcaría los registros existentes como históricos sin reescribir HTML. El servidor asignaría Tiptap a las altas del nuevo formulario. Ante un origen desconocido o una importación antigua, conservar la protección. No deducirlo de la fecha, del identificador ni de las etiquetas HTML. Una tabla auxiliar evitaría añadir una columna por modelo, pero complicaría la integridad y el seguimiento de borrados.

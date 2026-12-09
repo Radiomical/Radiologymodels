@@ -42,7 +42,9 @@ def main():
             campos.append((bloque.tipo, campo.initial))
             formularios.append(form)
     exigir(campos, "No se encontró ningún bloque para Tiptap.")
+    from scripts.verificar_tc import revisar_alta, revisar_historicos
     cliente = sesion_otp()
+    revisar_historicos(cliente)
     formula = "<math><msub><mi>T</mi><mn>1</mn></msub></math>"
     ejemplos = {"texto": f"<p>Señal {formula}</p>", "epigrafe": "<h2>Relajación</h2>",
                 "tabla": "<table><tbody><tr><td><p>Tiempo</p></td></tr></tbody></table>",
@@ -59,7 +61,10 @@ def main():
         url = reverse("admin:fisicarm_nuevo", args=[cap.pk, tipo])
         bloques["alta-" + tipo] = cap, None, url
         paginas["alta-" + tipo] = cliente.get(url).content.decode()
-    datos = dict(campos=campos, paginas=paginas, admin=str(Path(admin.__file__).parent / "static"))
+    paginas["tc"] = cliente.get(reverse("admin:TC_fisicatc_add")).content.decode()
+    ruta = reverse("admin:jsi18n")
+    traducciones = {"ruta": ruta, "js": cliente.get(ruta).content.decode()}
+    datos = dict(traducciones=traducciones, campos=campos, paginas=paginas, admin=str(Path(admin.__file__).parent / "static"))
     proceso = subprocess.run(["node", "scripts/verificar_editor.cjs"], cwd=raiz,
                              input=json.dumps(datos).encode(), stdout=subprocess.PIPE, check=True)
     resultado = json.loads(proceso.stdout)
@@ -85,6 +90,7 @@ def main():
         # HTML descarta el primer salto de línea de textarea. El parser de Python lo conserva.
         texto = pagina.select_one("textarea[data-tiptap]").text.removeprefix("\n")
         exigir(texto == enviado["contenido"], "Error al reabrir el bloque.")
+    revisar_alta(cliente, resultado["formularios"]["tc"])
     connection.close()
     exigir(huella(original.read_bytes()) == inicial, "La SQLite editorial ha cambiado.")
     print("Alta, edición y reapertura correctas con OTP. SQLite original intacta.")

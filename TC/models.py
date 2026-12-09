@@ -244,6 +244,11 @@ class novedadestc(models.Model):
 #----------------------------------Física--------------------------------------------------#
 
 class fisicatc(models.Model):
+    # Las importaciones sin procedencia conocida también quedan protegidas.
+    editor_origen = models.CharField(
+        "Origen", max_length=20, editable=False, default="historico",
+        choices=[("historico", "Histórico"), ("tiptap", "Tiptap")],
+    )
     
     title= models.CharField(max_length=100, verbose_name="Título")
     subtitulo= models.CharField(max_length=400, verbose_name="Subtítulo", default= "Subtítulo")

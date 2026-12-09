@@ -1,4 +1,4 @@
-// Exclusivo del formulario de un bloque de Física RM. La lectura pública no carga este módulo.
+// Formularios locales de Física RM y Física TC. La lectura pública no carga este módulo.
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Subscript from '@tiptap/extension-subscript';
@@ -10,13 +10,13 @@ function extensiones(tipo) {
   const lista = [
     StarterKit.configure({
       blockquote: false, code: false, codeBlock: false, horizontalRule: false, strike: false,
-      trailingNode: false, heading: epigrafe ? {levels: [2, 3, 4]} : false,
+      trailingNode: false, heading: tipo === 'tc' ? {levels: [4]} : epigrafe ? {levels: [2, 3, 4]} : false,
       bulletList: epigrafe ? false : {}, orderedList: epigrafe ? false : {},
       link: { openOnClick: false, autolink: false, linkOnPaste: false,
         HTMLAttributes: {target: null, rel: null, class: null} },
     }), Subscript, Superscript,
   ];
-  if (tipo === 'tabla') {
+  if (tipo === 'tabla' || tipo === 'tc') {
     // El servidor admite una tabla sencilla, sin colgroup, estilos ni celdas combinadas.
     lista.push(Table.extend({renderHTML: () => ['table', ['tbody', 0]]}), TableRow,
       TableHeader.extend({renderHTML: () => ['th', 0]}), TableCell.extend({renderHTML: () => ['td', 0]}));
@@ -60,7 +60,7 @@ function iniciar(campo) {
   const caja = nodo('div', 'rm-editor');
   const barra = nodo('div', 'rm-barra');
   barra.setAttribute('role', 'group');
-  barra.setAttribute('aria-label', 'Formato del bloque');
+  barra.setAttribute('aria-label', 'Formato de ' + (campo.labels[0]?.textContent || 'bloque'));
   const area = nodo('div', 'rm-escritura');
   const estado = nodo('div', 'rm-estado', 'Pega como texto sin formato. Usa Ctrl+Z para deshacer.');
   estado.setAttribute('role', 'status');
@@ -135,11 +135,22 @@ function iniciar(campo) {
   boton('Quitar enlace', () => editor.chain().focus().extendMarkRange('link').unsetLink().run());
   boton('Deshacer', ejecutar('undo'));
   boton('Rehacer', ejecutar('redo'));
-  if (tipo === 'tabla') {
+  if (tipo === 'tc') {
+    // La plantilla pública utiliza H3 para el título de cada sección.
+    boton('H4', () => editor.chain().focus().toggleHeading({level:4}).run(), 'heading', {level:4});
+    boton('Insertar tabla', () => {
+      if (!editor.isActive('table')) editor.chain().focus().insertTable({rows:2, cols:2}).run();
+    });
+    boton('Quitar tabla', ejecutar('deleteTable'));
+  }
+  if (tipo === 'tabla' || tipo === 'tc') {
     for (const [titulo, comando] of [['Añadir fila debajo', 'addRowAfter'], ['Añadir columna a la derecha', 'addColumnAfter'],
       ['Eliminar fila', 'deleteRow'], ['Eliminar columna', 'deleteColumn']]) {
       boton(titulo, () => {
-        const t = area.querySelector('table');
+        // Con varias tablas solo importa la que contiene la selección de este editor.
+        if (!editor.isActive('table')) return;
+        const {node} = editor.view.domAtPos(editor.state.selection.from);
+        const t = (node.nodeType === 1 ? node : node.parentElement).closest('table');
         if ((comando === 'deleteRow' && t?.rows.length === 1) ||
             (comando === 'deleteColumn' && t?.rows[0].cells.length === 1)) {
           estado.textContent = 'Conserva al menos una fila y una columna.';
@@ -164,6 +175,8 @@ function iniciar(campo) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  const campo = document.querySelector('.editor-rm textarea[data-tiptap]');
-  if (campo) iniciar(campo);
+  // Cada llamada conserva su propio documento, barra, historial y campo de envío.
+  for (const campo of document.querySelectorAll('textarea[data-tiptap]')) {
+    if (!campo.hidden) iniciar(campo);
+  }
 });
