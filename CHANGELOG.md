@@ -2,6 +2,12 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Réplica histórica 7.5 aprobada
+
+- Se verificó el decimoctavo commit `aeba020` en la rama remota `FISICA_RM`. La [réplica aislada](PLANS.md#réplica-aislada-y-copia-de-archivos-75) usa Linux, Python 3.8.10, Django 4.2.11, Gunicorn, Nginx y PostgreSQL 18.6. Se adaptó el verificador de estáticos a Python 3.8.
+- Se creó fuera de Git una copia puntual de 4.190 archivos de la VM. La extracción temporal en Linux y las huellas SHA-256 confirmaron la integridad de todos los archivos. La copia contiene código sensible y no sustituye un respaldo de PostgreSQL o del sistema.
+- Pasaron 16 comprobaciones HTTP y 15 pruebas Django en la réplica. Una prueba quedó marcada como omitida al reproducir el fallo conocido de Pensamiento sin imagen. Continúa pendiente la recuperación conjunta antes del despliegue.
+
 ## 2026-12-09 · Referencia de regresión 7.4 aprobada
 
 - Se añadieron ocho pruebas de navegación histórica, búsqueda, contacto y administración con OTP, imagen y texto enriquecido. Pasaron 82 pruebas en cada motor (SQLite y PostgreSQL 18.6) y 52 de cálculo. La reimportación dejó intactos el origen y las demás aplicaciones.

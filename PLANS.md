@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 y las comprobaciones 7.1 a 7.4. La relajación inicial se cuenta aparte. No se recomienda desplegar hasta verificar una copia recuperable de los archivos de la VM y ensayar la reversión.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 y las comprobaciones 7.1 a 7.5. La relajación inicial se cuenta aparte. Se ha probado la extracción de la copia local. Falta ensayar la recuperación conjunta de archivos, configuración y base de datos antes de desplegar.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -270,7 +270,8 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
 - [x] 7.3 Auditoría de solo lectura completada con riesgos abiertos. PostgreSQL tiene copias automáticas. No se ha acreditado la recuperación del disco de la VM.
 - [x] 7.4 Ampliar las pruebas y guardar una referencia visual y funcional previa a la actualización.
 - [x] El autor revisó la auditoría y la referencia de regresión antes del decimoctavo commit.
-- [ ] 7.5 Reproducir la instalación activa en Linux aislado con PostgreSQL 18, datos sintéticos y servicios externos simulados.
+- [x] 7.5 Reproducir la web histórica en Linux aislado con PostgreSQL 18.6, datos sintéticos y servicios externos simulados. Verificar la copia puntual de los archivos.
+- [x] El autor revisó la réplica 7.5 y sus diferencias antes del decimonoveno commit.
 - [ ] 7.6 Ensayar Python 3.12 en la copia conservando inicialmente Django 4.2.11 para aislar incompatibilidades.
 - [ ] 7.7 Ensayar el último parche compatible de Django 5.2 LTS y verificar las aplicaciones existentes.
 - [ ] 7.8 Integrar Física RM en el ensayo y resolver la licencia y la actualización del editor.
@@ -363,7 +364,7 @@ Evidencia local sin identificadores en `.local/auditoria-azure-73-20261209.json`
 
 Ante una reversión, impedir escrituras mientras se determina el último estado coherente. Si el esquema es compatible, volver al código, entorno y estáticos anteriores. Si no lo es, conservar el estado actual y ensayar la recuperación de la base y los medios del mismo intervalo en destinos separados. Revisar las escrituras posteriores al punto elegido antes de redirigir tráfico. Exigir comprobación del acceso OTP, recuentos, referencias de imágenes y navegación, y aprobación del responsable. No se ha restaurado ni modificado ningún recurso de Azure.
 
-**Ensayo de actualización previsto para 7.5–7.9, pendiente de autorización**
+**Secuencia de actualización. Las subfases 7.6–7.9 siguen pendientes de autorización**
 
 1. Identificar las diferencias del código desplegado respecto a GitHub y los procesos que usan el entorno, incluidos trabajos programados. Revisar Gunicorn, los dos paquetes que aportan `psycopg2`, las integraciones con Google y los módulos de datos y PDF. No retirar paquetes por su ausencia del entorno local. Comprobar la cobertura de seguridad de [Ubuntu 20.04](https://ubuntu.com/20-04).
 2. Reproducir la web actual en Linux aislado con PostgreSQL 18 temporal, datos sintéticos, almacenamiento separado y servicios externos simulados. Sin secretos, correo real ni acceso a la base activa. Comparar primero las aplicaciones existentes, con los recursos de diseño v1. La referencia local en 3.11.18 y Django 4.2.11 pasó 74 pruebas de Django (67 de Física RM y 7 generales) y 52 de cálculo. Las generales incluyen 17 rutas y seis vistas de artículos. No equivalen a probar todos los flujos de producción.
@@ -413,6 +414,29 @@ Las galerías locales quedan en `.local/local74-qhtwqU/index.html` y `.local/pub
 node scripts/referencia_web.cjs --publica
 .\.venv\Scripts\python.exe -B -m scripts.verificar_postgresql --version-pg 18.6
 ```
+
+#### Réplica aislada y copia de archivos 7.5
+
+**Copia puntual.** El 9 de diciembre de 2026 se ejecutó [copiar_web_vm.py](scripts/copiar_web_vm.py) por SSH sin escribir en el servidor. La carpeta hermana de `webpage`, `Copia-VM-2026-12-09`, contiene el ZIP, su huella, el resumen y las instrucciones. No forma parte de Git. Se recuperaron los 4.190 archivos a un directorio temporal de Linux y se verificó cada SHA-256. El ZIP de 2.863.522.473 bytes tuvo la misma huella en Windows y Linux. Cuatro pares de nombres de `Media/` se distinguen solo por mayúsculas y minúsculas. Restaurar en un sistema de archivos sensible a esa diferencia.
+
+La copia contiene 1.361 archivos de medios, 2.622 estáticos y 207 de código, plantillas y otros recursos. Quedan fuera PostgreSQL, secretos en archivos dedicados, archivos ocultos, el entorno instalado y la configuración del sistema. El código histórico contiene una credencial incrustada del portal. Mantener el ZIP privado y fuera de repositorios. No está cifrado. Revisar la rotación de esa credencial por separado. Quedan pendientes el respaldo de configuración, la protección del disco y la recuperación conjunta con una base del mismo periodo.
+
+**Réplica reproducible.** Iniciar Docker Desktop en modo Linux. Desde `webpage`, ejecutar lo siguiente en PowerShell con el ZIP de diseño original en la carpeta superior.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m scripts.replicar_vm
+```
+
+[El lanzador](scripts/replicar_vm.py) obtiene la revisión histórica `c269782` de Git y combina su código con las plantillas y los recursos de diseño v1. Mantiene las tres plantillas de inicio y búsqueda posteriores al ZIP, que coinciden con la VM. Conserva la integración segura de GitHub para el portal y sustituye los servicios externos por respuestas de prueba. No ejecuta archivos de la copia privada. El inventario comparado con la VM dio 34 de 34 plantillas y 169 de 171 archivos Python coincidentes tras normalizar saltos de línea. Los distintos son las pruebas de cuestionario y la vista que consulta el portal. El código de Física RM se incorpora en una fase posterior.
+
+| Componente | Responsabilidad |
+|---|---|
+| [Dockerfile](scripts/replica/Dockerfile), [.dockerignore](scripts/replica/.dockerignore) y [dependencias](scripts/replica/requirements.txt) | Construir una imagen Linux de ensayo con Python 3.8.10 y las versiones utilizadas por la web. Se excluyen tareas ajenas a la aplicación. Se utiliza un único adaptador de PostgreSQL. |
+| [Compose](scripts/replica/compose.yaml) y [Nginx](scripts/replica/nginx.conf) | Red interna, sin puertos publicados. Nginx comparte únicamente los recursos públicos. PostgreSQL 18.6 usa memoria temporal. |
+| [Ajustes](scripts/replica/ajustes_ensayo.py) y [arranque](scripts/replica/iniciar.py) | Validar la conexión, migrar la base desechable, recoger estáticos, generar una imagen sintética e iniciar Gunicorn 20.1.0 con Django 4.2.11. |
+| [Recorrido HTTP](scripts/replica/comprobar.py) y [pruebas](scripts/replica/pruebas_vm.py) | Comprobar ocho páginas, cinco respuestas 404 y tres recursos públicos. Heredar las comprobaciones de 7.4 y distinguir el fallo histórico por falta de imagen. |
+
+**Resultados.** Pasaron las 16 comprobaciones HTTP. En Django pasaron 15 pruebas y una quedó marcada como omitida tras reproducir el `ValueError` de la plantilla histórica de Pensamiento cuando falta la imagen. Se conserva esa incidencia para contrastarla durante la actualización. Las dos pruebas de búsqueda que fallaban con las plantillas antiguas del ZIP pasaron al usar las versiones observadas en la VM. La rama de desarrollo mantuvo 82 pruebas Django y 52 de cálculo correctas. Sigue la advertencia de paginación sin orden. No se modificaron servicios de Azure. El entorno de ensayo se retira al terminar.
 
 ## Comandos de referencia para desarrollo local
 

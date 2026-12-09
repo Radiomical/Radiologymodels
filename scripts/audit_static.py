@@ -33,7 +33,8 @@ def audit():
             if url.startswith(("data:", "http:", "https:", "//", "#")):
                 continue
             url = url.split("?", 1)[0].split("#", 1)[0]
-            target = STATIC / url.removeprefix("/static/") if url.startswith("/static/") else path.parent / url
+            # La réplica histórica usa Python 3.8, anterior a str.removeprefix.
+            target = STATIC / url[len("/static/"):] if url.startswith("/static/") else path.parent / url
             try:
                 relative = target.resolve().relative_to(STATIC.resolve()).as_posix()
             except ValueError:
