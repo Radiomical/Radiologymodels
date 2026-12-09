@@ -776,13 +776,38 @@ Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La a
   - [x] **8.2.2** Descarga real con pg_dump 18.6. Archivo cifrado autenticado y SHA-256 cotejado en Windows. Copia fuera de Git.
   - [x] **8.2.3** Restauración real en PostgreSQL temporal sin red. El informe local coincide con la salida del operador. Se comprobaron 69 tablas del esquema public, 105 registros de migraciones y 93 tipos de contenido de Django.
 - [x] **8.3 Preparar scripts.** Generar el candidato con diseño v1, comprobar la integridad y preparar el cambio de tráfico y su reversión. Instalación, adaptación a la configuración efectiva y prueba integral en el servidor pendientes.
-- [x] **8.4 Integrar en Git.** Avance directo de main en 30 commits sin divergencia. Las dos ramas remotas apuntan a `1d00865`. Las etiquetas anotadas `v1.0-antes-fisica-rm` y `v2.0-fisica-rm` identifican respectivamente `c269782` y `1d00865`. La primera identifica la referencia Git previa, con diferencias respecto a la VM. El repositorio es público. Revisar la visibilidad antes de publicar más cambios.
-- [ ] **8.5** Preparar el entorno Python separado, los ajustes de producción y la configuración de servicios tras resolver los puntos anteriores.
+- [x] **8.4 Integrar en Git.** Avance directo de main en 30 commits sin divergencia. Tras integrar el commit 30, main quedó en `1d00865`. El commit 31 `70cd584` se publicó únicamente en FISICA_RM. Las etiquetas anotadas `v1.0-antes-fisica-rm` y `v2.0-fisica-rm` identifican respectivamente `c269782` y `1d00865`. La primera identifica la referencia Git previa, con diferencias respecto a la VM. El propietario decidió mantener público el repositorio y autorizó el push del commit 31. Los archivos privados permanecen fuera de Git.
+- [ ] **8.5** Preparar el entorno Python separado, los ajustes de producción y la configuración de servicios.
+  - [x] **8.5.1** Comprobar arquitectura y recursos. Ensayar Python 3.12.16 en Ubuntu 20.04 con glibc 2.31.
+  - [x] **8.5.2** El propietario confirmó «Entorno paralelo verificado» en la VM. El instalador comprobó Python 3.12.16, el entorno nuevo, las raíces TLS y la continuidad del Python anterior y de los procesos principales de Nginx y Gunicorn.
+  - [x] **8.5.3** Revisar y fijar las dependencias, probar el lote en Docker e instalarlo en el entorno paralelo. El propietario confirmó las 48 versiones y la continuidad de los procesos principales.
+  - [ ] **8.5.4** Preparar los ajustes, permisos y servicios de la candidata sin activar tráfico.
 - [ ] **8.6** Instalar en paralelo y probar en privado las dos versiones, conmutación y recuperación.
 - [ ] **8.7** Acordar ventana de mantenimiento, renovar copias y validar migraciones, compatibilidad de retorno y transferencia de Física RM.
 - [ ] **8.8** Activar la nueva web únicamente con autorización y comprobaciones favorables.
 - [ ] **8.9** Monitorizar errores, accesos, tareas, recursos y contenido.
 - [ ] **8.10** Retirar el entorno antiguo solo tras confirmar estabilidad y recuperación alternativa.
+
+#### Preparación del intérprete · 8.5
+
+El informe SSH confirmó x86_64, glibc 2.31, dos CPU, 2,1 GiB de RAM disponible, sin swap y 42 GiB libres. La web empleaba Python 3.8.10 y tanto Nginx como Gunicorn estaban activos. No había Python 3.12, uv ni carpeta de la candidata. Antes de ejecutar dos servicios a la vez hay que medir memoria y limitar los procesos.
+
+[Instalador de Python](scripts/preparar_python_vm.py). Se eligió el [binario independiente de Astral](https://github.com/astral-sh/python-build-standalone/releases/tag/20261208) para evitar compilar en la VM y modificar el Python del sistema. El archivo comprimido queda fuera de Git. Se comprueba su SHA-256 en ambos extremos. La ruta del intérprete es `~/webpage_nueva/python/bin/python3.12` y la del entorno es `~/webpage_nueva/entorno`. El instalador solo crea el directorio si está libre. Si hay un error se debe inspeccionar antes de reintentar. No borrar la instalación anterior.
+
+Desde PowerShell, en webpage, ejecutar `.\.venv\Scripts\python.exe -B scripts\preparar_python_vm.py --ensayar` con Docker Desktop y la imagen fijada de Ubuntu 20.04. El ensayo usa un directorio temporal sin red. Para instalar, sustituir `--ensayar` por `--instalar usuario@servidor` desde una terminal interactiva con la huella SSH conocida. Se comprueban SSL, SQLite, compresión, pip y los identificadores de los procesos principales. Un segundo ensayo con certificados montados y servicios simulados verificó la configuración de raíces TLS. El candidato necesitará cargar `entorno-tls.conf` en su servicio y definir SSL_CERT_FILE al usar manualmente el intérprete. La instalación de paquetes se recoge en el apartado siguiente. La unidad de Gunicorn de la candidata sigue pendiente.
+
+Antes de publicar, comprobar la cobertura de seguridad del sistema. El [soporte estándar de Ubuntu 20.04](https://ubuntu.com/20-04) acabó en mayo de 2025. Revisar si hay cobertura ESM y planificar el mantenimiento del sistema por separado.
+
+#### Dependencias y pruebas de compatibilidad · 8.5.3
+
+El 9 de diciembre de 2026 se revisaron las fichas de PyPI para las 53 versiones instaladas en la réplica de referencia, incluido pip. Veinte tenían al menos un aviso no retirado. Se preparó el [lote de 48 distribuciones](requirements-production.txt) con versiones exactas y SHA-256. La consulta específica de las 48 versiones no devolvió avisos vigentes. Es una comprobación puntual de metadatos de PyPI, sin garantía sobre vulnerabilidades desconocidas o componentes externos. Los entornos históricos conservan sus propios requisitos. Véase la [guía reproducible](scripts/DEPENDENCIAS.md).
+
+Se ensayó la instalación sin red en una imagen local de Ubuntu 20.04 con el mismo Python 3.12.16 portátil. Se añadió tzdata tras reproducir la ausencia de zonas horarias. Se adaptó el buscador a googletrans asíncrono y se conservó el cliente síncrono anterior. El acceso OTP de prueba identifica el dispositivo explícitamente y comprueba la denegación de acceso con solo la contraseña.
+
+- Docker con Django 5.2.20, PostgreSQL 18.6 temporal, Gunicorn 27.0.1 y Nginx. Cargaron las 11 aplicaciones propias. Pasaron 101 de 102 pruebas, con una omisión conocida en Pensamiento sin imagen del diseño v1. Se comprobaron 17 respuestas HTTP y no se detectaron cambios de modelos pendientes. Las migraciones y collectstatic se ejecutaron solo en la réplica.
+- Desarrollo local con la instalación histórica. Pasaron las 101 pruebas de Django y las 52 de JavaScript. Persisten los avisos de pkg_resources en el entorno anterior y de paginación sin orden explícito en cuestionario.
+- VM. El propietario ejecutó el instalador por SSH y confirmó el inventario exacto, pip check y los procesos principales sin cambios. No se instaló ni actualizó Ubuntu. No se arrancó la web nueva, no se cambió la base de producción ni se reiniciaron los servicios.
+- Para 8.5.4 quedan el adaptador de campos históricos usado por la réplica, la activación de Tiptap en ajustes de producción, la carga de secretos y certificados, los permisos y las unidades del nuevo servicio. Las dos tareas de cron, las integraciones externas y los datos reales requieren validación privada. El paquete del commit 30 necesita incorporar el cambio del buscador antes de su uso con este lote. El commit 32 queda pendiente de revisión.
 
 #### Protección local de la configuración · 8.1 y 8.2
 

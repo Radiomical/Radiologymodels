@@ -2,6 +2,19 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Dependencias del entorno paralelo 8.5.3
+
+- Fijadas 48 distribuciones Linux con SHA-256 en requirements-production.txt. Añadidos el verificador de PyPI, la réplica de compatibilidad, la instalación sin índice por SSH y la [guía de dependencias](scripts/DEPENDENCIAS.md).
+- Adaptado el buscador a los clientes síncrono y asíncrono de googletrans. Actualizados los ensayos OTP para verificar la selección del dispositivo sin omitir el segundo factor. Incorporado tzdata al entorno Python.
+- En Docker pasaron 101 pruebas con una omisión histórica y 17 comprobaciones HTTP. En desarrollo pasaron 101 pruebas Django y 52 JavaScript.
+- El propietario confirmó en la VM las 48 versiones de la instalación paralela y la continuidad de los procesos principales. Ubuntu y la aplicación activa permanecen sin cambios. Pendientes los ajustes de 8.5.4 y la revisión del commit 32.
+
+## 2026-12-09 · Inicio de la subfase 8.5
+
+- Publicado el commit 31 `70cd584` en FISICA_RM. Se conservó la visibilidad pública por decisión del propietario. main continúa en `1d00865`.
+- Preparado el instalador paralelo de CPython 3.12.16 de Astral con verificación de huella, entorno independiente y comprobación de los servicios existentes. Ensayo en Ubuntu 20.04 sin red. Se rechazaron el destino ocupado y el archivo manipulado.
+- Se corrigió la ruta de certificados para el Python portátil y se comprobó en un ensayo adicional con servicios simulados. El propietario ejecutó el instalador por SSH y confirmó el resultado de la comprobación en la VM. El entorno de Python 3.12.16 está creado junto al original, sin instalar todavía las dependencias de la aplicación ni dirigir tráfico hacia la candidata.
+
 ## 2026-12-09 · Cierre de la protección local 8.2
 
 - Completados el túnel SSH, la descarga cifrada de PostgreSQL 18.6 y el ensayo de restauración en Docker sin red. Se verificaron la huella SHA-256 y los resultados guardados en el informe local.

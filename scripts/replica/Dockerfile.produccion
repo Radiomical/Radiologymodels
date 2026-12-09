@@ -1,0 +1,13 @@
+# Entorno de prueba idéntico al intérprete de la VM. Sin apt ni conexión de red.
+FROM ubuntu@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+WORKDIR /opt/candidata
+RUN --mount=type=bind,source=.,target=/paquete \
+    echo "540c6895268822c90e4e285ce22badfce6846c3b36cf8aef62be97cd081a6b0b  /paquete/python.tar.gz" | sha256sum -c - && \
+    tar -xzf /paquete/python.tar.gz && ./python/bin/python3.12 -I -m venv --copies entorno && \
+    entorno/bin/python -I -m pip --isolated install --no-index --no-cache-dir --only-binary=:all: --require-hashes --find-links=/paquete/wheels -r /paquete/requirements-production.txt && \
+    entorno/bin/python -I -m pip check
+ENV PATH="/opt/candidata/entorno/bin:${PATH}"
+WORKDIR /web
+RUN mkdir -p /recursos/static /recursos/Media && chown -R 65534:65534 /recursos
+USER 65534:65534

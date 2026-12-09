@@ -84,10 +84,21 @@ class CapituloAdminTests(TestCase):
     def acceder(self):
         respuesta = self.client.post(reverse("admin:login"), {
             "username": self.usuario.username, "password": "solo-para-pruebas",
+            "otp_device": self.dispositivo.persistent_id,
             "otp_token": str(totp(self.dispositivo.bin_key)).zfill(6),
             "next": self.lista,
         })
         self.assertRedirects(respuesta, self.lista)
+
+    def test_selector_otp_tras_identificar_usuario(self):
+        # Reproducir el primer envío real. La contraseña permite elegir dispositivo, no entrar.
+        respuesta = self.client.post(reverse("admin:login"), {
+            "username": self.usuario.username, "password": "solo-para-pruebas", "next": self.lista,
+        })
+        self.assertContains(respuesta, 'name="otp_device"')
+        self.assertContains(respuesta, self.dispositivo.persistent_id)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.acceder()
 
     def test_sesion_sin_segundo_factor_no_accede(self):
         self.client.force_login(self.usuario)

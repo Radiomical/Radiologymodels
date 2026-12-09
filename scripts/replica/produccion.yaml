@@ -1,0 +1,6 @@
+# Solo para Docker Desktop. Mantiene la red interna y la base efímera del ensayo.
+services:
+  web:
+    image: radiologymodels-ensayo:produccion853
+    environment:
+      DJANGO_SETTINGS_MODULE: ajustes_sin_editor

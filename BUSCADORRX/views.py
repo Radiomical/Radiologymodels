@@ -3,6 +3,7 @@ from urllib.parse import urlencode, urljoin, urlsplit
 
 import json
 import logging
+from inspect import iscoroutinefunction
 import unicodedata
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from django.utils import timezone
 import httpx
 import requests
 from urllib3.util.retry import Retry
+from asgiref.sync import async_to_sync
 from bs4 import BeautifulSoup
 from django.shortcuts import redirect, render
 from googletrans import Translator
@@ -157,6 +159,12 @@ LOCATIONS = {"hepatico": "hepatic", "hepatica": "hepatic", "higado": "liver",
              "perianal": "perianal", "periapendicular": "periappendiceal"}
 
 
+async def traducir_async(query):
+    """Abrir y cerrar el cliente de googletrans 4.0.2 en el mismo bucle de eventos."""
+    async with Translator(timeout=httpx.Timeout(3), raise_exception=True) as cliente:
+        return await cliente.translate(query, src="auto", dest="en")
+
+
 def translate_query(query):
     key = " ".join(normalized(query).split())
     if key in GLOSSARY:
@@ -176,7 +184,11 @@ def translate_query(query):
         if location in LOCATIONS:
             return f"{LOCATIONS[location]} {DIAGNOSES[noun]}"
     try:
-        result = Translator(timeout=httpx.Timeout(3), raise_exception=True).translate(query, src="auto", dest="en")
+        # La vista WSGI sigue siendo síncrona. El entorno histórico conserva el cliente anterior.
+        if iscoroutinefunction(Translator.translate):
+            result = async_to_sync(traducir_async)(query)
+        else:
+            result = Translator(timeout=httpx.Timeout(3), raise_exception=True).translate(query, src="auto", dest="en")
         if result.text and result.text.strip():
             return result.text.strip()
     except Exception:

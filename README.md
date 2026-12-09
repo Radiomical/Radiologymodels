@@ -40,7 +40,7 @@ proveedores; su formulario sí está incluido en la prueba de páginas principal
 
 ## Configuración de producción
 
-Instalar `requirements-production.txt` para añadir el adaptador PostgreSQL.
+Para el entorno paralelo Linux con Python 3.12.16, seguir la [guía de dependencias](scripts/DEPENDENCIAS.md). El archivo `requirements-production.txt` fija el lote completo con huellas para esa plataforma. Mantener el entorno de desarrollo y la instalación histórica separados.
 Copiar `.env.example` a `secrets/.env` y completar los valores fuera de Git.
 `manage.py` lee ese archivo; para Gunicorn, cargar las variables mediante el
 servicio o su `EnvironmentFile` (la ruta histórica de `Webb/wsgi.py` es diferente).

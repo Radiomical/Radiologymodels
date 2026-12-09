@@ -65,6 +65,7 @@ def sesion_otp():
     cliente = Client()
     respuesta = cliente.post(reverse("admin:login"), {
         "username": usuario.username, "password": clave,
+        "otp_device": dispositivo.persistent_id,
         "otp_token": str(totp(dispositivo.bin_key)).zfill(6),
         "next": reverse("admin:FISICARM_capitulo_changelist"),
     })

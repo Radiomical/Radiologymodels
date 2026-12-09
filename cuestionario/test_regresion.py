@@ -126,6 +126,7 @@ class EdicionTests(TestCase):
         self.assertEqual(self.client.get(alta).status_code, 302)
         respuesta = self.client.post(reverse("admin:login"), {
             "username": usuario.username, "password": "temporal",
+            "otp_device": dispositivo.persistent_id,
             "otp_token": str(totp(dispositivo.bin_key)).zfill(6), "next": alta,
         })
         self.assertRedirects(respuesta, alta)
