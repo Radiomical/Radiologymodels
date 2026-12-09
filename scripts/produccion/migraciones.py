@@ -269,7 +269,8 @@ def ejecutar_ensayo():
     exigir(os.getuid() != 0 and set(os.listdir("/sys/class/net")) == {"lo"}, "Contenedor no aislado.")
     entrada = sys.stdin.buffer
     tamanos = json.loads(entrada.readline())
-    codigo, editorial, medios, volcado = (entrada.read(n) for n in tamanos)
+    codigo, editorial, medios, volcado, *extra = (entrada.read(n) for n in tamanos)
+    exigir(len(extra) == int("--retorno" in sys.argv), "Paquete de retorno incorrecto.")
     real = sys.argv[1] == "copia"
     exigir(real == bool(volcado), "Origen incorrecto.")
     preparar_django(codigo, editorial)
@@ -292,6 +293,10 @@ def ejecutar_ensayo():
         aplicaciones(set(json.loads(medios)))
         paso("importacion")
         transferir()
+        if extra:
+            from retorno import ensayar
+            paso("retorno")
+            ensayar(extra[0], INFORME, paso, columnas, filas)
         paso("rutas" if INFORME["rutas_fallidas"] else "completo")
     finally:
         ejecutar("pg_ctl", "-D", "/tmp/pgdata", "-m", "fast", "-w", "stop")
