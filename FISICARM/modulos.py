@@ -52,11 +52,27 @@ PRACTICAS = {
     "dispersion": "Dispersión de fase intravóxel",
     "tensor": "Dirección de difusión y tensor",
     "campo": "Campo local y fase",
+    "transito": "Flujo, volumen y tránsito",
+    "ajustet1": "Ajuste de T1 por inversión",
+    "ajustet2": "Ajuste de T2 multieco",
+    "parcial": "Señal espectroscópica y volumen parcial",
+    "epg": "Ecos estimulados y vías de coherencia",
+    "curtosis": "Curtosis en difusión",
+    "ivim": "Dos componentes de IVIM",
+    "blooming": "Susceptibilidad y tamaño aparente",
+    "dsc": "Bolo de DSC y ΔR2*",
+    "arterial": "Entrada arterial y curva tisular",
+    "vfa": "T1 por ángulo variable",
+    "deriva": "Deriva espectral y corrección",
 }
 for clave, nombre in PRACTICAS.items():
     recursos = ["experimentos/panel.js", "fisica/base.js"]
-    if clave in ("espectro", "espacio", "pixel", "turbo"):
+    if clave in ("espectro", "espacio", "pixel", "turbo", "deriva"):
         recursos.append("fisica/fourier.js")
+    if clave in ("ajustet1", "ajustet2"):
+        recursos.extend(["fisica/ajuste.js", "experimentos/ajuste.js"])
+    if clave in ("dsc", "arterial"):
+        recursos.append("fisica/bolo.js")
     if clave == "turbo":
         recursos.append("fisica/espacio.js")
     if clave in ("saturacion", "oposicion", "dispersion", "campo", "gre"):

@@ -2,6 +2,14 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · E22–E33 aprobados y planificación de la fase 6
+
+- Se subieron los commits `642fccb` y `b69a8ae` a la rama `FISICA_RM` de GitHub.
+- Se completaron las 33 actividades del catálogo. La relajación inicial eleva el total local a 34 fichas. La [guía de revisión](EXPERIMENTOS.md) recoge los doce ejercicios nuevos y sus límites.
+- La migración 0008 crea doce fichas en borrador. Tras verificar la copia de SQLite se activaron en local y se añadió un vínculo por ficha. Se conservaron los 1076 bloques anteriores, con 1088 en total y 16 capítulos en borrador.
+- Pasaron 51 pruebas de cálculo y 41 de Django. Se verificaron las doce fichas, las seis vistas previas y las instancias duplicadas en Chrome a 320, 375 y 1280 píxeles.
+- El autor aprobó E22–E33 y se cerró la ampliación local de la fase 5. Se planificó la transferencia selectiva en [PLANS.md](PLANS.md) con un ensayo de los capítulos 3 y 8. La implementación y el traslado de contenidos siguen pendientes.
+
 ## 2026-12-09 · E12–E21 aprobados
 
 - Se creó el noveno commit local `642fccb` para E02–E11.

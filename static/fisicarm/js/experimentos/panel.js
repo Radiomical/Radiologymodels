@@ -52,11 +52,16 @@ export function grafica(titulo, [xmin,xmax], [ymin,ymax], curvas, marca, pie = "
     }
     if (marca !== undefined) s.trazar("line", {x1:x(marca),x2:x(marca),y1:12,y2:175,class:"sim-marca"});
     const leyenda = html("div", "", "pr-leyenda");
-    curvas.forEach(([nombre,puntos],i) => {
+    curvas.forEach(([nombre,puntos,soloPuntos],i) => {
         const trazo = puntos.map(([t,v]) => x(t).toFixed(2)+","+y(v).toFixed(2)).join(" ");
-        s.trazar("polyline", {points:trazo, color:tinta[i], "stroke-dasharray":["none","7 4","2 3","10 3"][i]});
+        // Distinguir las medidas discretas de las curvas continuas de los modelos.
+        if (soloPuntos) {
+            for (const [t,v] of puntos) s.trazar("circle",{cx:x(t),cy:y(v),r:4.5,color:tinta[i]});
+        } else {
+            s.trazar("polyline", {points:trazo, color:tinta[i], "stroke-dasharray":["none","7 4","2 3","10 3"][i]});
+        }
         // La marca sigue la curva dibujada. Los valores numéricos usan el cálculo exacto.
-        if (marca !== undefined) {
+        if (marca !== undefined && !soloPuntos && marca>=puntos[0][0] && marca<=puntos.at(-1)[0]) {
             let j = puntos.findIndex(([t])=>t>=marca);
             // En un escalón de gradiente se toma el valor posterior al cambio.
             while (j>=0 && puntos[j+1]?.[0]===marca) j++;
@@ -67,6 +72,7 @@ export function grafica(titulo, [xmin,xmax], [ymin,ymax], curvas, marca, pie = "
             }
         }
         const item = html("span",nombre);
+        if (soloPuntos) item.classList.add("pr-medidas");
         item.style.color = tinta[i];
         leyenda.append(item);
     });

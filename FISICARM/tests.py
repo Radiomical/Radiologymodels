@@ -487,7 +487,7 @@ class LaboratorioTests(TestCase):
 
     def test_practicas_privadas_y_carga_selectiva_en_el_laboratorio(self):
         fichas = Experimento.objects.filter(modulo__in=PRACTICAS)
-        self.assertEqual(fichas.count(), 20)
+        self.assertEqual(fichas.count(), 32)
         self.assertFalse(fichas.filter(publicado=True).exists())
         for ficha in fichas:
             with self.subTest(modulo=ficha.modulo):
@@ -525,7 +525,18 @@ class LaboratorioTests(TestCase):
             self.assertIsNone(resolver("espacio"))
             self.assertIsNone(resolver("pixel"))
             self.assertIsNone(resolver("turbo"))
+            self.assertIsNone(resolver("deriva"))
             self.assertIsNotNone(resolver("corte"))
+
+    def test_dependencias_compartidas_de_los_ajustes_y_la_perfusion(self):
+        from pathlib import Path
+
+        existe = Path.is_file
+        for archivo, claves in (("ajuste.js", {"ajustet1", "ajustet2"}), ("bolo.js", {"dsc", "arterial"})):
+            with self.subTest(archivo=archivo), patch.object(
+                Path, "is_file", lambda ruta: ruta.name != archivo and existe(ruta)
+            ):
+                self.assertEqual({k for k in PRACTICAS if not resolver(k)}, claves)
 
     def test_eco_en_borrador_y_convivencia_con_relajacion(self):
         eco = Experimento.objects.get(modulo="eco")

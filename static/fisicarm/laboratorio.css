@@ -64,6 +64,7 @@
 .pr-leyenda span::before { content: ""; display: inline-block; margin-right: .4rem; width: 1.2rem; border-top: 3px solid; vertical-align: middle; }
 .pr-leyenda span:nth-child(2)::before { border-top-style: dashed; }
 .pr-leyenda span:nth-child(3)::before { border-top-style: dotted; }
+.pr-leyenda span.pr-medidas::before { width: .55rem; height: .55rem; border: 0; border-radius: 50%; background: currentColor; }
 .pr-pistas { background: #f3f7fb; padding: .65rem .85rem; font-size: .92rem; border-left: 3px solid #477caa; margin-bottom: 1rem; }
 .pr-valor { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--longitudinal); }
 .rm-practica select { grid-column: 1 / -1; max-width: 100%; font: inherit; padding: .4rem; border: 1px solid #9db4ca; border-radius: .4rem; background: white; color: var(--ink); }

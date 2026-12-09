@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El prototipo de las fases 0 a 5 funciona en local. Estamos ampliando el laboratorio antes de la transferencia selectiva de la fase 6. El catálogo tiene 21 de 33 actividades implementadas y la relajación inicial se cuenta aparte. La fase 7 y la sustitución de CKEditor 4.17.1 siguen pendientes antes de producción.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo y se cierra la ampliación local de la fase 5. La relajación inicial se cuenta aparte. La fase 6 está planificada y pendiente de implementación. Antes de producción quedan también la validación de la fase 7 y la sustitución de CKEditor 4.17.1.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -144,15 +144,37 @@ Con magnetización normalizada y excitación ideal de 90°, comprobar los valore
 - [x] Probar los cálculos, las vistas privadas, la carga selectiva, los controles y la independencia de dos instancias por módulo.
 - [x] Registrar la aprobación del autor tras revisar [E12–E21](EXPERIMENTOS.md).
 
-La ampliación del laboratorio no modifica las fases de transferencia y validación.
+### E22–E33 · Undécimo commit
+
+- [x] Subir los commits noveno y décimo a `FISICA_RM` y verificar la referencia remota.
+- [x] Incorporar los doce modelos sintéticos acordados y sus pruebas numéricas.
+- [x] Verificar la copia de SQLite, aplicar 0008 y vincular cada ficha solo al borrador principal en los capítulos 8, 10, 11, 12, 13 y 14.
+- [x] Comprobar las vistas previas, el teclado, los controles y dos instancias por módulo en escritorio y móvil.
+- [x] Registrar la aprobación del autor tras revisar [E22–E33](EXPERIMENTOS.md).
 
 ### 6. Transferencia selectiva
 
-- [ ] 6.1 Definir el manifiesto versionado, los UUID, las relaciones y las huellas de contenido.
-- [ ] 6.2 Exportar solo capítulos seleccionados, dependencias y multimedia asociada.
-- [ ] 6.3 Implementar una vista previa sin escrituras. Detectar cambios concurrentes, módulos ausentes, rutas inseguras y conflictos sin una base común.
-- [ ] 6.4 Aplicar solo cambios revisados con transacción y recuperación de archivos. Probar fallos y reimportaciones sin duplicados en entornos aislados.
-- [ ] 6.5 Verificar que los registros de otras aplicaciones no cambien. Nunca sustituir PostgreSQL por SQLite.
+**Objetivo.** Trasladar capítulos seleccionados entre instalaciones de Django sin reemplazar PostgreSQL por SQLite. Git distribuye código, módulos y migraciones. Un paquete privado independiente transportará el contenido editorial y sus figuras. Ensayar primero entre dos bases aisladas, sin acceder a la máquina virtual.
+
+**Primer bloque propuesto · Preparar el paquete**
+
+- [ ] **6.1 Definir el formato.** Crear un manifiesto JSON versionado con capítulos, bloques ordenados y fichas de experimentos. Relacionarlos por UUID estable, sin depender de las claves numéricas de cada base. Incluir para cada imagen su ruta relativa privada, tamaño y SHA-256. Calcular huellas reproducibles del contenido editorial y conservar la última base común para detectar ediciones posteriores.
+- [ ] **6.2 Exportar una selección.** Añadir un comando de Django que lea únicamente los capítulos indicados, sus bloques, las figuras referenciadas y las fichas utilizadas. Guardar el paquete fuera de Git y de las rutas públicas. Excluir usuarios, OTP, secretos, código ejecutable y datos de otras aplicaciones.
+
+**Prueba de aceptación.** Exportar primero el capítulo 3 y después el 3 junto con el 8 en una copia de ensayo. El primer paquete debe excluir el 8 aunque ambos usen E01. El segundo debe contener una sola ficha de eco de espín con dos vínculos. Comparar orden, textos, fórmulas, leyendas y huellas de las imágenes con el origen. Repetir la exportación debe producir las mismas huellas sin modificar el origen.
+
+**Segundo bloque · Revisar el destino sin escribir**
+
+- [ ] **6.3 Generar una vista previa.** Informar de altas, coincidencias, cambios y conflictos por UUID. Reutilizar las fichas idénticas creadas por las migraciones. Separar el estado de publicación de los datos editoriales. Si el mismo UUID tiene contenido distinto y falta una base común, detener la actualización. Mostrar también los capítulos ajenos a la selección afectados por una ficha compartida.
+- [ ] Rechazar versiones incompatibles, UUID duplicados, colisiones de slug o módulo, relaciones rotas, módulos no registrados, HTML inseguro, rutas que escapen del paquete y archivos ausentes o alterados. Comprobar que la vista previa deja intactos registros y archivos del destino incluso con paquetes inválidos.
+
+**Tercer bloque · Aplicar y recuperar en aislamiento**
+
+- [ ] **6.4 Aplicar solo el informe revisado.** Volver a comprobar las huellas del paquete y del destino antes de escribir. Cancelar ante ediciones concurrentes. Crear contenido nuevo como borrador, conservar la visibilidad existente y bloquear cambios sobre contenido público hasta su revisión expresa. No borrar elementos por ausencia en el paquete.
+- [ ] Respaldar registros y archivos privados. Preparar las imágenes en una ubicación temporal y utilizar nombres nuevos para conservar los originales. Agrupar las escrituras de base de datos en una transacción y registrar qué archivos recuperar o retirar si falla el proceso. Simular fallos antes y después de copiar imágenes y comprobar la restauración.
+- [ ] **6.5 Verificar el resultado.** Reimportar el mismo paquete sin duplicados ni cambios. Comparar el contenido y las vistas previas de ambos capítulos, comprobar que sus borradores siguen protegidos y verificar que las demás aplicaciones conservan sus registros. Documentar la recuperación y los resultados antes de pasar a la fase 7.
+
+Revisar el resultado de cada bloque con el autor. La publicación y el despliegue en la máquina virtual se decidirán por separado.
 
 ### 7. Validación previa a producción
 
@@ -175,7 +197,7 @@ git status --short --branch
 .\.venv\Scripts\python.exe -B -m django test --settings=Webb.settings_test --noinput
 
 # Comprobar el cálculo físico con Node sin instalar dependencias.
-node --test FISICARM/relajacion.test.mjs FISICARM/eco.test.mjs FISICARM/practicas.test.mjs FISICARM/ampliacion.test.mjs
+node --test FISICARM/relajacion.test.mjs FISICARM/eco.test.mjs FISICARM/practicas.test.mjs FISICARM/ampliacion.test.mjs FISICARM/catalogo.test.mjs
 
 # Detectar si faltan migraciones sin generar archivos.
 .\.venv\Scripts\python.exe -B -m django makemigrations --check --dry-run --settings=Webb.settings_test

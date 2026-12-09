@@ -2,7 +2,32 @@
 
 El autor ha aprobado **E01, Eco de espín y T2\***. Está disponible en el laboratorio local y en los borradores 3 y 8. Tras explorar la relajación intrínseca, el lector puede mantener T2 y cambiar solo la dispersión para observar qué recupera el pulso de 180°.
 
-El catálogo reúne **33 actividades**. El autor ha aprobado E01–E21 y quedan 12 propuestas (E22–E33). El simulador de relajación T1 y T2 queda fuera del recuento. El laboratorio local reúne así 22 fichas.
+El autor ha revisado y aprobado las **33 actividades** del catálogo en local. Con el simulador inicial de relajación T1 y T2, el laboratorio local reúne 34 fichas.
+
+## Guía de revisión de E22–E33
+
+Abre cada ruta bajo `/fisica-rm/laboratorio/`. La segunda columna identifica el único bloque añadido en el capítulo principal. Pulsa «Reiniciar» antes de cada prueba.
+
+| Ficha y ruta | Capítulo · orden | Prueba | Resultado esperado |
+|---|---|---|---|
+| E22 · `flujo-volumen-transito/` | 12 · 25 | Subir el flujo de 50 a 100 sin cambiar el volumen. | El tránsito baja de 4,8 a 2,4 s. |
+| E23 · `ajuste-t1/` | 13 · 155 | Buscar el mínimo sin perturbación y alternar signo y magnitud. | T1 vale 1000 ms. La magnitud pliega la rama negativa. |
+| E24 · `ajuste-t2/` | 13 · 295 | Buscar el mínimo y ver los residuos con los datos iniciales. | T2 vale 80 ms y los once residuos son nulos. |
+| E25 · `volumen-parcial/` | 14 · 1145 | Centrar el vóxel sobre la frontera entre regiones. | Las fracciones pasan de 70/30 a 50/50. |
+| E26 · `ecos-estimulados/` | 8 · 435 | Elegir todos los pulsos a 180° y observar el eco 4. | A 40 ms queda un 60,7 % de señal. Comparar después con el tren variable. |
+| E27 · `curtosis/` | 10 · 985 | Reducir la curtosis a cero. | La aproximación coincide con la exponencial gaussiana. |
+| E28 · `ivim/` | 10 · 1045 | Anular la fracción rápida. | Solo queda la componente lenta. |
+| E29 · `blooming/` | 11 · 415 | Cambiar de TE corto a largo e invertir la susceptibilidad. | El área oscura pasa de 30 a 42 mm². Invertir el signo conserva la magnitud. |
+| E30 · `bolo-dsc/` | 12 · 95 | Comparar TE de 15 y 60 ms con el mismo bolo. | Cambia la caída de señal y se conserva el área de ΔR2\*. |
+| E31 · `entrada-arterial/` | 12 · 105 | Aumentar el retraso sin cambiar la dispersión. | El pico tisular llega más tarde y el tiempo medio de tránsito se mantiene. |
+| E32 · `t1-angulo-variable/` | 13 · 235 | Corregir B₁ y después igualar los ángulos. | Se recuperan 1000 ms. Con ángulos iguales no hay ajuste. |
+| E33 · `deriva-espectral/` | 14 · 1325 | Elegir «Desfase y deriva» y luego «Alinear ambas». | El espectro recupera la referencia y el error RMS se redondea a cero. |
+
+Los ajustes de T1 y T2 recorren una cuadrícula con amplitud conocida. El tren EPG conserva órdenes de −32 a +32 y muestra de −8 a +8. Se contrastaron sus 16 ecos con la rotación directa de 256 vectores. La curva de curtosis se interrumpe antes de mostrar un crecimiento artificial. El área oscura de la esfera depende del umbral elegido y del muestreo.
+
+En perfusión se simula el paso de un bolo sin fuga. E31 calcula la curva tisular por convolución directa. E32 usa el factor de transmisión conocido y E33 aplica los desplazamientos inversos antes de promediar. Son ejercicios con datos sintéticos.
+
+Para contrastar los modelos se consultaron referencias sobre [EPG](https://pmc.ncbi.nlm.nih.gov/articles/PMC8817832/), [campo de una esfera](https://cds.ismrm.org/protected/04MProceedings/PDFfiles/002224.pdf), [curtosis](https://pmc.ncbi.nlm.nih.gov/articles/PMC5366286/), [perfusión](https://pmc.ncbi.nlm.nih.gov/articles/PMC6538021/), [ángulo variable](https://osipi.github.io/DCE-DSC-MRI_CodeCollection/notebooks/VariableFlipAngle/) y [alineación espectral](https://pmc.ncbi.nlm.nih.gov/articles/PMC7887137/).
 
 ## Guía de revisión de E12–E21
 
