@@ -35,7 +35,7 @@ En Admin, «Leer capítulo» → «Editar bloques» abre los controles junto a c
 
 ## Fases y comprobaciones
 
-**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 y las comprobaciones 7.1 a 7.5. La relajación inicial se cuenta aparte. Se ha probado la extracción de la copia local. Falta ensayar la recuperación conjunta de archivos, configuración y base de datos antes de desplegar.
+**Estado a 9 de diciembre de 2026.** El autor ha aprobado las 33 actividades del catálogo, la fase 6 y las comprobaciones 7.1 a 7.6. La relajación inicial se cuenta aparte. Se ha probado la extracción de la copia local. Falta ensayar la recuperación conjunta de archivos, configuración y base de datos antes de desplegar.
 
 Las casillas permiten seguir el avance de cada subtarea aunque se autoricen y revisen varias juntas.
 
@@ -274,7 +274,8 @@ Revisar el resultado de cada bloque con el autor. La publicación y el despliegu
 - [x] El autor revisó la réplica 7.5 y sus diferencias antes del decimonoveno commit.
 - [x] 7.6 Ensayar Python 3.12 en la copia conservando inicialmente Django 4.2.11 para aislar incompatibilidades.
 - [x] El autor revisó la comparación 7.6 antes del vigésimo commit.
-- [ ] 7.7 Ensayar el último parche compatible de Django 5.2 LTS y verificar las aplicaciones existentes.
+- [x] 7.7 Ensayar el último parche compatible de Django 5.2 LTS y verificar las aplicaciones existentes.
+- [x] El autor revisó la comparación 7.7 antes del vigesimoprimer commit.
 - [ ] 7.8 Integrar Física RM en el ensayo y resolver la licencia y la actualización del editor.
 - [ ] 7.9 Ensayar el despliegue y la recuperación en la copia. Requerir una decisión separada antes de la fase 8 de integración y despliegue.
 
@@ -365,7 +366,7 @@ Evidencia local sin identificadores en `.local/auditoria-azure-73-20261209.json`
 
 Ante una reversión, impedir escrituras mientras se determina el último estado coherente. Si el esquema es compatible, volver al código, entorno y estáticos anteriores. Si no lo es, conservar el estado actual y ensayar la recuperación de la base y los medios del mismo intervalo en destinos separados. Revisar las escrituras posteriores al punto elegido antes de redirigir tráfico. Exigir comprobación del acceso OTP, recuentos, referencias de imágenes y navegación, y aprobación del responsable. No se ha restaurado ni modificado ningún recurso de Azure.
 
-**Secuencia de actualización. Las subfases 7.7–7.9 siguen pendientes de autorización**
+**Secuencia de actualización. Las subfases 7.8–7.9 siguen pendientes de autorización**
 
 1. Identificar las diferencias del código desplegado respecto a GitHub y los procesos que usan el entorno, incluidos trabajos programados. Revisar Gunicorn, los dos paquetes que aportan `psycopg2`, las integraciones con Google y los módulos de datos y PDF. No retirar paquetes por su ausencia del entorno local. Comprobar la cobertura de seguridad de [Ubuntu 20.04](https://ubuntu.com/20-04).
 2. Reproducir la web actual en Linux aislado con PostgreSQL 18 temporal, datos sintéticos, almacenamiento separado y servicios externos simulados. Sin secretos, correo real ni acceso a la base activa. Comparar primero las aplicaciones existentes, con los recursos de diseño v1. La referencia local en 3.11.18 y Django 4.2.11 pasó 74 pruebas de Django (67 de Física RM y 7 generales) y 52 de cálculo. Las generales incluyen 17 rutas y seis vistas de artículos. No equivalen a probar todos los flujos de producción.
@@ -467,6 +468,25 @@ En la primera ejecución las 16 respuestas coincidieron y tres capturas de porta
 La réplica mantiene los límites de 7.5. No incluye las tareas programadas de la VM, las integraciones externas reales ni Física RM. La paginación sin orden y el uso de `pkg_resources` por Dash quedan registrados para revisión. No usar la imagen de ensayo para desplegar.
 
 **Resultado del 9 de diciembre.** Coincidieron las 16 respuestas HTTP y los 18 pares de capturas a 390 y 1.440 px, incluidos los avisos de cookies. Pasaron 15 pruebas Django en cada variante. En ambas se marcó como omitida la misma prueba al reproducir el fallo histórico de Pensamiento sin imagen. Chrome completó las 16 comprobaciones por variante sin incidencias. No se detectaron regresiones nuevas en el alcance ensayado.
+
+#### Comparación de Django 7.7
+
+El 9 de diciembre se seleccionó [Django 5.2.20](https://www.djangoproject.com/download/), último parche de la serie 5.2 LTS en esa fecha. Las dos imágenes parten de la misma versión de Python 3.12.16 sobre Bookworm. Se comparten las [dependencias comunes](scripts/replica/requirements-base.txt). Al comparar los 52 paquetes enumerados por `pip freeze`, solo difieren Django y asgiref, que pasa de 3.6.0 al mínimo 3.8.1 exigido por [Django 5.2.20](https://pypi.org/project/Django/5.2.20/).
+
+Con los requisitos de 7.6, desde PowerShell en `webpage`, ejecutar el [lanzador](scripts/replicar_vm.py).
+
+```powershell
+# Ambas versiones reciben la misma copia del código y bases sintéticas independientes.
+.\.venv\Scripts\python.exe -B -m scripts.replicar_vm --comparar-django
+```
+
+Revisar `comparacion.json` y los dos archivos `index.html` de `.local/comparacion77-…`. El ensayo conserva las reglas visuales y la normalización de CSRF de 7.6. También compara la versión completa de Python y ejecuta `makemigrations --dry-run --check --noinput` en la variante 5.2. Para repetir la comparación entre intérpretes se conserva `--comparar`.
+
+**Transición puntual de PostgreSQL 18.6.** En otra red temporal se ejecutaron dos contenedores sucesivos sobre una misma base desechable. Django 4.2.11 aplicó 104 migraciones y guardó una entrada sintética. Django 5.2.20 encontró cero migraciones pendientes y recuperó el mismo identificador, título, HTML con acentos y ruta de imagen. Esta prueba adicional se ejecutó por separado. No comprueba archivos reales ni garantiza el estado del esquema de Azure.
+
+**Resultado.** En ambas versiones pasaron 15 pruebas Django y se reprodujo el fallo histórico de Pensamiento sin imagen, registrado como omisión. Las 16 respuestas HTTP coincidieron. En la primera comparación variaron seis píxeles bajo el aviso de cookies de móvil. Al repetir con `--disable-gpu` en Chrome solo para las réplicas coincidieron los 18 pares de PNG sin tolerancias. La prueba de modelos no detectó migraciones por generar. La réplica 3.8.10 también superó las 16 verificaciones HTTP y mantuvo la misma omisión.
+
+Se conservan los límites de 7.6, incluidas las advertencias de paginación y `pkg_resources`. Quedan pendientes la incorporación de Física RM a la réplica, el editor, las integraciones reales y el ensayo de recuperación antes de plantear un despliegue.
 
 ## Comandos de referencia para desarrollo local
 

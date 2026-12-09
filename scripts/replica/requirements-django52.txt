@@ -1,0 +1,4 @@
+# Mantener las mismas bibliotecas salvo las que exige el cambio de Django.
+-r requirements-base.txt
+Django==5.2.20
+asgiref==3.8.1

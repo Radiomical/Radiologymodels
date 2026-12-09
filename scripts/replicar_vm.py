@@ -1,4 +1,4 @@
-"""Reconstruir la web histórica y comparar dos intérpretes sin importar datos reales."""
+"""Comparar versiones de Python o Django con la misma web histórica y datos sintéticos."""
 
 import argparse
 import hashlib
@@ -57,10 +57,12 @@ def preparar(destino):
         shutil.copyfile(CONFIG / nombre, destino / nombre)
 
 
-def ensayar(docker, fuente, version):
+def ensayar(docker, fuente, version, django="4.2.11"):
     """Usar una base y volúmenes nuevos para cada versión, incluso al repetir el ensayo."""
+    variantes = {("3.8", "4.2.11"): "py38", ("3.12", "4.2.11"): "py312",
+                 ("3.12", "5.2.20"): "django52"}
     entorno = dict(os.environ, CLAVE_ENSAYO=secrets.token_urlsafe(36), FUENTE_ENSAYO=fuente.as_posix(),
-                   VARIANTE={"3.8": "py38", "3.12": "py312"}[version])
+                   VARIANTE=variantes[version, django])
     compose = docker + ["compose", "-p", "rm76-" + secrets.token_hex(5), "-f", str(CONFIG / "compose.yaml")]
 
     def ejecutar(*args, obligatorio=True, capturar=False):
@@ -69,10 +71,14 @@ def ensayar(docker, fuente, version):
 
     try:
         ejecutar("up", "--build", "--wait", "--wait-timeout", "200")
+        if django == "5.2.20":
+            # Detectar cambios de esquema sin escribir migraciones en la copia de solo lectura.
+            ejecutar("exec", "-T", "web", "python", "-m", "django", "makemigrations", "--dry-run",
+                     "--check", "--noinput")
         ejecutar("exec", "-T", "web", "python", "-m", "django", "test", "pruebas_vm",
                  "cuestionario.test_regresion", "--noinput", "--testrunner=pruebas_vm.ResultadosEnsayo")
         informe = json.loads(ejecutar("exec", "-T", "web", "python", "comprobar.py", capturar=True).stdout)
-        if not informe["python"].startswith(version + ".") or informe["django"] != "4.2.11":
+        if not informe["python"].startswith(version + ".") or informe["django"] != django:
             raise RuntimeError("La réplica no utiliza las versiones previstas.")
         print("Python", informe["python"], "Django", informe["django"], "HTTP verificado:", len(informe["rutas"]))
         return informe
@@ -94,17 +100,25 @@ def capturar(fuente, destino, paginas):
     return archivos
 
 
-def comparar(docker, fuente):
-    salida = Path(mkdtemp(prefix="comparacion76-", dir=RAIZ / ".local"))
+def comparar(docker, fuente, comparar_django=False):
+    # Cambiar un eje por ensayo. Las claves también identifican las carpetas de capturas.
+    if comparar_django:
+        variantes = {"4.2.11": ("3.12", "4.2.11"), "5.2.20": ("3.12", "5.2.20")}
+    else:
+        variantes = {"3.8": ("3.8", "4.2.11"), "3.12": ("3.12", "4.2.11")}
+    prefijo = "comparacion77-" if comparar_django else "comparacion76-"
+    salida = Path(mkdtemp(prefix=prefijo, dir=RAIZ / ".local"))
     print("Resultados locales:", salida, flush=True)
     informes = {}
-    for version in ("3.8", "3.12"):
-        informe = ensayar(docker, fuente, version)
+    for version, (python, django) in variantes.items():
+        informe = ensayar(docker, fuente, python, django)
         # El HTML sintético solo viaja en memoria. Guardar las huellas y las capturas.
         informe["capturas"] = capturar(fuente, salida / version, informe.pop("paginas"))
         informes[version] = informe
     antes, despues = informes.values()
     diferencias = []
+    if comparar_django and antes["python"] != despues["python"]:
+        diferencias.append("Python")
     for grupo in ("rutas", "capturas", "pruebas"):
         for clave in sorted(antes[grupo].keys() | despues[grupo].keys()):
             if antes[grupo].get(clave) != despues[grupo].get(clave):
@@ -122,7 +136,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     opciones = parser.add_mutually_exclusive_group()
     opciones.add_argument("--python", choices=("3.8", "3.12"), default="3.8")
-    opciones.add_argument("--comparar", action="store_true", help="Comparar ambas réplicas y sus capturas")
+    opciones.add_argument("--comparar", action="store_true", help="Comparar Python 3.8 y 3.12")
+    opciones.add_argument("--comparar-django", action="store_true", help="Comparar Django 4.2 y 5.2 en Python 3.12")
     args = parser.parse_args()
     # Fijar Docker Desktop local y un nombre de proyecto exclusivo por ejecución.
     docker = ["docker", "--context", "desktop-linux"]
@@ -134,8 +149,8 @@ def main():
     with TemporaryDirectory(prefix="replica76-", dir=RAIZ / ".local") as carpeta:
         fuente = Path(carpeta).resolve()
         preparar(fuente)
-        if args.comparar:
-            comparar(docker, fuente)
+        if args.comparar or args.comparar_django:
+            comparar(docker, fuente, args.comparar_django)
         else:
             ensayar(docker, fuente, args.python)
 

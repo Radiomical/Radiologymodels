@@ -2,6 +2,14 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Comparación de Django 7.7 aprobada
+
+- Se verificó el vigésimo commit `5e717c5` en la rama remota `FISICA_RM`. El [ensayo 7.7](PLANS.md#comparación-de-django-77) compara Django 4.2.11 y 5.2.20 sobre Python 3.12.16 con `--comparar-django`. Solo cambian Django y asgiref. Se conserva la referencia de Python 3.8.10.
+- En una prueba adicional Django 5.2.20 abrió una base PostgreSQL 18.6 temporal creada con Django 4.2.11 sin migraciones pendientes y conservó la entrada sintética. El entorno de desarrollo mantuvo 82 pruebas Django, 52 de cálculo y 36 comprobaciones de navegador correctas.
+- La primera comparación detectó seis píxeles distintos en el fondo del aviso de cookies de móvil. Se desactivó la aceleración gráfica de Chrome solo en las réplicas para repetir la comparación de PNG completos.
+
+- En la repetición coincidieron las 16 respuestas HTTP y los 18 pares de PNG. Pasaron 15 pruebas Django por variante. La prueba de Pensamiento sin imagen volvió a reproducir el error histórico y quedó marcada como omitida. Sin migraciones por generar.
+
 ## 2026-12-09 · Comparación de Python 7.6 aprobada
 
 - Se verificó el decimonoveno commit `aafcecb` en la rama remota `FISICA_RM`. El [ensayo 7.6](PLANS.md#comparación-de-python-76) compara la misma web histórica con Python 3.8.10 y 3.12.16, Django 4.2.11 y PostgreSQL 18.6. Se ajustaron cuatro versiones de paquetes y se omitió un paquete de compatibilidad para 3.12.

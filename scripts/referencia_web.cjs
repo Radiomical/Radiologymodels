@@ -126,7 +126,11 @@ async function medir(browser, ancho) {
 }
 
 (async () => {
-  const browser = await chromium.launch({channel:'chrome', args:['--disable-background-networking']});
+  const args = ['--disable-background-networking'];
+  // En las réplicas, componer por software también el texto bajo el aviso translúcido.
+  // Así comparamos PNG completos sin tolerancias ni zonas excluidas por diferencias de GPU.
+  if (replica) args.push('--disable-gpu');
+  const browser = await chromium.launch({channel:'chrome', args});
   try {
     for (const ancho of [390, 1440]) await medir(browser, ancho);
     const fallos = resultados.filter(f => f.errores.length);
