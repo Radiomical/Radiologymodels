@@ -787,7 +787,9 @@ Situación del 9 de diciembre de 2026. La integración en Git ha terminado. La a
   - [x] **8.7.1** Restaurar la copia real cifrada en PostgreSQL local aislado.
   - [x] **8.7.2** Ensayar las migraciones y comprobar registros históricos, aplicaciones y referencias de medios.
   - [x] **8.7.3** Verificar transferencia privada, repetición y reexportación de Física RM.
-  - [x] **8.7.4** Ensayo de retorno y preparación de Nginx completados. Retorno limitado a lectura por incompatibilidad de altas antiguas.
+  - [x] **8.7.4** Ensayo de retorno y preparación de Nginx completados. El paquete inicial fallaba al crear entradas antiguas. Véase la corrección de 8.7.4.1.
+    - [x] **8.7.4.1** Altas compatibles en las 40 tablas con las migraciones adicionales ensayadas en local.
+    - [x] **8.7.4.2** Escrituras de Dash comprobadas y permisos de Gunicorn y Nginx preparados y probados en Docker.
   - [ ] **8.7.5** Acordar la ventana de mantenimiento y renovar copias.
 - [ ] **8.8** Activar la nueva web únicamente con autorización y comprobaciones favorables.
 - [ ] **8.9** Monitorizar errores, accesos, tareas, recursos y contenido.
@@ -871,7 +873,7 @@ El commit 34 `830aa92` se publicó y verificó en FISICA_RM. main sigue en `1d00
 
 #### Compatibilidad de retorno y Nginx · 8.7.4
 
-El commit 35 `ff6ceca` se publicó y verificó en FISICA_RM. main sigue en `1d00865`. [Procedimiento de repetición](scripts/RECUPERACION.md). El commit 36 queda pendiente de revisión.
+El commit 35 `ff6ceca` se publicó y verificó en FISICA_RM. main sigue en `1d00865`. [Procedimiento de repetición](scripts/RECUPERACION.md). El commit 36 y su corrección se publicaron tras la revisión.
 
 **Resultado para decidir.** Se puede ensayar el retorno de lectura tras migrar y transferir. El alta desde la versión anterior falla. No activar en público hasta tener controladas las escrituras de ambos procesos, la edición, las tareas y los permisos. Se propone mantener la edición cerrada durante un retorno de emergencia. Si se necesita volver con edición, aprobar y ensayar aparte la compatibilidad completa antes de migrar.
 
@@ -881,6 +883,22 @@ El commit 35 `ff6ceca` se publicó y verificó en FISICA_RM. main sigue en `1d00
 - [Lector anterior](scripts/produccion/lector_anterior.py). Se consultaron 54 modelos y ocho rutas. El portal externo recibió una respuesta simulada. Django 4.2 leyó el HTML Tiptap de una entrada artificial y actualizó su título con reversión. Un alta falló por ausencia de editor_origen, obligatorio sin valor predeterminado en PostgreSQL en 40 tablas. En una tabla se probó un valor predeterminado temporal histórico. Funcionó el alta y se revirtió la transacción. No se demostró que CKEditor pueda reeditar sin pérdida el contenido de Tiptap.
 - [Ensayo HTTPS](scripts/produccion/retorno.py). Dos Gunicorn, Nginx y un enlace temporal permitieron pasar de anterior a nueva y volver a anterior. Se verificaron portada, versión, JS, CSS, imagen sintética, redirecciones, restricciones de acceso y conservación de las filas. Los procesos HTTP usaron conexiones de solo lectura. Se ejecutaron además las nueve pruebas simuladas del conmutador.
 - [Plantilla](scripts/produccion/sitio.conf.in) y [generador](scripts/produccion/sitios.py). Se prepararon dos sitios de transición y el sitio de operación de la candidata por separado. Los tres pasaron nginx -t en Docker con certificados e inclusiones de ensayo. Con base sintética, el perfil normal entregó el formulario y la cookie y rechazó un POST sin CSRF. No se instalaron en la VM. Siguen pendientes los permisos efectivos del socket y los estáticos, la configuración real de Certbot y los servicios y la validación previa a la activación.
+
+#### Altas antiguas, Dash y permisos · 8.7.4.1 y 8.7.4.2
+
+El commit 36 `1d4ebfa` y la corrección independiente `f1ec1a3` se verificaron en GitHub. La corrección incorpora el enlace del lanzador con la prueba de retorno. El bloque siguiente queda pendiente de revisión para el commit 38. [Instrucciones de ensayo y recuperación](scripts/RECUPERACION.md).
+
+**8.7.4.1.** Ocho migraciones de AVANCE, MAS, RM, TC, blog, cuestionario, medicina y placa usan la [operación PostgreSQL común](Webb/migracion_origen_v1.py). El valor predeterminado de la base cubre únicamente una omisión del campo. Se respeta el origen indicado por Django nuevo. El ensayo conserva la SQLite de trabajo y superpone las migraciones al ZIP de 8.6 únicamente dentro del contenedor.
+
+- Se reprodujo el error sin la ampliación. Con ella se aplicaron 28 migraciones sobre la copia real, hasta 133 registradas. Se deshicieron y reaplicaron únicamente las ocho nuevas. Se conservaron las 4.850 filas previas y los 726 orígenes históricos.
+- [Pruebas de escritura](scripts/produccion/compatibilidad.py). Django 4.2 creó 40 entradas con origen histórico y Django 5.2 creó 40 con Tiptap mediante los modelos. Las altas de prueba se revirtieron. Se verificaron las filas después del recorrido HTTPS anterior → nueva → anterior. El nuevo resultado supera la limitación de altas detectada en 8.7.4. No acredita la reedición con CKEditor de todos los documentos nuevos.
+- En SQLite pasaron las 101 pruebas de Django con Webb.settings_test y makemigrations --dry-run --check no detectó cambios pendientes. Se observaron avisos de pkg_resources y paginación sin orden explícito.
+
+**8.7.4.2.** Las dos versiones de Dash crearon, consultaron, modificaron y eliminaron registros relacionados con identificadores de secuencia dentro del rango de 32 bits. Se conservan las claves bigint de la copia real. No se validaron identificadores fuera de ese rango ni se cambió la migración histórica.
+
+- El [perfil de almacenamiento](Webb/settings_archivos.py), el [complemento de Gunicorn](scripts/produccion/archivos.conf.in) y el [generador](scripts/produccion/sitios.py) separan los permisos públicos y privados. Los perfiles de Nginx permanecen separados.
+- [Ensayo de permisos](scripts/produccion/probar_permisos.py). Con dos identidades Linux en Docker se cotejaron 1.442 estáticos y se verificaron los modos, el socket, la lectura HTTPS del formulario y del archivo público y la protección de los privados. El ensayo usó permisos Linux y comprobó las rutas del complemento. No ejecutó systemd.
+- Antes de la activación falta empaquetar y verificar los archivos nuevos, comprobar el grupo de Media y los permisos efectivos de la VM, validar systemd y Nginx y decidir expresamente la apertura de escrituras. La configuración de PostgreSQL sigue en lectura. No se modificaron Azure, la VM, la base real ni el tráfico. La ventana y la renovación de copias pertenecen a 8.7.5.
 
 #### Protección local de la configuración · 8.1 y 8.2
 

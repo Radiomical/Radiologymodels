@@ -1,0 +1,7 @@
+# Complemento de gunicorn-rm.service para la futura apertura. No instalar en la prueba privada.
+[Service]
+Environment=DJANGO_SETTINGS_MODULE=Webb.settings_archivos
+# El límite de solo lectura del resto de HOME sigue vigente. La unidad base ya permite el socket.
+ReadWritePaths=@HOME@/webpage/Media
+ReadWritePaths=@HOME@/webpage_nueva/codigo/MediaPrivada
+ReadWritePaths=@HOME@/webpage_nueva/codigo/.local/respaldos-articulos

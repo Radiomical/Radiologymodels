@@ -57,20 +57,26 @@ def probar():
         if causa.pgcode != "23502" or causa.diag.column_name != "editor_origen":
             raise
         alta = False
-    # Demostración reversible, no es una migración ni se aplica en Azure.
-    # Solo se toca la tabla del ejemplo. Un rollback devuelve la definición y las filas iniciales.
-    tabla = connection.ops.quote_name(Entrada._meta.db_table)
-    with transaction.atomic(), connection.cursor() as c:
-        c.execute(f"ALTER TABLE {tabla} ALTER COLUMN editor_origen SET DEFAULT 'historico'")
-        creada = Entrada.objects.create(title="Alta temporal", imagen="ensayo.png")
-        c.execute(f"SELECT editor_origen FROM {tabla} WHERE id=%s", [creada.pk])
-        if c.fetchone() != ("historico",):
-            raise RuntimeError("Revisar el origen asignado.")
-        transaction.set_rollback(True)
+    extras = {}
+    if "tablas" in datos:
+        from compatibilidad import altas, escribir_dash
+        extras["altas_historicas"] = altas(datos["tablas"], antigua=True)
+        extras["escritura_dash"] = escribir_dash()
+    else:
+        # Demostración reversible, no es una migración ni se aplica en Azure.
+        # Solo se toca la tabla del ejemplo. Un rollback devuelve la definición y las filas iniciales.
+        tabla = connection.ops.quote_name(Entrada._meta.db_table)
+        with transaction.atomic(), connection.cursor() as c:
+            c.execute(f"ALTER TABLE {tabla} ALTER COLUMN editor_origen SET DEFAULT 'historico'")
+            creada = Entrada.objects.create(title="Alta temporal", imagen="ensayo.png")
+            c.execute(f"SELECT editor_origen FROM {tabla} WHERE id=%s", [creada.pk])
+            if c.fetchone() != ("historico",):
+                raise RuntimeError("Revisar el origen asignado.")
+            transaction.set_rollback(True)
     dash = {m._meta.model_name: m._meta.pk.db_type(connection)
             for m in apps.get_app_config("django_plotly_dash").get_models()}
     print(json.dumps(dict(modelos=len(modelos), rutas=len(rutas), fallos=fallos, actualizacion=True,
-                          lectura_tiptap=True, alta=alta, alta_default=True, portal_simulado=True, dash_anterior=dash)))
+                          lectura_tiptap=True, alta=alta, alta_default=True, portal_simulado=True, dash_anterior=dash, **extras)))
 
 
 if __name__ == "__main__":

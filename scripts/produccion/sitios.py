@@ -71,5 +71,8 @@ if __name__ == "__main__":
     normal = args.destino / "operacion"
     normal.mkdir(mode=0o700)
     (normal / "nueva.conf").write_bytes(sitio("nueva", reverse("admin:index"), operacion=True, usuario=args.usuario).encode())
+    # Conservar separado el complemento de systemd. No aplicar permisos en la VM desde aquí.
+    complemento = Path(__file__).with_name("archivos.conf.in").read_text(encoding="utf-8")
+    (normal / "archivos.conf").write_bytes(complemento.replace("@HOME@", "/home/" + args.usuario).encode())
     (args.destino / "dominio").write_bytes((DOMINIO + "\n").encode())
     print("Sitios preparados para revisión local. No se ha modificado Nginx.")

@@ -75,6 +75,12 @@ def escrituras(informe):
     prueba = Entrada.objects.create(title=datos["marca"], Texto=datos["html"], imagen="ensayo.png",
                                      editor_origen="tiptap")
     datos["pk"] = prueba.pk
+    if "--compatibilidad" in sys.argv:
+        from compatibilidad import altas, escribir_dash
+        datos["tablas"] = [m._meta.db_table for m in apps.get_models()
+                           if any(f.name == "editor_origen" for f in m._meta.fields)]
+        informe["altas_tiptap"] = altas(datos["tablas"], antigua=False)
+        informe["escritura_dash_nueva"] = escribir_dash()
     try:
         p = sp.run([PY38, "-B", "/pruebas/lector_anterior.py"], cwd=ANTERIOR, env=entorno("anterior"),
                    input=json.dumps(datos).encode(), stdout=sp.PIPE, check=True, timeout=90)
@@ -214,3 +220,6 @@ def ensayar(paquete, informe, paso, columnas, filas):
     exigir(dash() == (informe["dash"], informe["sin_default"]), "La prueba dejó cambios de esquema.")
     informe["filas_intactas"] = True
     informe["retorno_solo_lectura"] = not informe["anterior"]["alta"] or bool(informe["sin_default"])
+    if "--compatibilidad" in sys.argv:
+        exigir(not informe["retorno_solo_lectura"] and informe["anterior"]["altas_historicas"] == 40,
+               "Falló la compatibilidad de las altas.")

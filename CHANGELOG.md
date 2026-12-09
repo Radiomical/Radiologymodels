@@ -2,6 +2,13 @@
 
 Este registro comienza con la preparación de Física RM. Las tareas previstas se consultan en [PLANS.md](PLANS.md) y el método de trabajo en [AGENTS.md](AGENTS.md).
 
+## 2026-12-09 · Compatibilidad de altas y permisos 8.7.4.1–8.7.4.2
+
+- Publicado el commit 36 `1d4ebfa` y corregida la activación de la prueba de retorno en `f1ec1a3`. main continúa en `1d00865`.
+- Ocho migraciones reversibles fijan el valor predeterminado histórico en PostgreSQL. Pasaron 40 altas antiguas y 40 nuevas sobre una copia real, incluida la comprobación de la procedencia. Se verificaron las escrituras de Dash en ambas versiones sin cambiar los tipos de las claves.
+- Preparados los permisos de archivos y el complemento de Gunicorn. Se comprobó en Docker el acceso de Nginx al socket, a los estáticos y a los medios públicos y se rechazó el acceso a los archivos privados.
+- No se instaló el nuevo lote ni se habilitaron escrituras en la VM. [Pruebas y condiciones para la activación](scripts/RECUPERACION.md).
+
 ## 2026-12-09 · Retorno sobre el esquema migrado 8.7.4
 
 - Publicado y comprobado el commit 35 `ff6ceca` en FISICA_RM. main sigue en `1d00865`.

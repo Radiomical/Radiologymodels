@@ -173,7 +173,7 @@ Exigir `paso = completo` y revisar aparte las ausencias de medios y el historial
 
 ## Retorno después de migrar · 8.7.4
 
-**Mantener cerrada la edición durante el retorno.** La aplicación antigua desconoce la columna obligatoria `editor_origen`. Un alta de prueba produjo el error 23502. Cambiar solo el proxy no restablece la compatibilidad de las escrituras. No ejecutar migraciones inversas para intentar solventarlo. Podrían eliminar datos nuevos.
+**Mantener cerrada la edición durante el retorno.** En el paquete inicial, la aplicación antigua desconoce la columna obligatoria `editor_origen`. Un alta de prueba produjo el error 23502. Cambiar solo el proxy no restablece la compatibilidad de las escrituras. No ejecutar migraciones inversas para intentar solventarlo. Podrían eliminar datos nuevos.
 
 ### Repetir el ensayo
 
@@ -207,6 +207,44 @@ Generar ambos sitios de transición en un directorio local nuevo, sustituyendo u
 - Durante la transición se permiten GET y HEAD, se bloquea el panel y se eliminan cookies y autorización antes de llegar al proxy. Esto también deshabilita temporalmente los formularios. Asegurar la lectura en la conexión de **ambos** servicios y controlar las tareas programadas por separado. El rol actual tiene permisos de escritura. Nginx no puede impedir una escritura interna.
 - Si es necesario volver, mantener la edición cerrada y usar la configuración anterior solo tras verificar el contrato de conmutación descrito abajo. Confirmar la versión de la portada y los estáticos, revisar errores y conservar todos los datos nuevos. Si falla la lectura, mantener la página en mantenimiento. No reabrir el editor antiguo sobre contenido Tiptap sin validar su conservación.
 - El perfil separado `operacion/nueva.conf` admite sesiones y formularios. Para reabrir escrituras habrá que aprobar su activación y ajustar Django y Gunicorn. Revisar la compatibilidad de las altas históricas, los permisos de escritura de la unidad, las integraciones y las copias recientes. Las configuraciones de transición por sí solas no habilitan la edición.
+
+## Compatibilidad de altas y permisos · 8.7.4.1 y 8.7.4.2
+
+El ZIP instalado en 8.6 sigue intacto. El fallo 23502 del ensayo inicial se reproduce cuando se usa ese ZIP sin la ampliación. El ensayo siguiente superpone exclusivamente las ocho migraciones de compatibilidad y su auxiliar al código desechable. Para preparar una versión desplegable hay que incorporar además `Webb/settings_archivos.py`, revisar la nueva huella y cotejar el lote antes de instalarlo. No basta con publicar la rama en GitHub.
+
+### Altas y Dash
+
+Reutilizar la imagen de 8.7.4. Desde PowerShell en `webpage`, ejecutar primero el caso sintético. Para el segundo, introducir la frase únicamente en el terminal. No usar la conexión de producción.
+
+```powershell
+$python = 'C:\Program Files\Microsoft SDKs\Azure\CLI2\python.exe'
+& $python -I -B .\scripts\ensayar_migraciones.py --compatibilidad --retorno --sintetica --medios ..\Copia-VM-2026-12-09\webpage.zip
+& $python -I -B .\scripts\ensayar_migraciones.py --compatibilidad --retorno --copia ..\PostgreSQL-VM-20261209-180238\base.rmenc --medios ..\Copia-VM-2026-12-09\webpage.zip
+```
+
+En `.local/resultado_8742.json` comprobar las 28 migraciones, ocho reversiones y reaplicaciones, 40 altas de cada versión, ninguna columna de origen sin valor predeterminado, escrituras de Dash en ambos intérpretes, filas intactas y paso completo. La prueba revierte las escrituras sintéticas. La secuencia de identificadores puede avanzar dentro de la réplica. El indicador `retorno_solo_lectura=false` se refiere al impedimento de INSERT. Mantener el retorno público en lectura hasta comprobar también la edición del contenido Tiptap desde el entorno antiguo.
+
+Las ocho migraciones solo cambian la definición de las columnas en PostgreSQL. Cuando falta el valor, PostgreSQL usa `historico`. Un valor explícito como `tiptap` se mantiene. Un NULL explícito sigue prohibido. Cada aplicación se migra en una transacción propia. Se solicita bloqueo exclusivo con espera máxima de cinco segundos por bloqueo. Si se agota, revisar el estado de cada aplicación antes de reintentar. No eliminar la columna ni cambiar filas para recuperar la versión anterior. Deshacer el valor predeterminado restablece el problema original de las altas antiguas.
+
+### Permisos de los servicios
+
+Desde `webpage` en PowerShell, generar los archivos privados en un directorio nuevo según las instrucciones de 8.7.4. `operacion/archivos.conf` es un complemento de systemd para el futuro servicio gunicorn-rm. Comprobar el nombre de usuario y los directorios. La unidad base mantiene la escritura del socket. El complemento añade solo Media, MediaPrivada y respaldos de artículos. Mantiene el código y los archivos de configuración en lectura y no abre la edición en PostgreSQL. Las transferencias administrativas por línea de comandos se realizan por separado.
+
+| Recurso | Acceso previsto |
+|---|---|
+| /run/gunicorn-rm | Propietario de la aplicación y grupo www-data, directorio 0750, socket 0770. |
+| /var/www/radiologymodels-rm/static | Copia pública propiedad de root y grupo www-data, carpetas 0750 y ficheros 0640. No exponer el árbol de trabajo. |
+| Media | Propietario de la aplicación, grupo www-data, raíz 2750 y nuevos archivos 0640. Garantizar recorrido por las carpetas superiores. |
+| MediaPrivada, respaldos y secretos | Directorios privados 0700, archivos 0600. Nginx carece de acceso. |
+
+La VM tenía Media con el grupo del propietario. Antes de abrir altas, comprobar la herencia de grupo en las carpetas existentes, el acceso a medios antiguos y la creación de ficheros temporales y definitivos. No cambiar propietarios ni permisos recursivamente sin inventariarlos y preparar su restauración. Evitar conceder escritura a www-data. Comprobar los procesos efectivos y el confinamiento de systemd en la VM. Las pruebas siguientes usan distintos UID reales en Docker, sin un systemd activo.
+
+```powershell
+$lote = (Get-ChildItem .local -Filter 'candidato854-*' -Directory | Where-Object { (Get-FileHash (Join-Path $_.FullName 'codigo.zip')).Hash -eq '033ad8b4f3ab73d77e92085c84b17422fc57d11184c2fcadc7f359ff401ff5dc' } | Select-Object -First 1).FullName
+docker run --rm --network none --read-only --user 0:0 --tmpfs /tmp:rw,mode=1777 --tmpfs /home --tmpfs /var/www --tmpfs /run -v "${lote}:/lote:ro" -v "${PWD}/scripts/produccion:/pruebas:ro" -v "${PWD}/scripts/ensayar_vm.py:/pruebas_host/ensayar_vm.py:ro" -v "${PWD}/Webb/settings_archivos.py:/perfil.py:ro" -e PYTHONPATH=/pruebas_host --entrypoint python radiologymodels-ensayo:retorno874 -B /pruebas/probar_permisos.py
+```
+
+El ensayo crea únicamente en almacenamiento temporal sus usuarios de proceso, archivos y certificados ficticios. El directorio de trabajo se monta en partes de solo lectura. Se compara cada estático con la copia compartida, se comprueba la denegación de acceso a recursos privados y se llega por HTTPS al formulario de acceso de Django. En la VM quedan pendientes la validación del complemento con la unidad efectiva, nginx -t y las pruebas con las rutas y el certificado reales.
 
 ## Requisitos para habilitar la conmutación en 8.5–8.8
 

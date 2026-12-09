@@ -39,6 +39,12 @@ def preparar_django(codigo, editorial):
     RAIZ.mkdir()
     with ZipFile(BytesIO(codigo)) as z:
         z.extractall(RAIZ)
+    if "--compatibilidad" in sys.argv:
+        base = Path("/pruebas/ampliacion")
+        for archivo in base.rglob("*.py"):
+            destino = RAIZ / archivo.relative_to(base)
+            with destino.open("xb") as salida:
+                salida.write(archivo.read_bytes())
     with ZipFile(BytesIO(editorial)) as z:
         for nombre in ("fisica.zip", "vistas.json"):
             (RAIZ / nombre).write_bytes(z.read(nombre))
@@ -75,7 +81,13 @@ def pendientes_revisadas():
     propias = {k for k in disco if k[0] == "FISICARM" or k[1].endswith("_origen_editor")
                or k in {("TC", "0013_origen_editor_fisica"), ("TC", "0014_respaldo_fisica_tc")}}
     exigir(len(propias) == 19, "Revisar el catálogo de la candidata.")
-    return propias | {OTP}
+    return propias | {OTP} | compatibles(disco)
+
+
+def compatibles(disco):
+    extras = {k for k in disco if k[1].endswith("_origen_postgresql")}
+    exigir(len(extras) == (8 if "--compatibilidad" in sys.argv else 0), "Lote de compatibilidad incorrecto.")
+    return extras
 
 
 def sintetica():
@@ -150,6 +162,10 @@ def migrar(real):
     exigir(aplicables == esperadas and len(plan) == len(esperadas), "Revisar el plan de migraciones.")
     paso("migracion")
     call_command("migrate", interactive=False, verbosity=0)
+    if "--compatibilidad" in sys.argv:
+        from compatibilidad import comprobar_reversion
+        paso("reversion")
+        comprobar_reversion(INFORME, compatibles(executor.loader.disk_migrations))
     call_command("migrate", check_unapplied=True, interactive=False, verbosity=0)
     call_command("check", verbosity=0)
     paso("conservacion")

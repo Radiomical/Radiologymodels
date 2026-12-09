@@ -84,7 +84,10 @@ def main():
     opciones.add_argument("--copia", type=Path)
     parser.add_argument("--medios", type=Path)
     parser.add_argument("--retorno", action="store_true", help="Probar también Python 3.8, Dash y Nginx")
+    parser.add_argument("--compatibilidad", action="store_true", help="Añadir las migraciones de 8.7.4.1")
     args = parser.parse_args()
+    if args.compatibilidad and not args.retorno:
+        parser.error("--compatibilidad requiere --retorno")
     imagen = "radiologymodels-ensayo:retorno874" if args.retorno else IMAGEN
     if bool(args.copia or args.retorno) != bool(args.medios):
         parser.error("Indicar --medios con --copia o con --retorno.")
@@ -114,6 +117,16 @@ def main():
         for nombre in ("ensayar_vm.py", "verificar_transferencia.py", "produccion/ajustes_previa.py",
                        "produccion/migraciones.py", *extras):
             (Path(carpeta) / Path(nombre).name).write_bytes((SCRIPTS / nombre).read_bytes())
+        if args.compatibilidad:
+            # Superponer solo los nueve archivos revisables sobre el ZIP inmutable de 8.6.
+            hojas = sorted(RAIZ.glob("*/migrations/*_origen_postgresql.py"))
+            if len(hojas) != 8:
+                raise RuntimeError("Revisar el lote de migraciones de compatibilidad.")
+            for fuente in [*hojas, RAIZ / "Webb/migracion_origen_v1.py"]:
+                destino = Path(carpeta) / "ampliacion" / fuente.relative_to(RAIZ)
+                destino.parent.mkdir(parents=True, exist_ok=True)
+                destino.write_bytes(fuente.read_bytes())
+            (Path(carpeta) / "compatibilidad.py").write_bytes((SCRIPTS / "produccion/compatibilidad.py").read_bytes())
         orden = DOCKER + ["run", "--rm", "-i", "--network=none", "--read-only", "--pull=never",
                           "--log-driver=none", "--security-opt=no-new-privileges", "--user=postgres",
                           "--memory=7g", "--memory-swap=7g", "--tmpfs=/tmp:rw,mode=1777,size=6g",
@@ -121,6 +134,8 @@ def main():
                           "-B", "/pruebas/migraciones.py", modo]
         if args.retorno:
             orden.append("--retorno")
+        if args.compatibilidad:
+            orden.append("--compatibilidad")
         entrada = (json.dumps(list(map(len, partes))) + "\n").encode() + b"".join(partes)
         resultado = sp.run(orden, input=entrada, stdout=sp.PIPE, stderr=sp.DEVNULL if args.copia else None,
                            check=True)
@@ -131,6 +146,8 @@ def main():
     if args.copia:
         # Guardar solo contadores e identificadores técnicos, sin rutas de pacientes, SQL ni texto editorial.
         destino = RAIZ / ".local" / ("resultado_874.json" if args.retorno else "resultado_87.json")
+        if args.compatibilidad:
+            destino = RAIZ / ".local/resultado_8742.json"
         destino.write_text(json.dumps(informe, indent=2), encoding="utf-8")
     if informe.get("paso") != "completo" or "error" in informe:
         raise RuntimeError("Ensayo incompleto. Revisar la etapa indicada.")
